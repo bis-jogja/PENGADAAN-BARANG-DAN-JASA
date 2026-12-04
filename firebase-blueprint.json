@@ -1,0 +1,221 @@
+{
+  "entities": {
+    "Tender": {
+      "title": "Tender",
+      "description": "Pengumuman pengadaan barang dan jasa beserta dokumen RKS dan pemenang.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Nama paket pengadaan"
+        },
+        "desc": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1000,
+          "description": "Ringkasan lingkup pekerjaan"
+        },
+        "deadline": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Batas waktu pemasukan penawaran (YYYY-MM-DD)"
+        },
+        "fileUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800000,
+          "pattern": "^(https?://|data:application/pdf;base64,).+",
+          "description": "Tautan atau data PDF RKS"
+        },
+        "winner": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Nama perusahaan pemenang tender"
+        },
+        "winnerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID akun vendor pemenang"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan dokumen (serverTimestamp)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir (serverTimestamp)"
+        }
+      },
+      "required": ["name", "desc", "deadline", "fileUrl", "createdAt", "updatedAt"]
+    },
+    "Vendor": {
+      "title": "Vendor",
+      "description": "Data perusahaan penyedia barang/jasa yang terdaftar.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pemilik akun Google vendor"
+        },
+        "namaPerusahaan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Nama resmi perusahaan"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "Email bisnis vendor"
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 30,
+          "pattern": "^[0-9+\\-\\s()]{8,30}$",
+          "description": "Nomor WhatsApp aktif"
+        },
+        "bidangUsaha": {
+          "type": "string",
+          "enum": ["Konstruksi", "IT", "ATK", "Jasa"],
+          "description": "Kategori bidang usaha"
+        },
+        "alamat": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "Alamat lengkap perusahaan"
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Status verifikasi oleh admin"
+        },
+        "tanggalDaftar": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pendaftaran vendor (serverTimestamp)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan profil (serverTimestamp)"
+        }
+      },
+      "required": ["ownerUid", "namaPerusahaan", "email", "whatsapp", "bidangUsaha", "alamat", "verified", "tanggalDaftar", "updatedAt"]
+    },
+    "Proposal": {
+      "title": "Proposal",
+      "description": "Dokumen penawaran harga dan teknis yang dikirimkan vendor terverifikasi.",
+      "type": "object",
+      "properties": {
+        "tenderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID tender tujuan"
+        },
+        "tenderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Nama tender tujuan"
+        },
+        "vendorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID vendor pengirim"
+        },
+        "vendorEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "Email vendor pengirim"
+        },
+        "vendorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Nama perusahaan vendor"
+        },
+        "bidAmount": {
+          "type": "number",
+          "description": "Nilai penawaran harga dalam Rupiah"
+        },
+        "technicalNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Ringkasan teknis atau catatan penawaran"
+        },
+        "fileUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800000,
+          "pattern": "^(https?://|data:application/pdf;base64,).+",
+          "description": "Tautan atau data PDF penawaran"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Dikirim", "Ditinjau", "Lolos Administrasi", "Tidak Terpilih", "Pemenang"],
+          "description": "Status evaluasi penawaran"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pengiriman penawaran (serverTimestamp)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan status evaluasi (serverTimestamp)"
+        }
+      },
+      "required": ["tenderId", "tenderName", "vendorUid", "vendorEmail", "vendorName", "bidAmount", "technicalNote", "fileUrl", "status", "submittedAt", "updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Daftar UID administrator tambahan.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/tenders/{tenderId}": {
+      "schema": { "$ref": "#/entities/Tender" },
+      "description": "Koleksi pengumuman tender pengadaan barang dan jasa"
+    },
+    "/pendaftar/{vendorUid}": {
+      "schema": { "$ref": "#/entities/Vendor" },
+      "description": "Koleksi profil penyedia/vendor (ID dokumen = UID akun Google)"
+    },
+    "/proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/Proposal" },
+      "description": "Koleksi penawaran masuk (ID dokumen = {tenderId}_{vendorUid})"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Koleksi administrator sistem"
+    }
+  }
+}
