@@ -602,6 +602,67 @@
             border-radius: 8px;
             border-width: 1px;
         }
+
+        /* Active Tenders Gantt Timeline */
+        .gantt-scroll-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .gantt-sort-group {
+            background-color: var(--bg-surface-alt);
+            border: 1px solid var(--border-hairline);
+            border-radius: 6px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .gantt-sort-btn {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 4px;
+            border: 0;
+            background: transparent;
+            color: var(--ink-secondary);
+            white-space: nowrap;
+            transition: background-color 150ms var(--ease-out-expo), color 150ms var(--ease-out-expo);
+        }
+
+        .gantt-sort-btn:hover {
+            color: var(--obsidian);
+        }
+
+        .gantt-sort-btn.active {
+            background-color: #FFFFFF;
+            color: var(--obsidian);
+            box-shadow: 0 1px 3px rgba(11, 17, 32, 0.08);
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 8px;
+            border-radius: 2px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .legend-today-line {
+            width: 2px;
+            height: 12px;
+            background-color: var(--accent-color);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        @keyframes ganttRowPulse {
+            0% { background-color: rgba(154, 123, 62, 0.24); }
+            100% { background-color: transparent; }
+        }
+
+        tr.gantt-row-highlight td {
+            animation: ganttRowPulse 1.8s var(--ease-out-expo);
+        }
     </style>
 </head>
 <body>
@@ -857,6 +918,31 @@
                     </div>
                 </form>
                 <div id="broadcastResultBox" class="alert alert-info mt-4 mb-0 d-none"></div>
+            </div>
+
+            <div id="tenderGanttCard" class="card p-4 mb-4">
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 mb-3 border-bottom">
+                    <div>
+                        <h3 class="font-display fs-4 fw-bold text-dark mb-1">Linimasa Durasi &amp; Sisa Waktu Tender Aktif</h3>
+                        <p id="ganttSummaryMeta" class="small text-muted mb-0 font-mono-data">Memuat jadwal tender aktif...</p>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <div class="d-flex flex-wrap align-items-center gap-3 small text-muted" aria-label="Legenda Linimasa">
+                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: rgba(17, 28, 51, 0.24);"></span>Waktu Berjalan</span>
+                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: #15803D;"></span>Sisa &gt; 3 hr</span>
+                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: #B45309;"></span>Mendekati (&le; 3 hr)</span>
+                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: #B91C1C;"></span>Hari Ini</span>
+                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-today-line"></span>Hari Ini</span>
+                        </div>
+                        <div class="gantt-sort-group d-inline-flex align-items-center" role="group" aria-label="Urutan Linimasa">
+                            <button type="button" class="gantt-sort-btn active" data-gantt-sort="deadline">Batas Terdekat</button>
+                            <button type="button" class="gantt-sort-btn" data-gantt-sort="duration">Durasi Terpanjang</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="gantt-scroll-wrap">
+                    <div id="tenderGanttChart" class="w-100" style="min-height: 180px;"></div>
+                </div>
             </div>
 
             <div class="card mb-0">
@@ -2295,12 +2381,14 @@
                     ? 'Belum ada pengumuman tender yang dipublikasikan.'
                     : 'Tidak ada tender yang sesuai dengan filter pencarian Anda.';
                 tbody.appendChild(createEmptyRow(5, 'fas fa-bullhorn', msg));
+                renderTenderGanttChart();
                 return;
             }
 
             filtered.forEach((d, idx) => {
                 const isClosed = Boolean(d.winner) || today > d.deadline;
                 const tr = document.createElement('tr');
+                tr.dataset.tenderId = d.id;
 
                 const tdNo = document.createElement('td');
                 tdNo.className = 'ps-4 small text-muted';
@@ -2384,6 +2472,7 @@
                 tr.append(tdNo, tdInfo, tdDeadline, tdStatus, tdAction);
                 tbody.appendChild(tr);
             });
+            renderTenderGanttChart();
         }
 
         function renderVendorsTable() {
@@ -2810,6 +2899,360 @@
                 .style('font-weight', '600')
                 .style('fill', '#0B1120')
                 .text(d => String(d.count));
+        }
+
+        let ganttSortMode = 'deadline';
+
+        function parseIsoDateLocal(isoStr) {
+            if (typeof isoStr !== 'string') return null;
+            const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoStr.trim());
+            if (!match) return null;
+            const year = Number(match[1]);
+            const month = Number(match[2]) - 1;
+            const day = Number(match[3]);
+            const dt = new Date(year, month, day, 0, 0, 0, 0);
+            return Number.isNaN(dt.getTime()) ? null : dt;
+        }
+
+        function toLocalMidnight(val) {
+            if (!val) return null;
+            const raw = typeof val.toDate === 'function' ? val.toDate() : new Date(val);
+            if (Number.isNaN(raw.getTime())) return null;
+            return new Date(raw.getFullYear(), raw.getMonth(), raw.getDate(), 0, 0, 0, 0);
+        }
+
+        function addLocalDays(dateObj, days) {
+            return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + days, 0, 0, 0, 0);
+        }
+
+        function diffLocalDays(startDate, endDate) {
+            const utcStart = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+            const utcEnd = Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+            return Math.round((utcEnd - utcStart) / 86400000);
+        }
+
+        function formatShortIdDate(dateObj) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${String(dateObj.getDate()).padStart(2, '0')} ${months[dateObj.getMonth()]}`;
+        }
+
+        function focusTenderRowById(tenderId) {
+            const targetSelector = `tr[data-tender-id="${CSS.escape(tenderId)}"]`;
+            let row = document.querySelector(`#tendersTable ${targetSelector}`);
+            if (!row) {
+                document.getElementById('statusFilter').value = 'all';
+                document.getElementById('searchInput').value = '';
+                renderTendersTable();
+                row = document.querySelector(`#tendersTable ${targetSelector}`);
+            }
+            if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                row.classList.remove('gantt-row-highlight');
+                void row.offsetWidth;
+                row.classList.add('gantt-row-highlight');
+            }
+        }
+
+        function renderTenderGanttChart() {
+            const container = document.getElementById('tenderGanttChart');
+            const summaryEl = document.getElementById('ganttSummaryMeta');
+            if (!container || !summaryEl || typeof window.d3 === 'undefined') return;
+
+            container.replaceChildren();
+
+            const now = new Date();
+            const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+            const todayIso = getTodayIsoDate();
+
+            const activeItems = tendersCache
+                .filter(t => !t.winner && t.deadline && todayIso <= t.deadline)
+                .map(t => {
+                    const deadlineDate = parseIsoDateLocal(t.deadline);
+                    if (!deadlineDate) return null;
+                    let startDate = toLocalMidnight(t.createdAt);
+                    if (!startDate) {
+                        const fallbackStart = addLocalDays(deadlineDate, -14);
+                        startDate = fallbackStart > todayDate ? todayDate : fallbackStart;
+                    }
+                    if (startDate > deadlineDate) {
+                        startDate = deadlineDate;
+                    }
+
+                    const endExclusive = addLocalDays(deadlineDate, 1);
+                    const totalDays = Math.max(1, diffLocalDays(startDate, deadlineDate));
+                    const remainingDays = Math.max(0, diffLocalDays(todayDate, deadlineDate));
+                    const elapsedDays = Math.max(0, diffLocalDays(startDate, todayDate));
+                    const progressPct = Math.min(100, Math.round((elapsedDays / totalDays) * 100));
+
+                    let remainingColor = '#15803D';
+                    let remainingLabel = `${remainingDays} hari lagi`;
+                    if (remainingDays === 0) {
+                        remainingColor = '#B91C1C';
+                        remainingLabel = 'Berakhir hari ini';
+                    } else if (remainingDays <= 3) {
+                        remainingColor = '#B45309';
+                    }
+
+                    return {
+                        id: t.id,
+                        name: t.name || 'Tender Tanpa Nama',
+                        deadlineIso: t.deadline,
+                        startDate,
+                        deadlineDate,
+                        endExclusive,
+                        totalDays,
+                        remainingDays,
+                        elapsedDays,
+                        progressPct,
+                        remainingColor,
+                        remainingLabel
+                    };
+                })
+                .filter(Boolean);
+
+            if (activeItems.length === 0) {
+                summaryEl.textContent = '0 Tender Aktif · Belum ada jadwal pengadaan berjalan';
+                const empty = document.createElement('div');
+                empty.className = 'empty-state py-4';
+                const icon = document.createElement('i');
+                icon.className = 'far fa-calendar-alt fa-2x mb-2 d-block opacity-50';
+                const title = document.createElement('div');
+                title.className = 'fw-semibold text-dark mb-1';
+                title.textContent = 'Belum ada tender aktif pada linimasa';
+                const desc = document.createElement('div');
+                desc.className = 'small text-muted';
+                desc.textContent = 'Linimasa durasi dan sisa waktu akan muncul otomatis saat pengadaan baru dipublikasikan.';
+                empty.append(icon, title, desc);
+
+                if (isAdminUser) {
+                    const cta = document.createElement('button');
+                    cta.type = 'button';
+                    cta.className = 'btn btn-outline-dark btn-sm mt-3 px-3';
+                    cta.textContent = 'Publikasikan Tender';
+                    cta.addEventListener('click', () => {
+                        document.getElementById('adminPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        document.getElementById('tenderName')?.focus();
+                    });
+                    empty.appendChild(cta);
+                }
+                container.appendChild(empty);
+                return;
+            }
+
+            if (ganttSortMode === 'duration') {
+                activeItems.sort((a, b) => b.totalDays - a.totalDays || a.remainingDays - b.remainingDays);
+            } else {
+                activeItems.sort((a, b) => a.remainingDays - b.remainingDays || b.totalDays - a.totalDays);
+            }
+
+            const minRemaining = Math.min(...activeItems.map(d => d.remainingDays));
+            const nearestText = minRemaining === 0
+                ? 'Batas terdekat: Berakhir hari ini'
+                : `Batas terdekat: ${minRemaining} hari lagi`;
+            summaryEl.textContent = `${activeItems.length} Tender Aktif · ${nearestText} · Hari ini: ${formatShortIdDate(todayDate)}`;
+
+            const width = Math.max(680, container.clientWidth || 960);
+            const margin = { top: 54, right: 146, bottom: 20, left: 235 };
+            const rowHeight = 54;
+            const innerW = width - margin.left - margin.right;
+            const innerH = Math.max(88, activeItems.length * rowHeight);
+            const height = margin.top + innerH + margin.bottom;
+
+            const minStart = d3.min(activeItems, d => d.startDate);
+            const maxEnd = d3.max(activeItems, d => d.endExclusive);
+            const domainStart = addLocalDays(minStart < todayDate ? minStart : todayDate, -1);
+            const todayEnd = addLocalDays(todayDate, 1);
+            const domainEnd = addLocalDays(maxEnd > todayEnd ? maxEnd : todayEnd, 1);
+
+            const x = d3.scaleTime()
+                .domain([domainStart, domainEnd])
+                .range([0, innerW]);
+
+            const y = d3.scaleBand()
+                .domain(activeItems.map(d => d.id))
+                .range([0, innerH])
+                .padding(0.24);
+
+            const svg = d3.select(container)
+                .append('svg')
+                .attr('viewBox', `0 0 ${width} ${height}`)
+                .style('width', '100%')
+                .style('min-width', '680px')
+                .style('height', 'auto');
+
+            const g = svg.append('g')
+                .attr('transform', `translate(${margin.left}, ${margin.top})`);
+
+            const rowGroups = g.selectAll('.gantt-row')
+                .data(activeItems)
+                .join('g')
+                .attr('class', 'gantt-row')
+                .style('cursor', 'pointer');
+
+            rowGroups.append('rect')
+                .attr('class', 'gantt-row-bg')
+                .attr('x', -margin.left)
+                .attr('y', d => y(d.id) - y.step() * 0.1)
+                .attr('width', width)
+                .attr('height', y.step())
+                .attr('rx', 4)
+                .attr('fill', (_d, i) => (i % 2 === 0 ? 'rgba(17, 28, 51, 0.02)' : 'transparent'));
+
+            rowGroups.append('line')
+                .attr('x1', -margin.left)
+                .attr('x2', innerW + margin.right)
+                .attr('y1', d => y(d.id) + y.step() * 0.9)
+                .attr('y2', d => y(d.id) + y.step() * 0.9)
+                .attr('stroke', 'rgba(17, 28, 51, 0.06)')
+                .attr('stroke-width', 1);
+
+            const totalSpanDays = Math.max(1, diffLocalDays(domainStart, domainEnd));
+            const maxTicks = Math.max(4, Math.floor(innerW / 105));
+            const dayStep = Math.max(1, Math.ceil(totalSpanDays / maxTicks));
+            const xTicks = d3.timeDay.every(dayStep);
+
+            g.append('g')
+                .attr('class', 'gantt-grid')
+                .call(d3.axisTop(x).ticks(xTicks).tickSize(-innerH).tickFormat(''))
+                .call(sel => sel.select('.domain').remove())
+                .call(sel => sel.selectAll('line').attr('stroke', 'rgba(17, 28, 51, 0.08)').attr('stroke-dasharray', '3,3'));
+
+            g.append('g')
+                .attr('class', 'gantt-x-axis')
+                .call(d3.axisTop(x).ticks(xTicks).tickFormat(d => formatShortIdDate(d)))
+                .call(sel => sel.select('.domain').attr('stroke', 'rgba(17, 28, 51, 0.16)'))
+                .call(sel => sel.selectAll('.tick line').attr('stroke', 'rgba(17, 28, 51, 0.16)'))
+                .call(sel => sel.selectAll('text')
+                    .style('font-family', "'IBM Plex Mono', monospace")
+                    .style('font-size', '11px')
+                    .style('fill', '#6B7280'));
+
+            const xToday = x(todayDate);
+            const barHeight = Math.min(22, Math.max(16, y.bandwidth() * 0.56));
+
+            rowGroups.each(function(d) {
+                const rowG = d3.select(this);
+                const cy = y(d.id) + y.bandwidth() / 2;
+                const barY = cy - barHeight / 2;
+                const xStart = x(d.startDate);
+                const xEnd = Math.max(xStart + 6, x(d.endExclusive));
+
+                const labelGroup = rowG.append('g')
+                    .attr('transform', `translate(${-margin.left + 8}, ${cy})`);
+
+                const shortName = d.name.length > 28 ? `${d.name.slice(0, 26)}...` : d.name;
+                labelGroup.append('text')
+                    .attr('y', -4)
+                    .style('font-size', '12.5px')
+                    .style('font-weight', '600')
+                    .style('fill', '#111C33')
+                    .text(shortName);
+
+                labelGroup.append('text')
+                    .attr('y', 12)
+                    .style('font-family', "'IBM Plex Mono', monospace")
+                    .style('font-size', '10.5px')
+                    .style('fill', '#6B7280')
+                    .text(`${formatShortIdDate(d.startDate)} – ${formatShortIdDate(d.deadlineDate)} · ${d.totalDays} hr`);
+
+                rowG.append('rect')
+                    .attr('x', xStart)
+                    .attr('y', barY)
+                    .attr('width', xEnd - xStart)
+                    .attr('height', barHeight)
+                    .attr('rx', 4)
+                    .attr('fill', '#F3F4F6')
+                    .attr('stroke', 'rgba(17, 28, 51, 0.12)')
+                    .attr('stroke-width', 1);
+
+                const elapsedEnd = Math.min(xEnd, xToday);
+                if (elapsedEnd > xStart + 1) {
+                    rowG.append('rect')
+                        .attr('x', xStart)
+                        .attr('y', barY)
+                        .attr('width', elapsedEnd - xStart)
+                        .attr('height', barHeight)
+                        .attr('rx', 3)
+                        .attr('fill', 'rgba(17, 28, 51, 0.24)');
+                }
+
+                const remStart = Math.max(xStart, xToday);
+                if (xEnd > remStart + 1) {
+                    rowG.append('rect')
+                        .attr('class', 'gantt-rem-bar')
+                        .attr('x', remStart)
+                        .attr('y', barY)
+                        .attr('width', xEnd - remStart)
+                        .attr('height', barHeight)
+                        .attr('rx', 3)
+                        .attr('fill', d.remainingColor);
+                }
+
+                rowG.append('text')
+                    .attr('x', innerW + 14)
+                    .attr('y', cy)
+                    .attr('dy', '0.35em')
+                    .style('font-family', "'IBM Plex Mono', monospace")
+                    .style('font-size', '11.5px')
+                    .style('font-weight', '600')
+                    .style('fill', d.remainingColor)
+                    .text(d.remainingLabel);
+            });
+
+            rowGroups
+                .on('mouseenter', function(event, d) {
+                    d3.select(this).select('.gantt-row-bg').attr('fill', 'rgba(154, 123, 62, 0.08)');
+                    showD3Tooltip(event, [
+                        d.name,
+                        `Periode: ${formatShortIdDate(d.startDate)} – ${formatShortIdDate(d.deadlineDate)}`,
+                        `Total Durasi: ${d.totalDays} hari (Berjalan ${d.elapsedDays} hari · ${d.progressPct}%)`,
+                        `Sisa Waktu: ${d.remainingLabel}`,
+                        'Klik untuk lihat detail pada tabel'
+                    ]);
+                })
+                .on('mousemove', function(event, d) {
+                    showD3Tooltip(event, [
+                        d.name,
+                        `Periode: ${formatShortIdDate(d.startDate)} – ${formatShortIdDate(d.deadlineDate)}`,
+                        `Total Durasi: ${d.totalDays} hari (Berjalan ${d.elapsedDays} hari · ${d.progressPct}%)`,
+                        `Sisa Waktu: ${d.remainingLabel}`,
+                        'Klik untuk lihat detail pada tabel'
+                    ]);
+                })
+                .on('mouseleave', function(_event, d) {
+                    const idx = activeItems.indexOf(d);
+                    d3.select(this).select('.gantt-row-bg')
+                        .attr('fill', idx % 2 === 0 ? 'rgba(17, 28, 51, 0.02)' : 'transparent');
+                    hideD3Tooltip();
+                })
+                .on('click', (_event, d) => {
+                    hideD3Tooltip();
+                    focusTenderRowById(d.id);
+                });
+
+            const todayG = g.append('g')
+                .attr('class', 'gantt-today-marker')
+                .style('pointer-events', 'none');
+
+            todayG.append('line')
+                .attr('x1', xToday)
+                .attr('x2', xToday)
+                .attr('y1', -24)
+                .attr('y2', innerH)
+                .attr('stroke', '#9A7B3E')
+                .attr('stroke-width', 1.75)
+                .attr('stroke-dasharray', '4,3');
+
+            const clampedLabelX = Math.max(28, Math.min(innerW - 28, xToday));
+            todayG.append('text')
+                .attr('x', clampedLabelX)
+                .attr('y', -31)
+                .attr('text-anchor', 'middle')
+                .style('font-family', "'IBM Plex Mono', monospace")
+                .style('font-size', '10.5px')
+                .style('font-weight', '600')
+                .style('fill', '#9A7B3E')
+                .text('HARI INI');
         }
 
         function renderAdminDashboard() {
@@ -3278,6 +3721,17 @@
         // Event listeners
         document.getElementById('searchInput').addEventListener('input', renderTendersTable);
         document.getElementById('statusFilter').addEventListener('change', renderTendersTable);
+        document.querySelectorAll('[data-gantt-sort]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.getAttribute('data-gantt-sort');
+                if (!mode || mode === ganttSortMode) return;
+                ganttSortMode = mode;
+                document.querySelectorAll('[data-gantt-sort]').forEach(b => {
+                    b.classList.toggle('active', b === btn);
+                });
+                renderTenderGanttChart();
+            });
+        });
         document.getElementById('proposalTenderFilter').addEventListener('change', renderProposalsTable);
         document.getElementById('btnDownloadVendorPDF').addEventListener('click', downloadVendorPDF);
         document.getElementById('btnExportProposalsPDF').addEventListener('click', exportProposalsPDF);
@@ -3877,9 +4331,11 @@
 
         let resizeTimer = null;
         window.addEventListener('resize', () => {
-            if (!isAdminUser) return;
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(renderAdminDashboard, 180);
+            resizeTimer = setTimeout(() => {
+                renderTenderGanttChart();
+                if (isAdminUser) renderAdminDashboard();
+            }, 180);
         });
 
         onAuthStateChanged(auth, async (user) => {
