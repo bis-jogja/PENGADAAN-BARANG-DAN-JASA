@@ -31,6 +31,15 @@ function getFirebaseConfig() {
   };
 }
 
+app.use(
+  '/src/assets/images',
+  express.static(path.join(__dirname, 'src/assets/images'), {
+    index: false,
+    dotfiles: 'ignore',
+    maxAge: '1d'
+  })
+);
+
 app.get('/api/config', (_req, res) => {
   res.json({
     firebase: getFirebaseConfig(),

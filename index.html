@@ -8,7 +8,9 @@
     <meta property="og:title" content="E-Procurement | PT Bidakara Indah Sejahtera">
     <meta property="og:description" content="Sistem Pengadaan Barang dan Jasa PT Bidakara Indah Sejahtera">
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -18,125 +20,386 @@
 
     <style>
         :root {
-            --primary-color: #0f172a;
-            --accent-color: #2563eb;
-            --success-color: #059669;
-            --bg-light: #f8fafc;
-            --glass: rgba(255, 255, 255, 0.95);
+            --obsidian: #0B1120;
+            --primary-color: #111C33;
+            --accent-color: #9A7B3E;
+            --accent-hover: #7E632F;
+            --brass-bright: #C6A45D;
+            --brass-soft: rgba(154, 123, 62, 0.10);
+            --success-color: #15803D;
+            --warning-color: #B45309;
+            --danger-color: #B91C1C;
+            --bg-light: #F7F6F2;
+            --bg-surface-alt: #EFECE6;
+            --surface-card: #FFFFFF;
+            --ink-primary: #111827;
+            --ink-secondary: #4B5563;
+            --ink-muted: #6B7280;
+            --border-hairline: rgba(17, 28, 51, 0.10);
+            --border-strong: rgba(17, 28, 51, 0.18);
+            --glass: rgba(247, 246, 242, 0.94);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         body {
             background-color: var(--bg-light);
-            font-family: 'Inter', sans-serif;
-            color: #334155;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--ink-primary);
             scroll-behavior: smooth;
-            line-height: 1.6;
+            line-height: 1.65;
+            font-size: 0.96rem;
+            -webkit-font-smoothing: antialiased;
         }
 
+        h1, h2, h3, .font-display, .section-title, .modal-title-serif {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: -0.02em;
+            text-wrap: balance;
+        }
+
+        .font-mono-data,
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .font-mono-data {
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 2px solid var(--accent-color) !important;
+            outline-offset: 2px !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Executive Top Bar */
         .navbar {
             background: var(--glass) !important;
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
-            padding: 15px 0;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-hairline);
+            padding: 12px 0;
+            transition: background-color 180ms var(--ease-out-expo);
         }
 
         .navbar-brand {
+            font-family: 'Cormorant Garamond', Georgia, serif;
             font-weight: 700;
-            color: var(--primary-color) !important;
-            letter-spacing: -0.5px;
+            font-size: 1.38rem;
+            color: var(--obsidian) !important;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .navbar-brand .brand-mark {
+            color: var(--accent-color);
+            font-size: 1rem;
         }
 
         .nav-link {
             font-weight: 500;
-            color: #64748b !important;
-            font-size: 0.9rem;
-            transition: color 0.2s;
+            color: var(--ink-secondary) !important;
+            font-size: 0.875rem;
+            position: relative;
+            padding: 8px 12px !important;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: color 180ms var(--ease-out-expo);
+        }
+
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 3px;
+            height: 1.5px;
+            background: var(--accent-color);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 180ms var(--ease-out-expo);
         }
 
         .nav-link:hover {
-            color: var(--accent-color) !important;
+            color: var(--obsidian) !important;
         }
 
+        .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+        /* Hero Showcase */
         .hero {
-            background: radial-gradient(circle at top right, #1e293b, #0f172a);
-            color: white;
-            padding: 140px 0 120px;
-            border-bottom-left-radius: 60px;
-            border-bottom-right-radius: 60px;
+            background:
+                radial-gradient(circle at 82% 18%, rgba(198, 164, 93, 0.14), transparent 48%),
+                radial-gradient(circle at 12% 85%, rgba(30, 41, 59, 0.7), transparent 52%),
+                var(--obsidian);
+            color: #F8FAFC;
+            padding: 124px 0 84px;
+            border-bottom: 1px solid rgba(198, 164, 93, 0.25);
             position: relative;
             overflow: hidden;
+        }
+
+        .hero-kicker {
+            color: var(--brass-bright);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+            display: block;
         }
 
         .hero h1 {
-            font-weight: 800;
-            letter-spacing: -1.5px;
-            line-height: 1.2;
+            font-size: clamp(2.45rem, 4.4vw, 3.9rem);
+            font-weight: 700;
+            line-height: 1.08;
+            color: #FFFFFF;
+            letter-spacing: -0.02em;
+            max-width: 15ch;
         }
 
-        .hero-badge {
-            background: rgba(37, 99, 235, 0.2);
-            color: #60a5fa;
-            padding: 10px 24px;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            border: 1px solid rgba(37, 99, 235, 0.3);
-            margin-bottom: 25px;
+        .hero-lead {
+            color: rgba(226, 232, 240, 0.82);
+            font-size: 1.04rem;
+            line-height: 1.7;
+            max-width: 52ch;
         }
 
-        .card {
-            border: none;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px -5px rgba(0,0,0,0.07);
+        .hero-media-frame {
+            position: relative;
+            border-radius: 10px;
             overflow: hidden;
-            background: white;
-            margin-bottom: 30px;
+            border: 1px solid rgba(198, 164, 93, 0.28);
+            background: linear-gradient(145deg, #131E36 0%, #0B1120 100%);
+            min-height: 360px;
+        }
+
+        .hero-media-frame img {
+            width: 100%;
+            height: 100%;
+            min-height: 360px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-media-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(11, 17, 32, 0.72) 0%, rgba(11, 17, 32, 0.12) 48%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .hero-media-caption {
+            position: absolute;
+            left: 24px;
+            right: 24px;
+            bottom: 20px;
+            color: rgba(248, 250, 252, 0.92);
+            font-size: 0.82rem;
+            letter-spacing: 0.04em;
+            border-top: 1px solid rgba(198, 164, 93, 0.35);
+            padding-top: 12px;
+        }
+
+        .hero-pillars {
+            border-top: 1px solid rgba(255, 255, 255, 0.10);
+            margin-top: 56px;
+            padding-top: 32px;
+        }
+
+        .pillar-index {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--brass-bright);
+            letter-spacing: 0.08em;
+        }
+
+        .pillar-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            margin: 4px 0 6px;
+        }
+
+        .pillar-desc {
+            font-size: 0.86rem;
+            color: rgba(203, 213, 225, 0.78);
+            margin-bottom: 0;
+        }
+
+        /* Single-Elevation Surfaces */
+        .card {
+            border: 1px solid var(--border-hairline);
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(11, 17, 32, 0.035);
+            overflow: hidden;
+            background: var(--surface-card);
+            margin-bottom: 24px;
+        }
+
+        .section-shell {
+            padding: 88px 0;
+        }
+
+        .section-shell-alt {
+            background-color: var(--bg-surface-alt);
+            border-top: 1px solid var(--border-hairline);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .section-shell-white {
+            background-color: var(--surface-card);
+            border-top: 1px solid var(--border-hairline);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .section-kicker {
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            display: block;
         }
 
         .section-title {
-            font-weight: 800;
-            color: var(--primary-color);
-            margin-bottom: 45px;
-            position: relative;
+            font-size: clamp(1.85rem, 2.8vw, 2.55rem);
+            font-weight: 700;
+            color: var(--obsidian);
+            margin-bottom: 10px;
+            line-height: 1.15;
+        }
+
+        /* Executive Buttons & Controls */
+        .btn {
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            transition: transform 160ms var(--ease-out-expo), background-color 160ms var(--ease-out-expo), border-color 160ms var(--ease-out-expo), color 160ms var(--ease-out-expo);
         }
 
         .btn-primary {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            color: #FFFFFF;
+            padding: 11px 24px;
+        }
+
+        .btn-primary:hover, .btn-primary:focus {
+            background-color: #1D2C4D;
+            border-color: #1D2C4D;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background-color: #94A3B8;
+            border-color: #94A3B8;
+            transform: none;
+        }
+
+        .btn-brass {
             background-color: var(--accent-color);
-            border: none;
+            border: 1px solid var(--accent-color);
+            color: #FFFFFF;
             padding: 12px 28px;
-            border-radius: 12px;
+        }
+
+        .btn-brass:hover, .btn-brass:focus {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--border-strong);
+            background: transparent;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #FFFFFF;
+        }
+
+        .btn-outline-dark {
+            color: var(--obsidian);
+            border-color: var(--border-strong);
+        }
+
+        .btn-outline-dark:hover {
+            background-color: var(--obsidian);
+            border-color: var(--obsidian);
+            color: #FFFFFF;
+        }
+
+        .btn-outline-light {
+            border-color: rgba(248, 250, 252, 0.35);
+            color: #F8FAFC;
+        }
+
+        .btn-outline-light:hover {
+            background-color: rgba(248, 250, 252, 0.12);
+            border-color: rgba(248, 250, 252, 0.65);
+            color: #FFFFFF;
+        }
+
+        /* Unboxed Typographic Status Indicators (Zero-Pill Discipline) */
+        .status-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
             font-weight: 600;
-            transition: transform 0.2s;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
         }
 
-        .btn-primary:hover {
-            background-color: #1d4ed8;
-            transform: translateY(-2px);
+        .status-tag-open {
+            color: var(--success-color);
         }
 
-        .badge-status {
-            padding: 8px 16px;
-            border-radius: 10px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
+        .status-tag-closed {
+            color: var(--danger-color);
         }
 
-        .status-open {
-            background: #ecfdf5;
-            color: #059669;
+        .status-tag-pending {
+            color: var(--warning-color);
         }
 
-        .status-closed {
-            background: #fef2f2;
-            color: #dc2626;
+        .status-tag-info {
+            color: var(--primary-color);
+        }
+
+        .cat-text {
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: var(--ink-secondary);
         }
 
         .verified-badge {
-            color: #2563eb;
-            font-size: 1rem;
+            color: var(--accent-color);
+            font-size: 0.92rem;
             margin-left: 6px;
         }
 
@@ -144,69 +407,200 @@
             display: none !important;
         }
 
+        /* Forms */
+        .form-label {
+            color: var(--ink-secondary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
         .form-control, .form-select {
-            padding: 14px 18px;
-            border-radius: 12px;
-            border: 1.5px solid #e2e8f0;
-            font-size: 0.95rem;
-            transition: all 0.2s;
+            padding: 11px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border-strong);
+            font-size: 0.92rem;
+            background-color: #FFFFFF;
+            color: var(--ink-primary);
+            transition: border-color 160ms var(--ease-out-expo), box-shadow 160ms var(--ease-out-expo);
         }
 
         .form-control:focus, .form-select:focus {
             border-color: var(--accent-color);
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+            box-shadow: 0 0 0 3px rgba(154, 123, 62, 0.14);
         }
 
-        footer {
-            background: #0f172a;
-            color: #94a3b8;
-            padding-top: 80px;
+        .form-control:disabled, .form-select:disabled {
+            background-color: #F3F4F6;
+            color: #9CA3AF;
         }
 
-        .winner-badge {
-            color: #f59e0b;
-            font-size: 0.85rem;
+        /* Executive Ledger Tables */
+        .table {
+            font-size: 0.9rem;
+            color: var(--ink-primary);
+        }
+
+        .table thead th {
+            background-color: var(--bg-surface-alt) !important;
+            color: var(--ink-secondary) !important;
+            font-size: 0.74rem;
             font-weight: 700;
-            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-strong);
+            white-space: nowrap;
         }
 
-        .empty-state {
-            padding: 48px 20px;
-            text-align: center;
-            color: #64748b;
+        .table tbody td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-hairline);
+            vertical-align: middle;
+            font-variant-numeric: tabular-nums;
         }
 
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(154, 123, 62, 0.035);
+        }
+
+        .table-admin-proposals thead th {
+            background-color: var(--obsidian) !important;
+            color: #E2E8F0 !important;
+            border-bottom-color: rgba(198, 164, 93, 0.35);
+        }
+
+        /* KPI Cards */
         .kpi-card {
-            border-radius: 20px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 10px;
+            border: 1px solid var(--border-hairline);
+            transition: transform 180ms var(--ease-out-expo), border-color 180ms var(--ease-out-expo);
         }
 
         .kpi-card:hover {
             transform: translateY(-2px);
+            border-color: rgba(154, 123, 62, 0.35);
+        }
+
+        .kpi-number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            font-size: 2rem;
+            font-weight: 600;
+            line-height: 1.15;
+            color: var(--obsidian);
+        }
+
+        .kpi-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-surface-alt);
+            color: var(--accent-color);
+            border: 1px solid var(--border-hairline);
+        }
+
+        /* Modals */
+        .modal-content {
+            border: 1px solid var(--border-hairline);
+            border-radius: 10px;
+            box-shadow: 0 24px 48px -12px rgba(11, 17, 32, 0.24);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-hairline);
+            padding: 20px 24px;
+        }
+
+        .winner-badge {
+            color: var(--accent-color);
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .empty-state {
+            padding: 52px 24px;
+            text-align: center;
+            color: var(--ink-muted);
         }
 
         .d3-tooltip {
             position: fixed;
-            background: rgba(15, 23, 42, 0.95);
-            color: #f8fafc;
+            background: rgba(11, 17, 32, 0.96);
+            color: #F8FAFC;
             padding: 10px 14px;
-            border-radius: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(198, 164, 93, 0.35);
             font-size: 0.8rem;
             line-height: 1.45;
             pointer-events: none;
             z-index: 1085;
-            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+            box-shadow: 0 12px 28px rgba(11, 17, 32, 0.28);
             opacity: 0;
-            transition: opacity 0.15s ease;
+            transition: opacity 140ms ease;
             max-width: 280px;
         }
 
         .legend-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
             display: inline-block;
             flex-shrink: 0;
+        }
+
+        footer {
+            background: var(--obsidian);
+            color: #94A3B8;
+            padding-top: 72px;
+            border-top: 1px solid rgba(198, 164, 93, 0.25);
+        }
+
+        footer h5, footer h6 {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.01em;
+        }
+
+        footer a {
+            color: rgba(226, 232, 240, 0.72);
+            transition: color 160ms ease;
+        }
+
+        footer a:hover {
+            color: var(--brass-bright);
+        }
+
+        .text-brass {
+            color: var(--accent-color) !important;
+        }
+
+        .nav-tabs .nav-link {
+            border-radius: 6px 6px 0 0;
+            color: var(--ink-muted) !important;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--obsidian) !important;
+            border-color: var(--border-hairline) var(--border-hairline) #FFFFFF;
+            font-weight: 700;
+        }
+
+        .nav-tabs .nav-link::after {
+            display: none;
+        }
+
+        .alert {
+            border-radius: 8px;
+            border-width: 1px;
         }
     </style>
 </head>
@@ -214,129 +608,169 @@
 
     <nav class="navbar navbar-expand-lg fixed-top">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="#">
-                <i class="fas fa-shield-halved text-primary me-2"></i>
-                <span>E-PROCUREMENT</span>
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+                <i class="fas fa-landmark brand-mark" aria-hidden="true"></i>
+                <span>Bidakara E-Procurement</span>
             </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Buka navigasi">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto align-items-center">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
                     <li class="nav-item">
-                        <a class="nav-link px-3" href="#home">Beranda</a>
+                        <a class="nav-link" href="#home">Beranda</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3" href="#tenders">Pengumuman</a>
+                        <a class="nav-link" href="#tenders">Tender</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3" href="#submit-proposal">Kirim Penawaran</a>
+                        <a class="nav-link" href="#submit-proposal">Penawaran</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3" href="#register">Daftar Penyedia</a>
+                        <a class="nav-link" href="#register">Registrasi</a>
                     </li>
                     <li class="nav-item vendor-only">
-                        <a class="nav-link text-success fw-bold px-3" href="#vendorPortalSection">Portal Mitra</a>
+                        <a class="nav-link fw-semibold" href="#vendorPortalSection">Portal Mitra</a>
                     </li>
                     <li class="nav-item admin-only">
-                        <a class="nav-link text-primary fw-bold px-3" href="#adminDashboard">Dashboard</a>
+                        <a class="nav-link fw-semibold" href="#adminDashboard">Dashboard</a>
                     </li>
                     <li class="nav-item admin-only">
-                        <a class="nav-link text-primary fw-bold px-3" href="#vendorListSection">Database Vendor</a>
+                        <a class="nav-link fw-semibold" href="#vendorListSection">Rekanan</a>
                     </li>
                     <li class="nav-item admin-only">
-                        <a class="nav-link text-danger fw-bold px-3" href="#adminProposals">Penawaran Masuk</a>
+                        <a class="nav-link fw-semibold" href="#adminProposals">Evaluasi</a>
                     </li>
-                    <li class="nav-item ms-lg-3 d-flex align-items-center gap-2">
-                        <span id="navUserEmail" class="small text-muted d-none d-xl-inline"></span>
-                        <button id="loginBtn" class="btn btn-outline-primary btn-sm px-4 rounded-pill">Masuk Akun</button>
-                        <button id="logoutBtn" class="btn btn-danger btn-sm px-4 rounded-pill" style="display:none;">Keluar</button>
+                    <li class="nav-item ms-lg-3 d-flex align-items-center gap-2 pt-2 pt-lg-0">
+                        <span id="navUserEmail" class="small text-muted d-none d-xl-inline text-truncate" style="max-width: 190px;"></span>
+                        <button id="loginBtn" class="btn btn-primary btn-sm px-3">Masuk Akun</button>
+                        <button id="logoutBtn" class="btn btn-outline-dark btn-sm px-3" style="display:none;">Keluar</button>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <section id="home" class="hero text-center">
+    <section id="home" class="hero">
         <div class="container">
-            <span class="hero-badge d-inline-block">PT Bidakara Indah Sejahtera</span>
-            <h1 class="display-3 mb-4">INTEGRITAS & PRESISI</h1>
-            <p class="lead mb-5 text-secondary opacity-75 mx-auto" style="max-width: 700px;">
-                Membangun ekosistem pengadaan yang transparan, kompetitif, dan akuntabel untuk mendukung pertumbuhan bisnis berkelanjutan.
-            </p>
-            <div class="d-flex flex-wrap justify-content-center gap-3">
-                <a href="#tenders" class="btn btn-primary btn-lg px-5 shadow-lg">Eksplorasi Tender</a>
-                <a href="#register" class="btn btn-outline-light btn-lg px-5">Menjadi Mitra</a>
+            <div class="row g-5 align-items-stretch">
+                <div class="col-lg-6 d-flex flex-column justify-content-center">
+                    <span class="hero-kicker">PT Bidakara Indah Sejahtera · Portal Pengadaan Resmi</span>
+                    <h1 class="mb-4">Integritas &amp; Presisi dalam Setiap Pengadaan</h1>
+                    <p class="hero-lead mb-4">
+                        Platform pengadaan barang dan jasa terpadu yang menjunjung tata kelola terbuka, seleksi mitra terverifikasi, serta evaluasi penawaran yang akuntabel.
+                    </p>
+                    <div class="d-flex flex-wrap align-items-center gap-3 mt-1">
+                        <a href="#tenders" class="btn btn-brass px-4 py-2">Eksplorasi Tender Aktif</a>
+                        <a href="#register" class="btn btn-outline-light px-4 py-2">Registrasi Mitra</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-media-frame h-100">
+                        <img
+                            src="/src/assets/images/hero_corporate_atrium_1796374415104.jpg"
+                            alt="Atrium arsitektural gedung perkantoran PT Bidakara Indah Sejahtera pada senja hari"
+                            referrerPolicy="no-referrer"
+                            onerror="this.style.display='none';"
+                        >
+                        <div class="hero-media-scrim"></div>
+                        <div class="hero-media-caption d-flex justify-content-between align-items-center gap-3">
+                            <span>Kantor Pusat · Yogyakarta</span>
+                            <span class="font-mono-data" style="color: var(--brass-bright);">E-Procurement Portal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-pillars">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="pillar-index">01</div>
+                        <h3 class="pillar-title">Tata Kelola Terbuka</h3>
+                        <p class="pillar-desc">Dokumen RKS, tenggat waktu, dan penetapan pemenang terdokumentasi secara digital dan teraudit.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="pillar-index">02</div>
+                        <h3 class="pillar-title">Kemitraan Terverifikasi</h3>
+                        <p class="pillar-desc">Setiap penyedia melalui kurasi administratif dan validasi email sebelum mengikuti proses tender.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="pillar-index">03</div>
+                        <h3 class="pillar-title">Evaluasi Terstruktur</h3>
+                        <p class="pillar-desc">Pengajuan proposal harga dan ringkasan teknis berlangsung aman dengan notifikasi tender langsung.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <section id="adminDashboard" class="py-5 admin-only" style="background: #f1f5f9;">
-        <div class="container py-4">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <section id="adminDashboard" class="section-shell section-shell-alt admin-only">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-5">
                 <div>
+                    <span class="section-kicker">Ikhtisar Eksekutif</span>
                     <h2 class="section-title mb-1">Ringkasan Dashboard Admin</h2>
                     <p class="text-muted small mb-0">Visualisasi rekanan terdaftar per kategori usaha dan distribusi penawaran pada tender aktif.</p>
                 </div>
-                <span class="badge bg-white text-primary border px-3 py-2 rounded-pill shadow-sm align-self-start align-self-md-center">
-                    <i class="fas fa-chart-pie me-1"></i> Statistik Real-time
+                <span class="small text-muted font-mono-data align-self-start align-self-md-end">
+                    Statistik Real-Time
                 </span>
             </div>
 
             <div class="row g-3 mb-4">
                 <div class="col-sm-6 col-xl-3">
-                    <div class="card kpi-card p-4 mb-0 shadow-sm h-100">
+                    <div class="card kpi-card p-4 mb-0 h-100">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="small text-uppercase fw-bold text-muted">Tender Aktif</div>
-                                <div id="kpiActiveTenders" class="display-6 fw-bold text-primary mt-1">0</div>
-                                <div id="kpiTotalTendersSub" class="small text-muted">dari 0 total tender</div>
+                                <div class="small fw-semibold text-muted">Tender Aktif</div>
+                                <div id="kpiActiveTenders" class="kpi-number mt-2">0</div>
+                                <div id="kpiTotalTendersSub" class="small text-muted mt-1">dari 0 total tender</div>
                             </div>
-                            <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-4">
-                                <i class="fas fa-bullhorn fa-lg"></i>
+                            <div class="kpi-icon-box">
+                                <i class="fas fa-bullhorn"></i>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-sm-6 col-xl-3">
-                    <div class="card kpi-card p-4 mb-0 shadow-sm h-100">
+                    <div class="card kpi-card p-4 mb-0 h-100">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="small text-uppercase fw-bold text-muted">Total Rekanan</div>
-                                <div id="kpiTotalVendors" class="display-6 fw-bold text-success mt-1">0</div>
-                                <div id="kpiVerifiedVendorsSub" class="small text-muted">0 terverifikasi</div>
+                                <div class="small fw-semibold text-muted">Total Rekanan</div>
+                                <div id="kpiTotalVendors" class="kpi-number mt-2">0</div>
+                                <div id="kpiVerifiedVendorsSub" class="small text-muted mt-1">0 terverifikasi</div>
                             </div>
-                            <div class="bg-success bg-opacity-10 text-success p-3 rounded-4">
-                                <i class="fas fa-building fa-lg"></i>
+                            <div class="kpi-icon-box">
+                                <i class="fas fa-building"></i>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-sm-6 col-xl-3">
-                    <div class="card kpi-card p-4 mb-0 shadow-sm h-100">
+                    <div class="card kpi-card p-4 mb-0 h-100">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="small text-uppercase fw-bold text-muted">Penawaran Masuk</div>
-                                <div id="kpiTotalProposals" class="display-6 fw-bold text-danger mt-1">0</div>
-                                <div id="kpiActiveProposalsSub" class="small text-muted">0 pada tender aktif</div>
+                                <div class="small fw-semibold text-muted">Penawaran Masuk</div>
+                                <div id="kpiTotalProposals" class="kpi-number mt-2">0</div>
+                                <div id="kpiActiveProposalsSub" class="small text-muted mt-1">0 pada tender aktif</div>
                             </div>
-                            <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-4">
-                                <i class="fas fa-file-signature fa-lg"></i>
+                            <div class="kpi-icon-box">
+                                <i class="fas fa-file-signature"></i>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-sm-6 col-xl-3">
-                    <div class="card kpi-card p-4 mb-0 shadow-sm h-100">
+                    <div class="card kpi-card p-4 mb-0 h-100">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="small text-uppercase fw-bold text-muted">Rata-rata / Tender</div>
-                                <div id="kpiAvgProposals" class="display-6 fw-bold text-dark mt-1">0</div>
-                                <div class="small text-muted">penawaran per tender aktif</div>
+                                <div class="small fw-semibold text-muted">Rata-rata / Tender</div>
+                                <div id="kpiAvgProposals" class="kpi-number mt-2">0</div>
+                                <div class="small text-muted mt-1">penawaran per tender aktif</div>
                             </div>
-                            <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-4">
-                                <i class="fas fa-chart-line fa-lg"></i>
+                            <div class="kpi-icon-box">
+                                <i class="fas fa-chart-line"></i>
                             </div>
                         </div>
                     </div>
@@ -345,24 +779,20 @@
 
             <div class="row g-4">
                 <div class="col-lg-5">
-                    <div class="card p-4 mb-0 shadow-sm h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <h5 class="fw-bold text-dark mb-0">Vendor per Bidang Usaha</h5>
-                                <p class="small text-muted mb-0">Jumlah rekanan terdaftar menurut kategori</p>
-                            </div>
+                    <div class="card p-4 mb-0 h-100">
+                        <div class="mb-3">
+                            <h5 class="font-display fs-4 fw-bold text-dark mb-1">Vendor per Bidang Usaha</h5>
+                            <p class="small text-muted mb-0">Jumlah rekanan terdaftar menurut kategori</p>
                         </div>
                         <div id="vendorCategoryChart" class="w-100 d-flex justify-content-center align-items-center" style="min-height: 250px;"></div>
                         <div id="vendorCategoryLegend" class="mt-3 pt-3 border-top"></div>
                     </div>
                 </div>
                 <div class="col-lg-7">
-                    <div class="card p-4 mb-0 shadow-sm h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <h5 class="fw-bold text-dark mb-0">Penawaran per Tender Aktif</h5>
-                                <p class="small text-muted mb-0">Distribusi dokumen penawaran masuk pada proyek aktif</p>
-                            </div>
+                    <div class="card p-4 mb-0 h-100">
+                        <div class="mb-3">
+                            <h5 class="font-display fs-4 fw-bold text-dark mb-1">Penawaran per Tender Aktif</h5>
+                            <p class="small text-muted mb-0">Distribusi dokumen penawaran masuk pada proyek aktif</p>
                         </div>
                         <div id="activeTenderProposalsChart" class="w-100" style="min-height: 280px;"></div>
                     </div>
@@ -371,51 +801,57 @@
         </div>
     </section>
 
-    <section id="tenders" class="py-5">
-        <div class="container py-5">
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-5">
-                <h2 class="section-title mb-0">Pengumuman Tender Terbaru</h2>
+    <section id="tenders" class="section-shell">
+        <div class="container">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-5">
+                <div>
+                    <span class="section-kicker">Daftar Pengadaan</span>
+                    <h2 class="section-title mb-0">Pengumuman Tender Terbaru</h2>
+                </div>
                 <div class="d-flex flex-column flex-sm-row gap-2 align-items-stretch align-items-sm-center">
-                    <select id="statusFilter" class="form-select shadow-sm rounded-pill px-4" style="min-width: 170px;">
+                    <select id="statusFilter" class="form-select" style="min-width: 170px;">
                         <option value="all">Semua Status</option>
                         <option value="open">Status: Active</option>
                         <option value="closed">Status: Closed</option>
                     </select>
                     <div class="search-box" style="min-width: 280px;">
-                        <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white">
-                            <span class="input-group-text bg-white border-0 ps-4 text-muted">
+                        <div class="input-group bg-white" style="border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden;">
+                            <span class="input-group-text bg-white border-0 ps-3 text-muted">
                                 <i class="fas fa-search"></i>
                             </span>
-                            <input type="text" id="searchInput" class="form-control border-0 ps-2" placeholder="Cari nama proyek...">
+                            <input type="text" id="searchInput" class="form-control border-0 ps-2 shadow-none" placeholder="Cari nama proyek...">
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div id="adminPanel" class="card card-body admin-only mb-5 p-4 border-0 shadow-lg" style="border-left: 6px solid var(--accent-color) !important;">
-                <h5 class="fw-bold mb-4 text-primary d-flex align-items-center">
-                    <i class="fas fa-plus-circle me-2"></i> Publikasikan Pengadaan Baru
-                </h5>
+            <div id="adminPanel" class="card card-body admin-only mb-5 p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                    <div>
+                        <span class="section-kicker mb-1">Panel Publikasi</span>
+                        <h5 class="font-display fs-3 fw-bold mb-0">Publikasikan Pengadaan Baru</h5>
+                    </div>
+                </div>
                 <form id="addTenderForm" class="row g-4">
                     <div class="col-md-4">
-                        <label class="form-label small fw-bold text-uppercase opacity-75">Nama Pengadaan</label>
+                        <label class="form-label">Nama Pengadaan</label>
                         <input type="text" id="tenderName" class="form-control" placeholder="Contoh: Pengadaan Perangkat IT" minlength="3" maxlength="200" required>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-bold text-uppercase opacity-75">Deskripsi Proyek</label>
+                        <label class="form-label">Deskripsi Proyek</label>
                         <input type="text" id="tenderDesc" class="form-control" placeholder="Ringkasan lingkup kerja" minlength="3" maxlength="1000" required>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-bold text-uppercase opacity-75">Deadline</label>
+                        <label class="form-label">Deadline</label>
                         <input type="date" id="tenderDeadline" class="form-control" required>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-bold text-uppercase opacity-75">File RKS (PDF)</label>
+                        <label class="form-label">File RKS (PDF)</label>
                         <input type="file" id="tenderFile" class="form-control" accept="application/pdf" required>
                     </div>
-                    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <small class="text-muted"><i class="fas fa-info-circle me-1"></i>Maksimal ukuran file PDF 500 KB (atau 5 MB jika Google Drive Script terhubung).</small>
-                        <button type="submit" id="btnAddTender" class="btn btn-primary px-5 shadow-sm">
+                    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2">
+                        <small class="text-muted">Maksimal ukuran file PDF 500 KB (atau 5 MB jika Google Drive Script terhubung).</small>
+                        <button type="submit" id="btnAddTender" class="btn btn-primary px-4">
                             Publish &amp; Broadcast
                         </button>
                     </div>
@@ -423,10 +859,10 @@
                 <div id="broadcastResultBox" class="alert alert-info mt-4 mb-0 d-none"></div>
             </div>
 
-            <div class="card border-0 shadow-sm">
+            <div class="card mb-0">
                 <div class="table-responsive">
                     <table id="tendersTable" class="table table-hover align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead>
                             <tr>
                                 <th class="ps-4">No</th>
                                 <th>Informasi Proyek</th>
@@ -443,17 +879,15 @@
         </div>
     </section>
 
-    <section id="submit-proposal" class="py-5" style="background: #e2e8f0;">
-        <div class="container py-5">
+    <section id="submit-proposal" class="section-shell section-shell-alt">
+        <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-8">
-                    <div class="card shadow-lg p-4 p-md-5 border-0">
-                        <div class="text-center mb-4">
-                            <div class="bg-primary text-white d-inline-block p-3 rounded-circle mb-3 shadow">
-                                <i class="fas fa-file-upload fa-2x"></i>
-                            </div>
-                            <h2 class="fw-bold text-primary">Kirim Dokumen Penawaran</h2>
-                            <p class="text-muted">Khusus untuk vendor terverifikasi. Silakan unggah proposal harga dan teknis Anda sesuai RKS tender.</p>
+                    <div class="card p-4 p-md-5 mb-0">
+                        <div class="mb-4 pb-3 border-bottom">
+                            <span class="section-kicker">Pengajuan Dokumen</span>
+                            <h2 class="section-title mb-1">Kirim Dokumen Penawaran</h2>
+                            <p class="text-muted small mb-0">Khusus untuk vendor terverifikasi. Unggah proposal harga dan teknis sesuai dokumen RKS tender.</p>
                         </div>
 
                         <div id="proposalAuthBanner" class="alert alert-light border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
@@ -462,32 +896,32 @@
 
                         <form id="submitProposalForm">
                             <div class="mb-4">
-                                <label class="form-label small fw-bold text-uppercase">Email Perusahaan (Akun Terdaftar)</label>
+                                <label class="form-label">Email Perusahaan (Akun Terdaftar)</label>
                                 <input type="email" id="propEmail" class="form-control bg-light" placeholder="Silakan masuk akun terlebih dahulu" readonly required>
                             </div>
                             <div class="row">
                                 <div class="col-md-7 mb-4">
-                                    <label class="form-label small fw-bold text-uppercase">Pilih Tender Yang Diikuti</label>
+                                    <label class="form-label">Pilih Tender yang Diikuti</label>
                                     <select id="propTenderSelect" class="form-select" required>
                                         <option value="">-- Memuat daftar tender aktif... --</option>
                                     </select>
                                 </div>
                                 <div class="col-md-5 mb-4">
-                                    <label class="form-label small fw-bold text-uppercase">Nilai Penawaran (Rp)</label>
-                                    <input type="number" id="propBidAmount" class="form-control" placeholder="Contoh: 150000000" min="0" step="1000" required>
+                                    <label class="form-label">Nilai Penawaran (Rp)</label>
+                                    <input type="number" id="propBidAmount" class="form-control tabular-nums" placeholder="Contoh: 150000000" min="0" step="1000" required>
                                 </div>
                             </div>
                             <div class="mb-4">
-                                <label class="form-label small fw-bold text-uppercase">Ringkasan Teknis / Catatan Penawaran</label>
+                                <label class="form-label">Ringkasan Teknis &amp; Catatan Penawaran</label>
                                 <textarea id="propTechnicalNote" class="form-control" rows="2" maxlength="1000" placeholder="Jelaskan garansi, estimasi waktu pengerjaan, atau catatan penting..."></textarea>
                             </div>
                             <div class="mb-4">
-                                <label class="form-label small fw-bold text-uppercase">Unggah Dokumen Penawaran (PDF)</label>
+                                <label class="form-label">Unggah Dokumen Penawaran (PDF)</label>
                                 <input type="file" id="propFile" class="form-control" accept="application/pdf" required>
-                                <div class="form-text mt-2"><i class="fas fa-info-circle me-1"></i>Gabungkan profil perusahaan, RAB/harga, dan spesifikasi teknis dalam 1 file PDF (maks. 500 KB).</div>
+                                <div class="form-text mt-2">Gabungkan profil perusahaan, RAB/harga, dan spesifikasi teknis dalam 1 file PDF (maks. 500 KB).</div>
                             </div>
-                            <button type="submit" id="btnSubmitProposal" class="btn btn-primary w-100 py-3 shadow-sm fw-bold">
-                                UNGGAH &amp; KIRIM PENAWARAN
+                            <button type="submit" id="btnSubmitProposal" class="btn btn-primary w-100 py-3">
+                                Unggah &amp; Kirim Penawaran
                             </button>
                         </form>
                     </div>
@@ -496,24 +930,25 @@
         </div>
     </section>
 
-    <section id="vendorPortalSection" class="py-5 vendor-only" style="background: #f8fafc;">
-        <div class="container py-5">
+    <section id="vendorPortalSection" class="section-shell section-shell-white vendor-only">
+        <div class="container">
             <div class="mb-4">
+                <span class="section-kicker">Akun Mitra</span>
                 <h2 class="section-title mb-1">Portal Mitra Saya</h2>
-                <p class="text-muted small mb-0">Masuk dengan email Anda untuk melihat status verifikasi, notifikasi tender terbaru beserta batas waktunya, dan riwayat penawaran (hanya-baca).</p>
+                <p class="text-muted small mb-0">Pantau status verifikasi perusahaan, notifikasi tender terbaru beserta batas waktunya, dan riwayat penawaran (hanya-baca).</p>
             </div>
 
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <div class="card p-4 border-0 shadow-sm mb-4">
-                        <h6 class="fw-bold text-uppercase text-muted small mb-3">Profil Perusahaan</h6>
+                    <div class="card p-4 mb-4">
+                        <h6 class="font-display fs-5 fw-bold text-dark mb-3 pb-2 border-bottom">Profil Perusahaan</h6>
                         <div id="vendorProfileSummary" class="small text-muted">
                             Belum ada profil perusahaan terdaftar.
                         </div>
                     </div>
-                    <div class="card p-4 border-0 shadow-sm">
-                        <h6 class="fw-bold text-uppercase text-primary small mb-3">
-                            <i class="fas fa-bell me-1"></i> Notifikasi Tender Terbaru
+                    <div class="card p-4 mb-0">
+                        <h6 class="font-display fs-5 fw-bold text-dark mb-3 pb-2 border-bottom">
+                            Notifikasi Tender Terbaru
                         </h6>
                         <div id="vendorNotificationsList" class="small text-muted">
                             Belum ada notifikasi tender baru.
@@ -521,13 +956,13 @@
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-header bg-white border-0 pt-4 px-4">
-                            <h6 class="fw-bold text-uppercase text-muted small mb-0">Riwayat Penawaran &amp; Status Evaluasi</h6>
+                    <div class="card h-100 mb-0">
+                        <div class="card-header bg-white border-bottom pt-4 pb-3 px-4">
+                            <h6 class="font-display fs-5 fw-bold text-dark mb-0">Riwayat Penawaran &amp; Status Evaluasi</h6>
                         </div>
                         <div class="table-responsive">
                             <table id="myProposalsTable" class="table table-hover align-middle mb-0">
-                                <thead class="bg-light">
+                                <thead>
                                     <tr>
                                         <th class="ps-4">Tender</th>
                                         <th>Harga Penawaran</th>
@@ -545,26 +980,27 @@
         </div>
     </section>
 
-    <section id="vendorListSection" class="py-5 admin-only" style="background: #fff;">
-        <div class="container py-5">
-            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-5">
+    <section id="vendorListSection" class="section-shell section-shell-white admin-only">
+        <div class="container">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-5">
                 <div>
+                    <span class="section-kicker">Direktori Mitra</span>
                     <h2 class="section-title mb-1">Database Rekanan Terdaftar</h2>
                     <p class="text-muted small mb-0">Kelola data vendor, impor daftar vendor lama, dan atur status verifikasi.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <button id="btnOpenAdminAddVendor" class="btn btn-primary fw-bold px-4 rounded-pill shadow">
-                        <i class="fas fa-user-plus me-2"></i> Tambah / Impor Vendor
+                    <button id="btnOpenAdminAddVendor" class="btn btn-primary px-4">
+                        <i class="fas fa-user-plus me-2"></i>Tambah / Impor Vendor
                     </button>
-                    <button id="btnDownloadVendorPDF" class="btn btn-dark fw-bold px-4 rounded-pill shadow">
-                        <i class="fas fa-file-export me-2"></i> Ekspor PDF
+                    <button id="btnDownloadVendorPDF" class="btn btn-outline-dark px-4">
+                        <i class="fas fa-file-export me-2"></i>Ekspor PDF
                     </button>
                 </div>
             </div>
-            <div class="card shadow-lg border-0">
+            <div class="card mb-0">
                 <div class="table-responsive">
                     <table id="vendorsTable" class="table align-middle mb-0">
-                        <thead class="bg-light">
+                        <thead>
                             <tr>
                                 <th class="ps-4">Nama Perusahaan</th>
                                 <th>Informasi Kontak</th>
@@ -580,26 +1016,27 @@
         </div>
     </section>
 
-    <section id="adminProposals" class="py-5 admin-only" style="background: #f8fafc;">
-        <div class="container py-5">
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-5 border-start border-4 border-danger ps-3">
+    <section id="adminProposals" class="section-shell section-shell-alt admin-only">
+        <div class="container">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-5">
                 <div>
-                    <h2 class="fw-bold text-danger mb-1">Dokumen Penawaran Masuk</h2>
+                    <span class="section-kicker">Evaluasi Pengadaan</span>
+                    <h2 class="section-title mb-1">Dokumen Penawaran Masuk</h2>
                     <p class="text-muted small mb-0">Daftar proposal harga dan teknis yang dikirimkan oleh vendor terverifikasi.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <select id="proposalTenderFilter" class="form-select form-select-sm rounded-pill px-3" style="min-width: 220px;">
+                    <select id="proposalTenderFilter" class="form-select form-select-sm" style="min-width: 220px;">
                         <option value="all">Semua Tender</option>
                     </select>
-                    <button id="btnExportProposalsPDF" class="btn btn-danger fw-bold px-4 rounded-pill shadow">
-                        <i class="fas fa-file-pdf me-2"></i> Ekspor Rekap Penawaran
+                    <button id="btnExportProposalsPDF" class="btn btn-primary btn-sm px-4 py-2">
+                        <i class="fas fa-file-pdf me-2"></i>Ekspor Rekap Penawaran
                     </button>
                 </div>
             </div>
-            <div class="card shadow-sm border-0">
+            <div class="card mb-0">
                 <div class="table-responsive">
-                    <table id="proposalsTable" class="table table-hover align-middle mb-0">
-                        <thead class="bg-danger text-white">
+                    <table id="proposalsTable" class="table table-hover table-admin-proposals align-middle mb-0">
+                        <thead>
                             <tr>
                                 <th class="ps-4">Waktu Submit</th>
                                 <th>Tender Tujuan</th>
@@ -607,7 +1044,7 @@
                                 <th>Penawaran Harga</th>
                                 <th>Status Evaluasi</th>
                                 <th class="text-center">Dokumen</th>
-                                <th class="text-center pe-4">Aksi Pemenang</th>
+                                <th class="text-center pe-4">Penetapan</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -617,76 +1054,67 @@
         </div>
     </section>
 
-    <section id="register" class="py-5 bg-white">
-        <div class="container py-5">
-            <div class="row align-items-center g-5">
-                <div class="col-lg-5">
-                    <h2 class="display-5 fw-bold mb-4">Bergabung Sebagai Mitra Strategis</h2>
+    <section id="register" class="section-shell section-shell-white">
+        <div class="container">
+            <div class="row align-items-start g-5">
+                <div class="col-lg-5 pt-lg-2">
+                    <span class="section-kicker">Kemitraan Perusahaan</span>
+                    <h2 class="section-title mb-4">Bergabung Sebagai Mitra Strategis</h2>
                     <p class="text-secondary mb-5">
-                        Dapatkan akses ke berbagai peluang pengadaan di lingkungan PT Bidakara Indah Sejahtera. Kami mengundang vendor profesional untuk tumbuh bersama.
+                        Dapatkan akses ke berbagai peluang pengadaan di lingkungan PT Bidakara Indah Sejahtera. Kami mengundang vendor profesional untuk bertumbuh bersama.
                     </p>
-                    <div class="d-flex gap-4 mb-4">
-                        <div class="bg-light p-3 rounded-4 shadow-sm h-100">
-                            <i class="fas fa-check-double text-success fa-lg"></i>
-                        </div>
-                        <div>
-                            <h6 class="fw-bold mb-1">Transparansi Penuh</h6>
-                            <p class="small text-muted mb-0">Semua proses tercatat secara digital dan terbuka.</p>
-                        </div>
+                    <div class="border-top pt-4 mb-4">
+                        <div class="font-mono-data small text-brass mb-1">01 · Transparansi Penuh</div>
+                        <p class="small text-muted mb-0">Semua tahapan pengumuman hingga evaluasi penawaran tercatat secara digital dan terbuka.</p>
                     </div>
-                    <div class="d-flex gap-4">
-                        <div class="bg-light p-3 rounded-4 shadow-sm h-100">
-                            <i class="fas fa-bolt text-warning fa-lg"></i>
-                        </div>
-                        <div>
-                            <h6 class="fw-bold mb-1">Notifikasi &amp; Portal Mitra</h6>
-                            <p class="small text-muted mb-0">Pantau verifikasi perusahaan dan status penawaran secara langsung.</p>
-                        </div>
+                    <div class="border-top pt-4">
+                        <div class="font-mono-data small text-brass mb-1">02 · Notifikasi &amp; Portal Mitra</div>
+                        <p class="small text-muted mb-0">Pantau status verifikasi perusahaan, pemberitahuan tender baru, dan riwayat penawaran secara langsung.</p>
                     </div>
                 </div>
                 <div class="col-lg-6 offset-lg-1">
-                    <div class="card shadow-2xl p-4 p-md-5 border-0 bg-light">
+                    <div class="card p-4 p-md-5 mb-0">
                         <div id="registerAuthNotice" class="alert alert-light border mb-4 d-flex flex-column gap-2">
                             <span class="small text-muted">Daftarkan perusahaan Anda dengan email dan password akun portal, atau masuk dengan Google terlebih dahulu.</span>
                         </div>
                         <form id="registerForm">
                             <div class="mb-4">
-                                <label class="form-label small fw-bold text-uppercase">Nama Perusahaan</label>
-                                <input type="text" class="form-control bg-white" id="regNama" placeholder="Contoh: PT Sukses Bersama" minlength="2" maxlength="200" required>
+                                <label class="form-label">Nama Perusahaan</label>
+                                <input type="text" class="form-control" id="regNama" placeholder="Contoh: PT Sukses Bersama" minlength="2" maxlength="200" required>
                             </div>
                             <div class="row">
                                 <div class="col-md-6 mb-4">
-                                    <label class="form-label small fw-bold text-uppercase">Email Perusahaan</label>
-                                    <input type="email" class="form-control bg-white" id="regEmail" placeholder="email@perusahaan.com" minlength="5" maxlength="200" required>
+                                    <label class="form-label">Email Perusahaan</label>
+                                    <input type="email" class="form-control" id="regEmail" placeholder="email@perusahaan.com" minlength="5" maxlength="200" required>
                                 </div>
                                 <div class="col-md-6 mb-4">
-                                    <label class="form-label small fw-bold text-uppercase">Nomor WhatsApp</label>
-                                    <input type="tel" class="form-control bg-white" id="regWA" placeholder="0812xxxx" minlength="8" maxlength="30" required>
+                                    <label class="form-label">Nomor WhatsApp</label>
+                                    <input type="tel" class="form-control tabular-nums" id="regWA" placeholder="0812xxxx" minlength="8" maxlength="30" required>
                                 </div>
                             </div>
                             <div id="regPasswordGroup" class="row">
                                 <div class="col-md-6 mb-4">
-                                    <label class="form-label small fw-bold text-uppercase">Password Akun Portal</label>
+                                    <label class="form-label">Password Akun Portal</label>
                                     <div class="input-group">
-                                        <input type="password" class="form-control bg-white" id="regPassword" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" required>
-                                        <button type="button" class="btn btn-outline-secondary bg-white toggle-pwd-btn" data-target="regPassword" aria-label="Tampilkan password">
+                                        <input type="password" class="form-control" id="regPassword" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" required>
+                                        <button type="button" class="btn btn-outline-secondary toggle-pwd-btn" data-target="regPassword" aria-label="Tampilkan password">
                                             <i class="fas fa-eye"></i>
                                         </button>
                                     </div>
                                 </div>
                                 <div class="col-md-6 mb-4">
-                                    <label class="form-label small fw-bold text-uppercase">Konfirmasi Password</label>
+                                    <label class="form-label">Konfirmasi Password</label>
                                     <div class="input-group">
-                                        <input type="password" class="form-control bg-white" id="regPasswordConfirm" placeholder="Ulangi password" minlength="6" autocomplete="new-password" required>
-                                        <button type="button" class="btn btn-outline-secondary bg-white toggle-pwd-btn" data-target="regPasswordConfirm" aria-label="Tampilkan konfirmasi password">
+                                        <input type="password" class="form-control" id="regPasswordConfirm" placeholder="Ulangi password" minlength="6" autocomplete="new-password" required>
+                                        <button type="button" class="btn btn-outline-secondary toggle-pwd-btn" data-target="regPasswordConfirm" aria-label="Tampilkan konfirmasi password">
                                             <i class="fas fa-eye"></i>
                                         </button>
                                     </div>
                                 </div>
                             </div>
                             <div class="mb-4">
-                                <label class="form-label small fw-bold text-uppercase">Bidang Usaha</label>
-                                <select class="form-select bg-white" id="regUsaha" required>
+                                <label class="form-label">Bidang Usaha</label>
+                                <select class="form-select" id="regUsaha" required>
                                     <option value="">Pilih Kategori...</option>
                                     <option value="Konstruksi">Konstruksi &amp; Sipil</option>
                                     <option value="IT">Teknologi Informasi</option>
@@ -695,11 +1123,11 @@
                                 </select>
                             </div>
                             <div class="mb-4">
-                                <label class="form-label small fw-bold text-uppercase">Alamat Lengkap</label>
-                                <textarea class="form-control bg-white" id="regAlamat" rows="3" placeholder="Masukkan domisili resmi..." minlength="5" maxlength="500" required></textarea>
+                                <label class="form-label">Alamat Lengkap</label>
+                                <textarea class="form-control" id="regAlamat" rows="3" placeholder="Masukkan domisili resmi..." minlength="5" maxlength="500" required></textarea>
                             </div>
-                            <button type="submit" id="btnRegisterVendor" class="btn btn-primary w-100 py-3 shadow-lg fw-bold">
-                                DAFTARKAN PERUSAHAAN SAYA
+                            <button type="submit" id="btnRegisterVendor" class="btn btn-primary w-100 py-3">
+                                Daftarkan Perusahaan Saya
                             </button>
                         </form>
                     </div>
@@ -712,43 +1140,32 @@
         <div class="container">
             <div class="row g-5">
                 <div class="col-md-5">
-                    <h5 class="text-white fw-bold mb-4">PT Bidakara Indah Sejahtera</h5>
-                    <p class="small opacity-60 pe-md-5">
-                        Menjadi pionir dalam digitalisasi pengadaan yang mengedepankan etika bisnis, kecepatan, dan efisiensi biaya bagi seluruh stakeholder.
+                    <h5 class="text-white fs-3 fw-bold mb-3">PT Bidakara Indah Sejahtera</h5>
+                    <p class="small opacity-75 pe-md-5">
+                        Digitalisasi pengadaan barang dan jasa yang mengedepankan etika bisnis, ketepatan waktu, serta akuntabilitas bagi seluruh pemangku kepentingan.
                     </p>
-                    <div class="mt-4 d-flex gap-3">
-                        <a href="#" class="text-white opacity-50"><i class="fab fa-linkedin fa-lg"></i></a>
-                        <a href="#" class="text-white opacity-50"><i class="fab fa-instagram fa-lg"></i></a>
-                    </div>
                 </div>
                 <div class="col-md-3">
-                    <h6 class="text-white fw-bold mb-4 text-uppercase">Tautan Cepat</h6>
-                    <ul class="list-unstyled small d-flex flex-column gap-3">
-                        <li><a href="#home" class="text-decoration-none opacity-50">Beranda</a></li>
-                        <li><a href="#tenders" class="text-decoration-none opacity-50">Pengumuman Tender</a></li>
-                        <li><a href="#submit-proposal" class="text-decoration-none opacity-50">Upload Penawaran</a></li>
-                        <li><a href="#register" class="text-decoration-none opacity-50">Pendaftaran Penyedia</a></li>
+                    <h6 class="text-white fs-5 fw-bold mb-3">Navigasi Portal</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="#home" class="text-decoration-none">Beranda</a></li>
+                        <li><a href="#tenders" class="text-decoration-none">Pengumuman Tender</a></li>
+                        <li><a href="#submit-proposal" class="text-decoration-none">Kirim Penawaran</a></li>
+                        <li><a href="#register" class="text-decoration-none">Pendaftaran Penyedia</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4">
-                    <h6 class="text-white fw-bold mb-4 text-uppercase">Kantor Pusat</h6>
-                    <p class="small mb-2">
-                        <i class="fas fa-map-marker-alt me-2 text-primary"></i>
-                        Gedung Novotel Suite's, Lt. 8
-                    </p>
-                    <p class="small mb-3 opacity-60">Jl. Perwakilan No 1, Yogyakarta, 55213</p>
-                    <p class="small mb-3 opacity-75">
-                        <i class="fab fa-whatsapp me-2 text-success"></i>
-                        0813 9234 4334
-                    </p>
-                    <hr class="opacity-10">
-                    <a href="mailto:info.bidakaraindahsejahtera@gmail.com" class="text-primary text-decoration-none small d-block">
+                    <h6 class="text-white fs-5 fw-bold mb-3">Kantor Pusat</h6>
+                    <p class="small mb-1 text-white">Gedung Novotel Suite's, Lt. 8</p>
+                    <p class="small mb-3 opacity-75">Jl. Perwakilan No 1, Yogyakarta, 55213</p>
+                    <p class="small mb-3 font-mono-data text-white">WhatsApp: 0813 9234 4334</p>
+                    <a href="mailto:info.bidakaraindahsejahtera@gmail.com" class="text-decoration-none small d-block" style="color: var(--brass-bright);">
                         info.bidakaraindahsejahtera@gmail.com
                     </a>
                 </div>
             </div>
-            <div class="mt-5 pt-4 border-top border-secondary border-opacity-10 text-center">
-                <p class="small opacity-40 mb-0">&copy; 2026 PT Bidakara Indah Sejahtera. Seluruh Hak Cipta Dilindungi.</p>
+            <div class="mt-5 pt-4 border-top border-secondary border-opacity-25 text-center">
+                <p class="small opacity-50 mb-0">&copy; 2026 PT Bidakara Indah Sejahtera. Seluruh Hak Cipta Dilindungi.</p>
             </div>
         </div>
     </footer>
@@ -756,28 +1173,28 @@
     <!-- Modal Login Akun (Email/Password & Google) -->
     <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
-            <div class="modal-content border-0 shadow-2xl">
-                <div class="modal-header border-0 pb-0 pt-4 px-4">
+            <div class="modal-content">
+                <div class="modal-header pb-3 pt-4 px-4">
                     <div>
-                        <h4 id="loginModalTitle" class="fw-bold mb-1">Masuk ke Portal</h4>
+                        <h4 id="loginModalTitle" class="modal-title-serif fs-3 fw-bold mb-1">Masuk ke Portal</h4>
                         <p id="loginModalSubtitle" class="text-muted small mb-0">
                             Masuk menggunakan email terdaftar dan password Anda, atau melalui Google.
                         </p>
                     </div>
                     <button type="button" class="btn-close align-self-start" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <div class="modal-body p-4 pt-3">
+                <div class="modal-body p-4">
                     <div id="loginModalAlert" class="alert d-none small mb-3" role="alert"></div>
 
                     <form id="emailLoginForm">
                         <div class="mb-3">
-                            <label for="loginEmail" class="form-label small fw-bold text-uppercase">Email</label>
+                            <label for="loginEmail" class="form-label">Email</label>
                             <input type="email" id="loginEmail" class="form-control" placeholder="email@perusahaan.com" autocomplete="email" required>
                         </div>
                         <div class="mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <label for="loginPassword" class="form-label small fw-bold text-uppercase mb-0">Password</label>
-                                <button type="button" id="btnForgotPassword" class="btn btn-link btn-sm p-0 text-decoration-none small">Lupa Password?</button>
+                                <label for="loginPassword" class="form-label mb-0">Password</label>
+                                <button type="button" id="btnForgotPassword" class="btn btn-link btn-sm p-0 text-decoration-none small text-brass">Lupa Password?</button>
                             </div>
                             <div class="input-group">
                                 <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password akun" minlength="6" autocomplete="current-password" required>
@@ -787,7 +1204,7 @@
                             </div>
                         </div>
                         <div id="loginConfirmPasswordWrap" class="mb-3 d-none">
-                            <label for="loginPasswordConfirm" class="form-label small fw-bold text-uppercase">Konfirmasi Password</label>
+                            <label for="loginPasswordConfirm" class="form-label">Konfirmasi Password</label>
                             <div class="input-group">
                                 <input type="password" id="loginPasswordConfirm" class="form-control" placeholder="Ulangi password baru" minlength="6" autocomplete="new-password">
                                 <button type="button" class="btn btn-outline-secondary toggle-pwd-btn" data-target="loginPasswordConfirm" aria-label="Tampilkan konfirmasi password">
@@ -795,24 +1212,24 @@
                                 </button>
                             </div>
                         </div>
-                        <button type="submit" id="btnEmailLoginSubmit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
-                            MASUK
+                        <button type="submit" id="btnEmailLoginSubmit" class="btn btn-primary w-100 py-2">
+                            Masuk
                         </button>
                     </form>
 
                     <div class="text-center mt-3">
-                        <button type="button" id="btnToggleActivationMode" class="btn btn-link btn-sm text-decoration-none p-0 small">
+                        <button type="button" id="btnToggleActivationMode" class="btn btn-link btn-sm text-decoration-none p-0 small text-brass">
                             Vendor lama belum punya password? Aktivasi akun di sini
                         </button>
                     </div>
 
                     <div class="d-flex align-items-center my-3">
                         <hr class="flex-grow-1 opacity-25">
-                        <span class="px-3 small text-muted text-uppercase">atau</span>
+                        <span class="px-3 small text-muted">atau</span>
                         <hr class="flex-grow-1 opacity-25">
                     </div>
 
-                    <button type="button" id="googleSignInBtn" class="btn btn-outline-dark w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2">
+                    <button type="button" id="googleSignInBtn" class="btn btn-outline-dark w-100 py-2 d-flex align-items-center justify-content-center gap-2">
                         <i class="fab fa-google text-danger"></i>
                         <span>Masuk dengan Google</span>
                     </button>
@@ -824,30 +1241,30 @@
     <!-- Modal Edit Vendor (Admin) -->
     <div class="modal fade" id="editVendorModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="fw-bold text-primary mb-0">Update Informasi Vendor</h5>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title-serif fs-4 fw-bold text-dark mb-0">Update Informasi Vendor</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="editVendorForm">
                         <input type="hidden" id="editVendorId">
                         <div class="mb-3">
-                            <label class="small fw-bold opacity-75">Nama Perusahaan</label>
+                            <label class="form-label">Nama Perusahaan</label>
                             <input type="text" id="editRegNama" class="form-control" minlength="2" maxlength="200" required>
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="small fw-bold opacity-75">Nomor WhatsApp</label>
-                                <input type="text" id="editRegWA" class="form-control" minlength="8" maxlength="30" required>
+                                <label class="form-label">Nomor WhatsApp</label>
+                                <input type="text" id="editRegWA" class="form-control tabular-nums" minlength="8" maxlength="30" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="small fw-bold opacity-75">Email Bisnis</label>
+                                <label class="form-label">Email Bisnis</label>
                                 <input type="email" id="editRegEmail" class="form-control" minlength="5" maxlength="200" required>
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="small fw-bold opacity-75">Kategori Bidang Usaha</label>
+                            <label class="form-label">Kategori Bidang Usaha</label>
                             <select id="editRegUsaha" class="form-select" required>
                                 <option value="Konstruksi">Konstruksi</option>
                                 <option value="IT">Teknologi Informasi</option>
@@ -856,10 +1273,10 @@
                             </select>
                         </div>
                         <div class="mb-4">
-                            <label class="small fw-bold opacity-75">Alamat Lengkap</label>
+                            <label class="form-label">Alamat Lengkap</label>
                             <textarea id="editRegAlamat" class="form-control" rows="2" minlength="5" maxlength="500" required></textarea>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100 py-3">SIMPAN PERUBAHAN</button>
+                        <button type="submit" class="btn btn-primary w-100 py-3">Simpan Perubahan</button>
                     </form>
                 </div>
             </div>
@@ -869,9 +1286,9 @@
     <!-- Modal Tambah / Impor Vendor (Admin) -->
     <div class="modal fade" id="adminAddVendorModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="fw-bold text-primary mb-0">Tambah / Impor Vendor ke Database</h5>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title-serif fs-4 fw-bold text-dark mb-0">Tambah / Impor Vendor ke Database</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
@@ -887,22 +1304,22 @@
                         <div class="tab-pane fade show active" id="tabSingleVendor">
                             <form id="adminAddVendorSingleForm">
                                 <div class="mb-3">
-                                    <label class="small fw-bold opacity-75">Nama Perusahaan</label>
+                                    <label class="form-label">Nama Perusahaan</label>
                                     <input type="text" id="addVendorNama" class="form-control" placeholder="Contoh: PT Maju Jaya" minlength="2" maxlength="200" required>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
-                                        <label class="small fw-bold opacity-75">Email Bisnis</label>
+                                        <label class="form-label">Email Bisnis</label>
                                         <input type="email" id="addVendorEmail" class="form-control" placeholder="vendor@perusahaan.com" minlength="5" maxlength="200" required>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label class="small fw-bold opacity-75">Nomor WhatsApp</label>
-                                        <input type="text" id="addVendorWA" class="form-control" placeholder="0812xxxx" minlength="8" maxlength="30" required>
+                                        <label class="form-label">Nomor WhatsApp</label>
+                                        <input type="text" id="addVendorWA" class="form-control tabular-nums" placeholder="0812xxxx" minlength="8" maxlength="30" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
-                                        <label class="small fw-bold opacity-75">Bidang Usaha</label>
+                                        <label class="form-label">Bidang Usaha</label>
                                         <select id="addVendorUsaha" class="form-select" required>
                                             <option value="Konstruksi">Konstruksi</option>
                                             <option value="IT">Teknologi Informasi</option>
@@ -913,29 +1330,29 @@
                                     <div class="col-md-6 mb-3 d-flex align-items-end">
                                         <div class="form-check mb-2">
                                             <input class="form-check-input" type="checkbox" id="addVendorVerified" checked>
-                                            <label class="form-check-label small fw-bold" for="addVendorVerified">Langsung Verifikasi (Verified)</label>
+                                            <label class="form-check-label small fw-semibold" for="addVendorVerified">Langsung Verifikasi (Verified)</label>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="mb-4">
-                                    <label class="small fw-bold opacity-75">Alamat Lengkap</label>
+                                    <label class="form-label">Alamat Lengkap</label>
                                     <textarea id="addVendorAlamat" class="form-control" rows="2" placeholder="Alamat domisili perusahaan..." minlength="5" maxlength="500" required></textarea>
                                 </div>
-                                <button type="submit" class="btn btn-primary w-100 py-3">SIMPAN VENDOR</button>
+                                <button type="submit" class="btn btn-primary w-100 py-3">Simpan Vendor</button>
                             </form>
                         </div>
                         <div class="tab-pane fade" id="tabBulkVendor">
                             <form id="adminImportVendorBulkForm">
                                 <div class="mb-3">
-                                    <label class="small fw-bold opacity-75">Tempel Daftar Vendor (1 vendor per baris)</label>
+                                    <label class="form-label">Tempel Daftar Vendor (1 vendor per baris)</label>
                                     <textarea id="bulkVendorText" class="form-control" rows="6" placeholder="Format 1: email@perusahaan.com&#10;Format 2: PT Contoh Jaya, email@perusahaan.com, 08123456789, IT, Jl. Merdeka No 1" required></textarea>
                                     <div class="form-text">Anda bisa menempelkan hanya email per baris, atau format lengkap dipisahkan koma (Nama, Email, WhatsApp, Bidang: Konstruksi/IT/ATK/Jasa, Alamat).</div>
                                 </div>
                                 <div class="form-check mb-4">
                                     <input class="form-check-input" type="checkbox" id="bulkVendorVerified" checked>
-                                    <label class="form-check-label small fw-bold" for="bulkVendorVerified">Langsung Verifikasi Semua (Verified)</label>
+                                    <label class="form-check-label small fw-semibold" for="bulkVendorVerified">Langsung Verifikasi Semua (Verified)</label>
                                 </div>
-                                <button type="submit" class="btn btn-primary w-100 py-3">IMPOR SEMUA VENDOR</button>
+                                <button type="submit" class="btn btn-primary w-100 py-3">Impor Semua Vendor</button>
                             </form>
                         </div>
                     </div>
@@ -947,27 +1364,27 @@
     <!-- Modal Edit Tender (Admin) -->
     <div class="modal fade" id="editTenderModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="fw-bold text-primary mb-0">Edit Pengumuman Tender</h5>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title-serif fs-4 fw-bold text-dark mb-0">Edit Pengumuman Tender</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="editTenderForm">
                         <input type="hidden" id="editTenderId">
                         <div class="mb-3">
-                            <label class="small fw-bold opacity-75">Nama Pengadaan</label>
+                            <label class="form-label">Nama Pengadaan</label>
                             <input type="text" id="editTenderName" class="form-control" minlength="3" maxlength="200" required>
                         </div>
                         <div class="mb-3">
-                            <label class="small fw-bold opacity-75">Deskripsi Proyek</label>
+                            <label class="form-label">Deskripsi Proyek</label>
                             <textarea id="editTenderDesc" class="form-control" rows="3" minlength="3" maxlength="1000" required></textarea>
                         </div>
                         <div class="mb-4">
-                            <label class="small fw-bold opacity-75">Batas Waktu</label>
+                            <label class="form-label">Batas Waktu</label>
                             <input type="date" id="editTenderDeadline" class="form-control" required>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100 py-3 shadow">SIMPAN PERUBAHAN</button>
+                        <button type="submit" class="btn btn-primary w-100 py-3">Simpan Perubahan</button>
                     </form>
                 </div>
             </div>
@@ -977,19 +1394,19 @@
     <!-- Modal Perpanjang Masa Tender -->
     <div class="modal fade" id="extendTenderModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="fw-bold text-primary mb-0">Perpanjang Masa Tender</h5>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title-serif fs-4 fw-bold text-dark mb-0">Perpanjang Masa Tender</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="extendTenderForm">
                         <input type="hidden" id="extendTenderId">
                         <div class="mb-4">
-                            <label class="small fw-bold text-uppercase opacity-75">Batas Waktu Baru</label>
+                            <label class="form-label">Batas Waktu Baru</label>
                             <input type="date" id="newTenderDeadline" class="form-control" required>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100 py-3 shadow">SIMPAN PERUBAHAN</button>
+                        <button type="submit" class="btn btn-primary w-100 py-3">Simpan Perubahan</button>
                     </form>
                 </div>
             </div>
@@ -999,15 +1416,15 @@
     <!-- Modal Konfirmasi -->
     <div class="modal fade" id="confirmActionModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header border-0 pb-0">
-                    <h5 id="confirmActionTitle" class="fw-bold mb-0">Konfirmasi</h5>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="confirmActionTitle" class="modal-title-serif fs-4 fw-bold mb-0">Konfirmasi</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <p id="confirmActionMessage" class="text-muted mb-4"></p>
                     <div class="d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Batal</button>
+                        <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal">Batal</button>
                         <button type="button" id="confirmActionBtn" class="btn btn-primary px-4">Ya, Lanjutkan</button>
                     </div>
                 </div>
@@ -1503,7 +1920,7 @@
                 span.textContent = 'Vendor yang sudah terdaftar harus login terlebih dahulu sebelum mengirim penawaran.';
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'btn btn-sm btn-primary rounded-pill px-3 flex-shrink-0';
+                btn.className = 'btn btn-sm btn-primary px-3 flex-shrink-0';
                 btn.textContent = 'Masuk Akun';
                 btn.addEventListener('click', openLoginModal);
                 banner.className = 'alert alert-warning d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4';
@@ -1523,12 +1940,12 @@
                 actions.className = 'd-flex flex-wrap gap-2';
                 const btnCheck = document.createElement('button');
                 btnCheck.type = 'button';
-                btnCheck.className = 'btn btn-sm btn-success rounded-pill px-3';
+                btnCheck.className = 'btn btn-sm btn-success px-3';
                 btnCheck.textContent = 'Saya Sudah Verifikasi';
                 btnCheck.addEventListener('click', refreshEmailVerificationStatus);
                 const btnResend = document.createElement('button');
                 btnResend.type = 'button';
-                btnResend.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                btnResend.className = 'btn btn-sm btn-outline-dark px-3';
                 btnResend.textContent = 'Kirim Ulang Email';
                 btnResend.addEventListener('click', resendVerificationEmail);
                 actions.append(btnCheck, btnResend);
@@ -1544,7 +1961,7 @@
                 span.textContent = 'Perusahaan Anda belum terdaftar sebagai penyedia. Silakan lengkapi pendaftaran mitra terlebih dahulu.';
                 const link = document.createElement('a');
                 link.href = '#register';
-                link.className = 'btn btn-sm btn-warning rounded-pill px-3 fw-semibold flex-shrink-0';
+                link.className = 'btn btn-sm btn-warning px-3 fw-semibold flex-shrink-0';
                 link.textContent = 'Daftar Sekarang';
                 banner.append(span, link);
                 return;
@@ -1598,7 +2015,7 @@
                 span.textContent = 'Isi formulir di bawah untuk mendaftar dengan email & password, atau masuk dengan Google.';
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'btn btn-sm btn-outline-primary rounded-pill px-3 flex-shrink-0';
+                btn.className = 'btn btn-sm btn-outline-primary px-3 flex-shrink-0';
                 btn.textContent = 'Sudah Punya Akun? Masuk';
                 btn.addEventListener('click', openLoginModal);
                 notice.append(span, btn);
@@ -1622,12 +2039,12 @@
                 actions.className = 'd-flex flex-wrap gap-2';
                 const btnCheck = document.createElement('button');
                 btnCheck.type = 'button';
-                btnCheck.className = 'btn btn-sm btn-success rounded-pill px-3';
+                btnCheck.className = 'btn btn-sm btn-success px-3';
                 btnCheck.textContent = 'Saya Sudah Verifikasi (Lanjutkan)';
                 btnCheck.addEventListener('click', refreshEmailVerificationStatus);
                 const btnResend = document.createElement('button');
                 btnResend.type = 'button';
-                btnResend.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                btnResend.className = 'btn btn-sm btn-outline-dark px-3';
                 btnResend.textContent = 'Kirim Ulang Verifikasi';
                 btnResend.addEventListener('click', resendVerificationEmail);
                 actions.append(btnCheck, btnResend);
@@ -1644,7 +2061,7 @@
                 span.textContent = `Akun ini sudah terdaftar atas nama ${currentVendorProfile.namaPerusahaan}.`;
                 const link = document.createElement('a');
                 link.href = '#vendorPortalSection';
-                link.className = 'btn btn-sm btn-outline-primary rounded-pill px-3 flex-shrink-0';
+                link.className = 'btn btn-sm btn-outline-primary px-3 flex-shrink-0';
                 link.textContent = 'Buka Portal Mitra';
                 notice.append(span, link);
                 return;
@@ -1677,12 +2094,12 @@
                 actions.className = 'd-flex flex-wrap gap-2';
                 const btnCheck = document.createElement('button');
                 btnCheck.type = 'button';
-                btnCheck.className = 'btn btn-sm btn-success rounded-pill px-3';
+                btnCheck.className = 'btn btn-sm btn-success px-3';
                 btnCheck.textContent = 'Saya Sudah Verifikasi';
                 btnCheck.addEventListener('click', refreshEmailVerificationStatus);
                 const btnResend = document.createElement('button');
                 btnResend.type = 'button';
-                btnResend.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                btnResend.className = 'btn btn-sm btn-outline-dark px-3';
                 btnResend.textContent = 'Kirim Ulang Email';
                 btnResend.addEventListener('click', resendVerificationEmail);
                 actions.append(btnCheck, btnResend);
@@ -1702,19 +2119,19 @@
                 p.textContent = `Email ${currentUser.email} belum terdaftar sebagai mitra.`;
                 const a = document.createElement('a');
                 a.href = '#register';
-                a.className = 'btn btn-sm btn-primary rounded-pill px-3';
+                a.className = 'btn btn-sm btn-primary px-3';
                 a.textContent = 'Daftar Sebagai Mitra';
                 summary.append(p, a);
             } else {
                 const titleRow = document.createElement('div');
                 titleRow.className = 'd-flex align-items-center justify-content-between gap-2 mb-3';
                 const nameEl = document.createElement('h5');
-                nameEl.className = 'fw-bold text-dark mb-0';
+                nameEl.className = 'font-display fs-4 fw-bold text-dark mb-0';
                 nameEl.textContent = currentVendorProfile.namaPerusahaan;
-                const badge = document.createElement('span');
-                badge.className = `badge rounded-pill ${currentVendorProfile.verified ? 'bg-success' : 'bg-warning text-dark'}`;
-                badge.textContent = currentVendorProfile.verified ? 'Verified' : 'Pending';
-                titleRow.append(nameEl, badge);
+                const statusEl = document.createElement('span');
+                statusEl.className = `status-tag ${currentVendorProfile.verified ? 'status-tag-open' : 'status-tag-pending'}`;
+                statusEl.textContent = currentVendorProfile.verified ? 'Verified' : 'Pending';
+                titleRow.append(nameEl, statusEl);
 
                 const fields = [
                     ['Email', currentVendorProfile.email],
@@ -1727,8 +2144,8 @@
                     const row = document.createElement('div');
                     row.className = 'mb-2';
                     const lbl = document.createElement('div');
-                    lbl.className = 'text-uppercase text-muted';
-                    lbl.style.fontSize = '0.72rem';
+                    lbl.className = 'text-muted';
+                    lbl.style.fontSize = '0.75rem';
                     lbl.textContent = label;
                     const value = document.createElement('div');
                     value.className = 'text-dark fw-semibold';
@@ -1750,7 +2167,7 @@
             } else {
                 notificationsCache.slice(0, 5).forEach(n => {
                     const item = document.createElement('div');
-                    item.className = 'border rounded-3 p-3 mb-2 bg-light';
+                    item.className = 'py-3 border-bottom';
                     const nTitle = document.createElement('div');
                     nTitle.className = 'fw-bold text-dark';
                     nTitle.textContent = n.tenderName;
@@ -1758,7 +2175,7 @@
                     nDesc.className = 'small text-muted mb-1';
                     nDesc.textContent = n.tenderDesc;
                     const nDeadline = document.createElement('div');
-                    nDeadline.className = 'small fw-semibold text-danger';
+                    nDeadline.className = 'small fw-semibold text-danger font-mono-data';
                     nDeadline.textContent = `Batas Waktu: ${n.deadline}`;
                     item.append(nTitle, nDesc, nDeadline);
                     notifWrap.appendChild(item);
@@ -1778,25 +2195,25 @@
                 tdTender.textContent = p.tenderName;
 
                 const tdBid = document.createElement('td');
-                tdBid.className = 'small fw-semibold text-primary';
+                tdBid.className = 'small fw-semibold text-dark font-mono-data';
                 tdBid.textContent = formatRupiah(p.bidAmount);
 
                 const tdDate = document.createElement('td');
-                tdDate.className = 'small text-muted';
+                tdDate.className = 'small text-muted font-mono-data';
                 tdDate.textContent = formatTimestamp(p.submittedAt);
 
                 const tdStatus = document.createElement('td');
-                const badge = document.createElement('span');
+                const statusEl = document.createElement('span');
                 const statusClassMap = {
-                    'Dikirim': 'bg-secondary',
-                    'Ditinjau': 'bg-info text-dark',
-                    'Lolos Administrasi': 'bg-primary',
-                    'Tidak Terpilih': 'bg-danger',
-                    'Pemenang': 'bg-success'
+                    'Dikirim': 'status-tag-info',
+                    'Ditinjau': 'status-tag-pending',
+                    'Lolos Administrasi': 'status-tag-open',
+                    'Tidak Terpilih': 'status-tag-closed',
+                    'Pemenang': 'status-tag-open'
                 };
-                badge.className = `badge rounded-pill ${statusClassMap[p.status] || 'bg-secondary'}`;
-                badge.textContent = p.status || 'Dikirim';
-                tdStatus.appendChild(badge);
+                statusEl.className = `status-tag ${statusClassMap[p.status] || 'status-tag-info'}`;
+                statusEl.textContent = p.status || 'Dikirim';
+                tdStatus.appendChild(statusEl);
 
                 const tdFile = document.createElement('td');
                 tdFile.className = 'text-center pe-4';
@@ -1806,7 +2223,7 @@
                     a.target = '_blank';
                     a.rel = 'noopener noreferrer';
                     a.download = `PENAWARAN_${p.tenderName}.pdf`;
-                    a.className = 'btn btn-outline-danger btn-sm rounded-pill px-3';
+                    a.className = 'btn btn-outline-dark btn-sm px-3';
                     a.textContent = 'PDF';
                     tdFile.appendChild(a);
                 }
@@ -1916,10 +2333,12 @@
                 tdDeadline.appendChild(dateDiv);
 
                 const tdStatus = document.createElement('td');
-                const badge = document.createElement('span');
-                badge.className = `badge-status ${isClosed ? 'status-closed' : 'status-open'}`;
-                badge.textContent = isClosed ? 'CLOSED' : 'ACTIVE';
-                tdStatus.appendChild(badge);
+                const statusEl = document.createElement('span');
+                statusEl.className = `status-tag ${isClosed ? 'status-tag-closed' : 'status-tag-open'}`;
+                const stIcon = document.createElement('i');
+                stIcon.className = isClosed ? 'fas fa-lock' : 'fas fa-check-circle';
+                statusEl.append(stIcon, document.createTextNode(isClosed ? 'Closed' : 'Active'));
+                tdStatus.appendChild(statusEl);
 
                 const tdAction = document.createElement('td');
                 tdAction.className = 'text-center pe-4';
@@ -1930,9 +2349,9 @@
                     rksLink.target = '_blank';
                     rksLink.rel = 'noopener noreferrer';
                     rksLink.download = `RKS_${d.name}.pdf`;
-                    rksLink.className = 'btn btn-outline-danger btn-sm rounded-pill px-3 shadow-sm';
+                    rksLink.className = 'btn btn-outline-dark btn-sm px-3';
                     const pdfIcon = document.createElement('i');
-                    pdfIcon.className = 'fas fa-file-pdf me-1';
+                    pdfIcon.className = 'fas fa-file-pdf me-1 text-danger';
                     rksLink.append(pdfIcon, document.createTextNode('RKS'));
                     tdAction.appendChild(rksLink);
                 }
@@ -1940,21 +2359,21 @@
                 if (isAdminUser) {
                     const editBtn = document.createElement('button');
                     editBtn.type = 'button';
-                    editBtn.className = 'btn btn-light btn-sm ms-2 rounded-circle text-primary';
+                    editBtn.className = 'btn btn-light btn-sm ms-2 text-primary border';
                     editBtn.title = 'Edit Tender';
                     editBtn.innerHTML = '<i class="fas fa-edit"></i>';
                     editBtn.addEventListener('click', () => openEditTender(d));
 
                     const extendBtn = document.createElement('button');
                     extendBtn.type = 'button';
-                    extendBtn.className = 'btn btn-light btn-sm ms-1 rounded-circle text-warning';
+                    extendBtn.className = 'btn btn-light btn-sm ms-1 text-warning border';
                     extendBtn.title = 'Perpanjang Deadline';
                     extendBtn.innerHTML = '<i class="fas fa-clock"></i>';
                     extendBtn.addEventListener('click', () => openExtendTender(d.id, d.deadline));
 
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
-                    delBtn.className = 'btn btn-light btn-sm ms-1 rounded-circle text-danger';
+                    delBtn.className = 'btn btn-light btn-sm ms-1 text-danger border';
                     delBtn.title = 'Hapus Tender';
                     delBtn.innerHTML = '<i class="fas fa-trash"></i>';
                     delBtn.addEventListener('click', () => deleteTender(d.id, d.name));
@@ -1998,7 +2417,7 @@
 
                 const tdContact = document.createElement('td');
                 const waDiv = document.createElement('div');
-                waDiv.className = 'small fw-semibold';
+                waDiv.className = 'small fw-semibold font-mono-data';
                 const waIcon = document.createElement('i');
                 waIcon.className = 'fab fa-whatsapp text-success me-1';
                 waDiv.append(waIcon, document.createTextNode(v.whatsapp));
@@ -2008,15 +2427,15 @@
                 tdContact.append(waDiv, emailDiv);
 
                 const tdCat = document.createElement('td');
-                const catBadge = document.createElement('span');
-                catBadge.className = 'badge bg-light text-dark border';
-                catBadge.textContent = v.bidangUsaha;
-                tdCat.appendChild(catBadge);
+                const catLabel = document.createElement('span');
+                catLabel.className = 'cat-text';
+                catLabel.textContent = v.bidangUsaha;
+                tdCat.appendChild(catLabel);
 
                 const tdVerify = document.createElement('td');
                 const verifyBtn = document.createElement('button');
                 verifyBtn.type = 'button';
-                verifyBtn.className = `btn btn-sm ${isVerified ? 'btn-success' : 'btn-outline-secondary'} rounded-pill px-3`;
+                verifyBtn.className = `btn btn-sm ${isVerified ? 'btn-success' : 'btn-outline-dark'} px-3`;
                 verifyBtn.textContent = isVerified ? 'Verified' : 'Verify Now';
                 verifyBtn.addEventListener('click', () => toggleVerify(v.id, isVerified));
                 tdVerify.appendChild(verifyBtn);
@@ -2025,14 +2444,14 @@
                 tdOpts.className = 'text-end pe-4';
                 const editBtn = document.createElement('button');
                 editBtn.type = 'button';
-                editBtn.className = 'btn btn-light btn-sm text-primary rounded-circle mx-1';
+                editBtn.className = 'btn btn-light btn-sm text-primary border mx-1';
                 editBtn.title = 'Edit Vendor';
                 editBtn.innerHTML = '<i class="fas fa-edit"></i>';
                 editBtn.addEventListener('click', () => openEditVendor(v));
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
-                delBtn.className = 'btn btn-light btn-sm text-danger rounded-circle mx-1';
+                delBtn.className = 'btn btn-light btn-sm text-danger border mx-1';
                 delBtn.title = 'Hapus Vendor';
                 delBtn.innerHTML = '<i class="fas fa-trash"></i>';
                 delBtn.addEventListener('click', () => deleteVendor(v.id, v.namaPerusahaan));
@@ -2061,7 +2480,7 @@
                 const tr = document.createElement('tr');
 
                 const tdTime = document.createElement('td');
-                tdTime.className = 'ps-4 small text-muted';
+                tdTime.className = 'ps-4 small text-muted font-mono-data';
                 tdTime.textContent = formatTimestamp(p.submittedAt);
 
                 const tdTender = document.createElement('td');
@@ -2070,7 +2489,7 @@
 
                 const tdVendor = document.createElement('td');
                 const vName = document.createElement('div');
-                vName.className = 'fw-semibold text-primary';
+                vName.className = 'fw-semibold text-dark';
                 vName.textContent = p.vendorName;
                 const vEmail = document.createElement('div');
                 vEmail.className = 'small text-muted';
@@ -2079,7 +2498,7 @@
 
                 const tdBid = document.createElement('td');
                 const bidPrice = document.createElement('div');
-                bidPrice.className = 'fw-bold text-dark';
+                bidPrice.className = 'fw-bold text-dark font-mono-data';
                 bidPrice.textContent = formatRupiah(p.bidAmount);
                 tdBid.appendChild(bidPrice);
                 if (p.technicalNote) {
@@ -2112,8 +2531,8 @@
                     a.target = '_blank';
                     a.rel = 'noopener noreferrer';
                     a.download = `PENAWARAN_${p.vendorName}_${p.tenderName}.pdf`;
-                    a.className = 'btn btn-outline-danger btn-sm rounded-pill px-3 shadow-sm';
-                    a.innerHTML = '<i class="fas fa-file-download me-1"></i>PDF';
+                    a.className = 'btn btn-outline-dark btn-sm px-3';
+                    a.innerHTML = '<i class="fas fa-file-download me-1 text-danger"></i>PDF';
                     tdFile.appendChild(a);
                 }
 
@@ -2121,10 +2540,10 @@
                 tdWin.className = 'text-center pe-4';
                 const winBtn = document.createElement('button');
                 winBtn.type = 'button';
-                winBtn.className = `btn btn-sm rounded-pill px-3 shadow-sm ${p.status === 'Pemenang' ? 'btn-warning fw-bold' : 'btn-success'}`;
+                winBtn.className = `btn btn-sm px-3 ${p.status === 'Pemenang' ? 'btn-brass fw-bold' : 'btn-outline-primary'}`;
                 winBtn.innerHTML = p.status === 'Pemenang'
-                    ? '<i class="fas fa-crown me-1"></i> Pemenang'
-                    : '<i class="fas fa-trophy me-1"></i> Pilih Pemenang';
+                    ? '<i class="fas fa-crown me-1"></i>Pemenang'
+                    : '<i class="fas fa-trophy me-1"></i>Pilih Pemenang';
                 winBtn.addEventListener('click', () => setWinner(p));
                 tdWin.appendChild(winBtn);
 
@@ -2236,9 +2655,10 @@
             svg.append('text')
                 .attr('text-anchor', 'middle')
                 .attr('dy', '-0.15em')
+                .style('font-family', "'IBM Plex Mono', monospace")
                 .style('font-size', '1.65rem')
-                .style('font-weight', '800')
-                .style('fill', '#0f172a')
+                .style('font-weight', '600')
+                .style('fill', '#0B1120')
                 .text(String(total));
 
             svg.append('text')
@@ -2246,7 +2666,7 @@
                 .attr('dy', '1.35em')
                 .style('font-size', '0.75rem')
                 .style('font-weight', '600')
-                .style('fill', '#64748b')
+                .style('fill', '#6B7280')
                 .text('Total Vendor');
 
             categoryData.forEach(item => {
@@ -2264,7 +2684,7 @@
                 left.append(dot, lbl);
 
                 const right = document.createElement('div');
-                right.className = 'text-muted';
+                right.className = 'text-muted font-mono-data';
                 const pct = total > 0 ? Math.round((item.count / total) * 100) : 0;
                 right.textContent = `${item.count} vendor (${pct}%)`;
 
@@ -2323,13 +2743,13 @@
                 .attr('transform', `translate(0, ${innerH})`)
                 .call(d3.axisBottom(x).ticks(tickCount).tickSize(-innerH).tickFormat(''))
                 .call(sel => sel.select('.domain').remove())
-                .call(sel => sel.selectAll('line').attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'));
+                .call(sel => sel.selectAll('line').attr('stroke', '#E5E7EB').attr('stroke-dasharray', '3,3'));
 
             g.append('g')
                 .attr('transform', `translate(0, ${innerH})`)
                 .call(d3.axisBottom(x).ticks(tickCount).tickFormat(d3.format('d')))
-                .call(sel => sel.select('.domain').attr('stroke', '#cbd5e1'))
-                .call(sel => sel.selectAll('text').style('font-size', '11px').style('fill', '#64748b'));
+                .call(sel => sel.select('.domain').attr('stroke', '#CBD5E1'))
+                .call(sel => sel.selectAll('text').style('font-family', "'IBM Plex Mono', monospace").style('font-size', '11px').style('fill', '#6B7280'));
 
             const nameMap = new Map(activeTenderStats.map(d => [d.id, d.name]));
             g.append('g')
@@ -2337,8 +2757,8 @@
                     const full = nameMap.get(id) || '';
                     return full.length > 24 ? `${full.slice(0, 22)}...` : full;
                 }))
-                .call(sel => sel.select('.domain').attr('stroke', '#cbd5e1'))
-                .call(sel => sel.selectAll('text').style('font-size', '11.5px').style('font-weight', '600').style('fill', '#334155'));
+                .call(sel => sel.select('.domain').attr('stroke', '#CBD5E1'))
+                .call(sel => sel.selectAll('text').style('font-size', '11.5px').style('font-weight', '600').style('fill', '#111C33'));
 
             g.selectAll('.bar')
                 .data(activeTenderStats)
@@ -2347,12 +2767,12 @@
                 .attr('x', 0)
                 .attr('y', d => y(d.id))
                 .attr('height', y.bandwidth())
-                .attr('rx', 6)
-                .attr('fill', d => (d.count > 0 ? '#2563eb' : '#cbd5e1'))
+                .attr('rx', 4)
+                .attr('fill', d => (d.count > 0 ? '#111C33' : '#CBD5E1'))
                 .style('cursor', 'pointer')
                 .attr('width', 0)
                 .on('mouseenter', function(event, d) {
-                    d3.select(this).attr('fill', d.count > 0 ? '#1d4ed8' : '#94a3b8');
+                    d3.select(this).attr('fill', d.count > 0 ? '#9A7B3E' : '#94A3B8');
                     const avgBidText = d.count > 0 ? formatRupiah(d.totalBid / d.count) : '-';
                     showD3Tooltip(event, [
                         d.name,
@@ -2371,7 +2791,7 @@
                     ]);
                 })
                 .on('mouseleave', function(_event, d) {
-                    d3.select(this).attr('fill', d.count > 0 ? '#2563eb' : '#cbd5e1');
+                    d3.select(this).attr('fill', d.count > 0 ? '#111C33' : '#CBD5E1');
                     hideD3Tooltip();
                 })
                 .transition()
@@ -2385,9 +2805,10 @@
                 .attr('x', d => Math.max(4, x(d.count)) + 8)
                 .attr('y', d => y(d.id) + y.bandwidth() / 2)
                 .attr('dy', '0.35em')
+                .style('font-family', "'IBM Plex Mono', monospace")
                 .style('font-size', '12px')
-                .style('font-weight', '700')
-                .style('fill', '#0f172a')
+                .style('font-weight', '600')
+                .style('fill', '#0B1120')
                 .text(d => String(d.count));
         }
 
@@ -2412,10 +2833,10 @@
             document.getElementById('kpiAvgProposals').textContent = String(avgPerActive);
 
             const categoryMeta = [
-                { key: 'Konstruksi', label: 'Konstruksi & Sipil', color: '#2563eb' },
-                { key: 'IT', label: 'Teknologi Informasi', color: '#059669' },
-                { key: 'ATK', label: 'Furniture & ATK', color: '#f59e0b' },
-                { key: 'Jasa', label: 'Jasa Konsultasi', color: '#6366f1' }
+                { key: 'Konstruksi', label: 'Konstruksi & Sipil', color: '#111C33' },
+                { key: 'IT', label: 'Teknologi Informasi', color: '#9A7B3E' },
+                { key: 'ATK', label: 'Furniture & ATK', color: '#335C67' },
+                { key: 'Jasa', label: 'Jasa Konsultasi', color: '#64748B' }
             ];
             const countsMap = new Map(categoryMeta.map(c => [c.key, { ...c, count: 0, verified: 0 }]));
             let otherBucket = null;
@@ -2785,7 +3206,7 @@
                 actions.className = 'd-flex flex-wrap gap-2 mt-2';
                 const btnCheck = document.createElement('button');
                 btnCheck.type = 'button';
-                btnCheck.className = 'btn btn-sm btn-success rounded-pill px-3';
+                btnCheck.className = 'btn btn-sm btn-success px-3';
                 btnCheck.textContent = 'Saya Sudah Verifikasi';
                 btnCheck.addEventListener('click', async () => {
                     await refreshEmailVerificationStatus();
@@ -2795,7 +3216,7 @@
                 });
                 const btnResend = document.createElement('button');
                 btnResend.type = 'button';
-                btnResend.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                btnResend.className = 'btn btn-sm btn-outline-dark px-3';
                 btnResend.textContent = 'Kirim Ulang Verifikasi';
                 btnResend.addEventListener('click', resendVerificationEmail);
                 actions.append(btnCheck, btnResend);
@@ -3012,12 +3433,12 @@
 
                 const mailtoLink = document.createElement('a');
                 mailtoLink.href = `mailto:?bcc=${encodeURIComponent(emailList.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
-                mailtoLink.className = 'btn btn-sm btn-primary rounded-pill px-3';
+                mailtoLink.className = 'btn btn-sm btn-primary px-3';
                 mailtoLink.textContent = `Kirim Email ke ${emailList.length} Vendor (BCC)`;
 
                 const copyBtn = document.createElement('button');
                 copyBtn.type = 'button';
-                copyBtn.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                copyBtn.className = 'btn btn-sm btn-outline-dark px-3';
                 copyBtn.textContent = 'Salin Daftar Email & Isi Notif';
                 copyBtn.addEventListener('click', async () => {
                     try {
