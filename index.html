@@ -14,6 +14,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 
     <style>
         :root {
@@ -174,6 +175,39 @@
             text-align: center;
             color: #64748b;
         }
+
+        .kpi-card {
+            border-radius: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .d3-tooltip {
+            position: fixed;
+            background: rgba(15, 23, 42, 0.95);
+            color: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            pointer-events: none;
+            z-index: 1085;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            max-width: 280px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
@@ -206,6 +240,9 @@
                         <a class="nav-link text-success fw-bold px-3" href="#vendorPortalSection">Portal Mitra</a>
                     </li>
                     <li class="nav-item admin-only">
+                        <a class="nav-link text-primary fw-bold px-3" href="#adminDashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item admin-only">
                         <a class="nav-link text-primary fw-bold px-3" href="#vendorListSection">Database Vendor</a>
                     </li>
                     <li class="nav-item admin-only">
@@ -231,6 +268,105 @@
             <div class="d-flex flex-wrap justify-content-center gap-3">
                 <a href="#tenders" class="btn btn-primary btn-lg px-5 shadow-lg">Eksplorasi Tender</a>
                 <a href="#register" class="btn btn-outline-light btn-lg px-5">Menjadi Mitra</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="adminDashboard" class="py-5 admin-only" style="background: #f1f5f9;">
+        <div class="container py-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+                <div>
+                    <h2 class="section-title mb-1">Ringkasan Dashboard Admin</h2>
+                    <p class="text-muted small mb-0">Visualisasi rekanan terdaftar per kategori usaha dan distribusi penawaran pada tender aktif.</p>
+                </div>
+                <span class="badge bg-white text-primary border px-3 py-2 rounded-pill shadow-sm align-self-start align-self-md-center">
+                    <i class="fas fa-chart-pie me-1"></i> Statistik Real-time
+                </span>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card kpi-card p-4 mb-0 shadow-sm h-100">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="small text-uppercase fw-bold text-muted">Tender Aktif</div>
+                                <div id="kpiActiveTenders" class="display-6 fw-bold text-primary mt-1">0</div>
+                                <div id="kpiTotalTendersSub" class="small text-muted">dari 0 total tender</div>
+                            </div>
+                            <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-4">
+                                <i class="fas fa-bullhorn fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card kpi-card p-4 mb-0 shadow-sm h-100">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="small text-uppercase fw-bold text-muted">Total Rekanan</div>
+                                <div id="kpiTotalVendors" class="display-6 fw-bold text-success mt-1">0</div>
+                                <div id="kpiVerifiedVendorsSub" class="small text-muted">0 terverifikasi</div>
+                            </div>
+                            <div class="bg-success bg-opacity-10 text-success p-3 rounded-4">
+                                <i class="fas fa-building fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card kpi-card p-4 mb-0 shadow-sm h-100">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="small text-uppercase fw-bold text-muted">Penawaran Masuk</div>
+                                <div id="kpiTotalProposals" class="display-6 fw-bold text-danger mt-1">0</div>
+                                <div id="kpiActiveProposalsSub" class="small text-muted">0 pada tender aktif</div>
+                            </div>
+                            <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-4">
+                                <i class="fas fa-file-signature fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card kpi-card p-4 mb-0 shadow-sm h-100">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="small text-uppercase fw-bold text-muted">Rata-rata / Tender</div>
+                                <div id="kpiAvgProposals" class="display-6 fw-bold text-dark mt-1">0</div>
+                                <div class="small text-muted">penawaran per tender aktif</div>
+                            </div>
+                            <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-4">
+                                <i class="fas fa-chart-line fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card p-4 mb-0 shadow-sm h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-0">Vendor per Bidang Usaha</h5>
+                                <p class="small text-muted mb-0">Jumlah rekanan terdaftar menurut kategori</p>
+                            </div>
+                        </div>
+                        <div id="vendorCategoryChart" class="w-100 d-flex justify-content-center align-items-center" style="min-height: 250px;"></div>
+                        <div id="vendorCategoryLegend" class="mt-3 pt-3 border-top"></div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card p-4 mb-0 shadow-sm h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-0">Penawaran per Tender Aktif</h5>
+                                <p class="small text-muted mb-0">Distribusi dokumen penawaran masuk pada proyek aktif</p>
+                            </div>
+                        </div>
+                        <div id="activeTenderProposalsChart" class="w-100" style="min-height: 280px;"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -284,6 +420,7 @@
                         </button>
                     </div>
                 </form>
+                <div id="broadcastResultBox" class="alert alert-info mt-4 mb-0 d-none"></div>
             </div>
 
             <div class="card border-0 shadow-sm">
@@ -361,22 +498,25 @@
 
     <section id="vendorPortalSection" class="py-5 vendor-only" style="background: #f8fafc;">
         <div class="container py-5">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-                <div>
-                    <h2 class="section-title mb-1">Portal Mitra Saya</h2>
-                    <p class="text-muted small mb-0">Pantau status verifikasi perusahaan dan riwayat penawaran yang Anda kirimkan.</p>
-                </div>
-                <button id="btnOpenSelfEdit" class="btn btn-outline-primary rounded-pill px-4" style="display:none;">
-                    <i class="fas fa-pen me-2"></i>Edit Profil Perusahaan
-                </button>
+            <div class="mb-4">
+                <h2 class="section-title mb-1">Portal Mitra Saya</h2>
+                <p class="text-muted small mb-0">Masuk dengan email Anda untuk melihat status verifikasi, notifikasi tender terbaru beserta batas waktunya, dan riwayat penawaran (hanya-baca).</p>
             </div>
 
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <div class="card p-4 h-100 border-0 shadow-sm">
+                    <div class="card p-4 border-0 shadow-sm mb-4">
                         <h6 class="fw-bold text-uppercase text-muted small mb-3">Profil Perusahaan</h6>
                         <div id="vendorProfileSummary" class="small text-muted">
                             Belum ada profil perusahaan terdaftar.
+                        </div>
+                    </div>
+                    <div class="card p-4 border-0 shadow-sm">
+                        <h6 class="fw-bold text-uppercase text-primary small mb-3">
+                            <i class="fas fa-bell me-1"></i> Notifikasi Tender Terbaru
+                        </h6>
+                        <div id="vendorNotificationsList" class="small text-muted">
+                            Belum ada notifikasi tender baru.
                         </div>
                     </div>
                 </div>
@@ -410,11 +550,16 @@
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-5">
                 <div>
                     <h2 class="section-title mb-1">Database Rekanan Terdaftar</h2>
-                    <p class="text-muted small mb-0">Kelola data vendor dan status verifikasi mereka.</p>
+                    <p class="text-muted small mb-0">Kelola data vendor, impor daftar vendor lama, dan atur status verifikasi.</p>
                 </div>
-                <button id="btnDownloadVendorPDF" class="btn btn-dark fw-bold px-4 rounded-pill shadow">
-                    <i class="fas fa-file-export me-2"></i> Ekspor PDF
-                </button>
+                <div class="d-flex flex-wrap gap-2">
+                    <button id="btnOpenAdminAddVendor" class="btn btn-primary fw-bold px-4 rounded-pill shadow">
+                        <i class="fas fa-user-plus me-2"></i> Tambah / Impor Vendor
+                    </button>
+                    <button id="btnDownloadVendorPDF" class="btn btn-dark fw-bold px-4 rounded-pill shadow">
+                        <i class="fas fa-file-export me-2"></i> Ekspor PDF
+                    </button>
+                </div>
             </div>
             <div class="card shadow-lg border-0">
                 <div class="table-responsive">
@@ -654,41 +799,79 @@
         </div>
     </div>
 
-    <!-- Modal Edit Profil Sendiri (Vendor) -->
-    <div class="modal fade" id="vendorSelfEditModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
+    <!-- Modal Tambah / Impor Vendor (Admin) -->
+    <div class="modal fade" id="adminAddVendorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header border-0 pb-0">
-                    <h5 class="fw-bold text-primary mb-0">Perbarui Profil Perusahaan</h5>
+                    <h5 class="fw-bold text-primary mb-0">Tambah / Impor Vendor ke Database</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <form id="vendorSelfEditForm">
-                        <div class="mb-3">
-                            <label class="small fw-bold opacity-75">Nama Perusahaan</label>
-                            <input type="text" id="selfEditNama" class="form-control" minlength="2" maxlength="200" required>
+                    <ul class="nav nav-tabs mb-4" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tabSingleVendor" type="button">Tambah Satu Vendor</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabBulkVendor" type="button">Impor Banyak Email / Baris</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="tabSingleVendor">
+                            <form id="adminAddVendorSingleForm">
+                                <div class="mb-3">
+                                    <label class="small fw-bold opacity-75">Nama Perusahaan</label>
+                                    <input type="text" id="addVendorNama" class="form-control" placeholder="Contoh: PT Maju Jaya" minlength="2" maxlength="200" required>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="small fw-bold opacity-75">Email Bisnis</label>
+                                        <input type="email" id="addVendorEmail" class="form-control" placeholder="vendor@perusahaan.com" minlength="5" maxlength="200" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="small fw-bold opacity-75">Nomor WhatsApp</label>
+                                        <input type="text" id="addVendorWA" class="form-control" placeholder="0812xxxx" minlength="8" maxlength="30" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="small fw-bold opacity-75">Bidang Usaha</label>
+                                        <select id="addVendorUsaha" class="form-select" required>
+                                            <option value="Konstruksi">Konstruksi</option>
+                                            <option value="IT">Teknologi Informasi</option>
+                                            <option value="ATK">Furniture &amp; ATK</option>
+                                            <option value="Jasa">Jasa Konsultasi</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3 d-flex align-items-end">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="addVendorVerified" checked>
+                                            <label class="form-check-label small fw-bold" for="addVendorVerified">Langsung Verifikasi (Verified)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="small fw-bold opacity-75">Alamat Lengkap</label>
+                                    <textarea id="addVendorAlamat" class="form-control" rows="2" placeholder="Alamat domisili perusahaan..." minlength="5" maxlength="500" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-3">SIMPAN VENDOR</button>
+                            </form>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="small fw-bold opacity-75">Nomor WhatsApp</label>
-                                <input type="text" id="selfEditWA" class="form-control" minlength="8" maxlength="30" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="small fw-bold opacity-75">Kategori Bidang Usaha</label>
-                                <select id="selfEditUsaha" class="form-select" required>
-                                    <option value="Konstruksi">Konstruksi</option>
-                                    <option value="IT">Teknologi Informasi</option>
-                                    <option value="ATK">Furniture &amp; ATK</option>
-                                    <option value="Jasa">Jasa Konsultasi</option>
-                                </select>
-                            </div>
+                        <div class="tab-pane fade" id="tabBulkVendor">
+                            <form id="adminImportVendorBulkForm">
+                                <div class="mb-3">
+                                    <label class="small fw-bold opacity-75">Tempel Daftar Vendor (1 vendor per baris)</label>
+                                    <textarea id="bulkVendorText" class="form-control" rows="6" placeholder="Format 1: email@perusahaan.com&#10;Format 2: PT Contoh Jaya, email@perusahaan.com, 08123456789, IT, Jl. Merdeka No 1" required></textarea>
+                                    <div class="form-text">Anda bisa menempelkan hanya email per baris, atau format lengkap dipisahkan koma (Nama, Email, WhatsApp, Bidang: Konstruksi/IT/ATK/Jasa, Alamat).</div>
+                                </div>
+                                <div class="form-check mb-4">
+                                    <input class="form-check-input" type="checkbox" id="bulkVendorVerified" checked>
+                                    <label class="form-check-label small fw-bold" for="bulkVendorVerified">Langsung Verifikasi Semua (Verified)</label>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-3">IMPOR SEMUA VENDOR</button>
+                            </form>
                         </div>
-                        <div class="mb-4">
-                            <label class="small fw-bold opacity-75">Alamat Lengkap</label>
-                            <textarea id="selfEditAlamat" class="form-control" rows="2" minlength="5" maxlength="500" required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100 py-3">SIMPAN PROFIL</button>
-                    </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -774,6 +957,9 @@
             </div>
         </div>
     </div>
+
+    <!-- D3 Tooltip -->
+    <div id="d3Tooltip" class="d3-tooltip"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script type="module">
@@ -1012,6 +1198,14 @@
         let vendorsCache = [];
         let proposalsCache = [];
         let myProposalsCache = [];
+        let notificationsCache = [];
+
+        function emailToDocId(email) {
+            const normalized = String(email || '').trim().toLowerCase();
+            const bytes = new TextEncoder().encode(normalized);
+            const hex = Array.from(bytes).slice(0, 60).map(b => b.toString(16).padStart(2, '0')).join('');
+            return `v_${hex}`;
+        }
 
         async function checkIsAdmin(user) {
             if (!user || !user.emailVerified) return false;
@@ -1224,26 +1418,24 @@
 
         function renderVendorPortal() {
             const summary = document.getElementById('vendorProfileSummary');
-            const editBtn = document.getElementById('btnOpenSelfEdit');
+            const notifWrap = document.getElementById('vendorNotificationsList');
             const tbody = document.querySelector('#myProposalsTable tbody');
             summary.replaceChildren();
+            notifWrap.replaceChildren();
             tbody.replaceChildren();
 
             if (!currentUser || isAdminUser) return;
 
             if (!currentVendorProfile) {
-                editBtn.style.display = 'none';
                 const p = document.createElement('p');
                 p.className = 'mb-3';
-                p.textContent = 'Anda belum mendaftarkan profil perusahaan.';
+                p.textContent = `Email ${currentUser.email} belum terdaftar sebagai mitra.`;
                 const a = document.createElement('a');
                 a.href = '#register';
                 a.className = 'btn btn-sm btn-primary rounded-pill px-3';
                 a.textContent = 'Daftar Sebagai Mitra';
                 summary.append(p, a);
             } else {
-                editBtn.style.display = 'inline-block';
-
                 const titleRow = document.createElement('div');
                 titleRow.className = 'd-flex align-items-center justify-content-between gap-2 mb-3';
                 const nameEl = document.createElement('h5');
@@ -1273,6 +1465,33 @@
                     value.textContent = val || '-';
                     row.append(lbl, value);
                     summary.appendChild(row);
+                });
+                const readonlyNote = document.createElement('div');
+                readonlyNote.className = 'mt-3 pt-2 border-top small text-muted';
+                readonlyNote.textContent = 'Perubahan data perusahaan dan verifikasi hanya dilakukan oleh Admin.';
+                summary.appendChild(readonlyNote);
+            }
+
+            if (notificationsCache.length === 0) {
+                const emptyN = document.createElement('div');
+                emptyN.className = 'text-muted small';
+                emptyN.textContent = 'Belum ada notifikasi tender baru.';
+                notifWrap.appendChild(emptyN);
+            } else {
+                notificationsCache.slice(0, 5).forEach(n => {
+                    const item = document.createElement('div');
+                    item.className = 'border rounded-3 p-3 mb-2 bg-light';
+                    const nTitle = document.createElement('div');
+                    nTitle.className = 'fw-bold text-dark';
+                    nTitle.textContent = n.tenderName;
+                    const nDesc = document.createElement('div');
+                    nDesc.className = 'small text-muted mb-1';
+                    nDesc.textContent = n.tenderDesc;
+                    const nDeadline = document.createElement('div');
+                    nDeadline.className = 'small fw-semibold text-danger';
+                    nDeadline.textContent = `Batas Waktu: ${n.deadline}`;
+                    item.append(nTitle, nDesc, nDeadline);
+                    notifWrap.appendChild(item);
                 });
             }
 
@@ -1644,6 +1863,334 @@
             });
         }
 
+        function showD3Tooltip(event, lines) {
+            const tooltip = document.getElementById('d3Tooltip');
+            if (!tooltip) return;
+            tooltip.replaceChildren();
+            lines.forEach((line, idx) => {
+                const div = document.createElement('div');
+                if (idx === 0) div.className = 'fw-bold mb-1';
+                div.textContent = line;
+                tooltip.appendChild(div);
+            });
+            const x = Math.min(window.innerWidth - 290, event.clientX + 14);
+            const y = Math.max(12, event.clientY - 14);
+            tooltip.style.left = `${x}px`;
+            tooltip.style.top = `${y}px`;
+            tooltip.style.opacity = '1';
+        }
+
+        function hideD3Tooltip() {
+            const tooltip = document.getElementById('d3Tooltip');
+            if (tooltip) tooltip.style.opacity = '0';
+        }
+
+        function renderVendorCategoryChart(categoryData) {
+            const container = document.getElementById('vendorCategoryChart');
+            const legendEl = document.getElementById('vendorCategoryLegend');
+            if (!container || !legendEl) return;
+            container.replaceChildren();
+            legendEl.replaceChildren();
+
+            const total = d3.sum(categoryData, d => d.count);
+            if (total === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state py-4';
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-chart-pie fa-2x mb-2 d-block opacity-50';
+                const txt = document.createElement('div');
+                txt.className = 'small';
+                txt.textContent = 'Belum ada data vendor untuk divisualisasikan.';
+                empty.append(icon, txt);
+                container.appendChild(empty);
+                return;
+            }
+
+            const width = Math.max(260, Math.min(340, container.clientWidth || 300));
+            const height = 250;
+            const radius = Math.min(width, height) / 2 - 14;
+
+            const svg = d3.select(container)
+                .append('svg')
+                .attr('viewBox', `0 0 ${width} ${height}`)
+                .style('width', '100%')
+                .style('max-width', `${width}px`)
+                .style('height', 'auto')
+                .append('g')
+                .attr('transform', `translate(${width / 2}, ${height / 2})`);
+
+            const pie = d3.pie()
+                .value(d => d.count)
+                .sort(null)
+                .padAngle(0.025);
+
+            const arc = d3.arc()
+                .innerRadius(radius * 0.58)
+                .outerRadius(radius);
+
+            const arcHover = d3.arc()
+                .innerRadius(radius * 0.58)
+                .outerRadius(radius + 6);
+
+            const nonZeroData = categoryData.filter(d => d.count > 0);
+
+            svg.selectAll('path')
+                .data(pie(nonZeroData))
+                .join('path')
+                .attr('d', arc)
+                .attr('fill', d => d.data.color)
+                .style('cursor', 'pointer')
+                .style('transition', 'opacity 0.15s ease')
+                .on('mouseenter', function(event, d) {
+                    d3.select(this).transition().duration(150).attr('d', arcHover);
+                    const pct = ((d.data.count / total) * 100).toFixed(1);
+                    showD3Tooltip(event, [
+                        d.data.label,
+                        `Total: ${d.data.count} vendor (${pct}%)`,
+                        `Terverifikasi: ${d.data.verified} vendor`
+                    ]);
+                })
+                .on('mousemove', function(event, d) {
+                    const pct = ((d.data.count / total) * 100).toFixed(1);
+                    showD3Tooltip(event, [
+                        d.data.label,
+                        `Total: ${d.data.count} vendor (${pct}%)`,
+                        `Terverifikasi: ${d.data.verified} vendor`
+                    ]);
+                })
+                .on('mouseleave', function() {
+                    d3.select(this).transition().duration(150).attr('d', arc);
+                    hideD3Tooltip();
+                });
+
+            svg.append('text')
+                .attr('text-anchor', 'middle')
+                .attr('dy', '-0.15em')
+                .style('font-size', '1.65rem')
+                .style('font-weight', '800')
+                .style('fill', '#0f172a')
+                .text(String(total));
+
+            svg.append('text')
+                .attr('text-anchor', 'middle')
+                .attr('dy', '1.35em')
+                .style('font-size', '0.75rem')
+                .style('font-weight', '600')
+                .style('fill', '#64748b')
+                .text('Total Vendor');
+
+            categoryData.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'd-flex align-items-center justify-content-between py-1 small';
+
+                const left = document.createElement('div');
+                left.className = 'd-flex align-items-center gap-2';
+                const dot = document.createElement('span');
+                dot.className = 'legend-dot';
+                dot.style.backgroundColor = item.color;
+                const lbl = document.createElement('span');
+                lbl.className = 'fw-semibold text-dark';
+                lbl.textContent = item.label;
+                left.append(dot, lbl);
+
+                const right = document.createElement('div');
+                right.className = 'text-muted';
+                const pct = total > 0 ? Math.round((item.count / total) * 100) : 0;
+                right.textContent = `${item.count} vendor (${pct}%)`;
+
+                row.append(left, right);
+                legendEl.appendChild(row);
+            });
+        }
+
+        function renderActiveTenderProposalsChart(activeTenderStats) {
+            const container = document.getElementById('activeTenderProposalsChart');
+            if (!container) return;
+            container.replaceChildren();
+
+            if (activeTenderStats.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state py-5';
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-chart-bar fa-2x mb-2 d-block opacity-50';
+                const txt = document.createElement('div');
+                txt.className = 'small';
+                txt.textContent = 'Belum ada tender aktif saat ini.';
+                empty.append(icon, txt);
+                container.appendChild(empty);
+                return;
+            }
+
+            const width = Math.max(420, container.clientWidth || 560);
+            const margin = { top: 16, right: 44, bottom: 38, left: 175 };
+            const height = Math.max(260, activeTenderStats.length * 48 + margin.top + margin.bottom);
+            const innerW = width - margin.left - margin.right;
+            const innerH = height - margin.top - margin.bottom;
+
+            const svg = d3.select(container)
+                .append('svg')
+                .attr('viewBox', `0 0 ${width} ${height}`)
+                .style('width', '100%')
+                .style('height', 'auto');
+
+            const g = svg.append('g')
+                .attr('transform', `translate(${margin.left}, ${margin.top})`);
+
+            const maxCount = Math.max(1, d3.max(activeTenderStats, d => d.count) || 0);
+            const x = d3.scaleLinear()
+                .domain([0, maxCount])
+                .nice()
+                .range([0, innerW]);
+
+            const y = d3.scaleBand()
+                .domain(activeTenderStats.map(d => d.id))
+                .range([0, innerH])
+                .padding(0.32);
+
+            const tickCount = Math.min(maxCount, 6);
+            g.append('g')
+                .attr('class', 'grid')
+                .attr('transform', `translate(0, ${innerH})`)
+                .call(d3.axisBottom(x).ticks(tickCount).tickSize(-innerH).tickFormat(''))
+                .call(sel => sel.select('.domain').remove())
+                .call(sel => sel.selectAll('line').attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'));
+
+            g.append('g')
+                .attr('transform', `translate(0, ${innerH})`)
+                .call(d3.axisBottom(x).ticks(tickCount).tickFormat(d3.format('d')))
+                .call(sel => sel.select('.domain').attr('stroke', '#cbd5e1'))
+                .call(sel => sel.selectAll('text').style('font-size', '11px').style('fill', '#64748b'));
+
+            const nameMap = new Map(activeTenderStats.map(d => [d.id, d.name]));
+            g.append('g')
+                .call(d3.axisLeft(y).tickFormat(id => {
+                    const full = nameMap.get(id) || '';
+                    return full.length > 24 ? `${full.slice(0, 22)}...` : full;
+                }))
+                .call(sel => sel.select('.domain').attr('stroke', '#cbd5e1'))
+                .call(sel => sel.selectAll('text').style('font-size', '11.5px').style('font-weight', '600').style('fill', '#334155'));
+
+            g.selectAll('.bar')
+                .data(activeTenderStats)
+                .join('rect')
+                .attr('class', 'bar')
+                .attr('x', 0)
+                .attr('y', d => y(d.id))
+                .attr('height', y.bandwidth())
+                .attr('rx', 6)
+                .attr('fill', d => (d.count > 0 ? '#2563eb' : '#cbd5e1'))
+                .style('cursor', 'pointer')
+                .attr('width', 0)
+                .on('mouseenter', function(event, d) {
+                    d3.select(this).attr('fill', d.count > 0 ? '#1d4ed8' : '#94a3b8');
+                    const avgBidText = d.count > 0 ? formatRupiah(d.totalBid / d.count) : '-';
+                    showD3Tooltip(event, [
+                        d.name,
+                        `Penawaran Masuk: ${d.count}`,
+                        `Batas Waktu: ${d.deadline}`,
+                        `Rata-rata Harga: ${avgBidText}`
+                    ]);
+                })
+                .on('mousemove', function(event, d) {
+                    const avgBidText = d.count > 0 ? formatRupiah(d.totalBid / d.count) : '-';
+                    showD3Tooltip(event, [
+                        d.name,
+                        `Penawaran Masuk: ${d.count}`,
+                        `Batas Waktu: ${d.deadline}`,
+                        `Rata-rata Harga: ${avgBidText}`
+                    ]);
+                })
+                .on('mouseleave', function(_event, d) {
+                    d3.select(this).attr('fill', d.count > 0 ? '#2563eb' : '#cbd5e1');
+                    hideD3Tooltip();
+                })
+                .transition()
+                .duration(450)
+                .attr('width', d => Math.max(4, x(d.count)));
+
+            g.selectAll('.bar-label')
+                .data(activeTenderStats)
+                .join('text')
+                .attr('class', 'bar-label')
+                .attr('x', d => Math.max(4, x(d.count)) + 8)
+                .attr('y', d => y(d.id) + y.bandwidth() / 2)
+                .attr('dy', '0.35em')
+                .style('font-size', '12px')
+                .style('font-weight', '700')
+                .style('fill', '#0f172a')
+                .text(d => String(d.count));
+        }
+
+        function renderAdminDashboard() {
+            if (!isAdminUser || typeof window.d3 === 'undefined') return;
+
+            const today = getTodayIsoDate();
+            const activeTenders = tendersCache.filter(t => !t.winner && today <= t.deadline);
+            const activeTenderIds = new Set(activeTenders.map(t => t.id));
+            const verifiedVendorsCount = vendorsCache.filter(v => v.verified === true).length;
+            const activeProposalsCount = proposalsCache.filter(p => activeTenderIds.has(p.tenderId)).length;
+            const avgPerActive = activeTenders.length > 0
+                ? (activeProposalsCount / activeTenders.length).toFixed(1)
+                : '0';
+
+            document.getElementById('kpiActiveTenders').textContent = String(activeTenders.length);
+            document.getElementById('kpiTotalTendersSub').textContent = `dari ${tendersCache.length} total tender`;
+            document.getElementById('kpiTotalVendors').textContent = String(vendorsCache.length);
+            document.getElementById('kpiVerifiedVendorsSub').textContent = `${verifiedVendorsCount} terverifikasi`;
+            document.getElementById('kpiTotalProposals').textContent = String(proposalsCache.length);
+            document.getElementById('kpiActiveProposalsSub').textContent = `${activeProposalsCount} pada tender aktif`;
+            document.getElementById('kpiAvgProposals').textContent = String(avgPerActive);
+
+            const categoryMeta = [
+                { key: 'Konstruksi', label: 'Konstruksi & Sipil', color: '#2563eb' },
+                { key: 'IT', label: 'Teknologi Informasi', color: '#059669' },
+                { key: 'ATK', label: 'Furniture & ATK', color: '#f59e0b' },
+                { key: 'Jasa', label: 'Jasa Konsultasi', color: '#6366f1' }
+            ];
+            const countsMap = new Map(categoryMeta.map(c => [c.key, { ...c, count: 0, verified: 0 }]));
+            let otherBucket = null;
+
+            vendorsCache.forEach(v => {
+                const cat = v.bidangUsaha || 'Jasa';
+                if (countsMap.has(cat)) {
+                    const entry = countsMap.get(cat);
+                    entry.count += 1;
+                    if (v.verified === true) entry.verified += 1;
+                } else {
+                    if (!otherBucket) otherBucket = { key: 'Lainnya', label: 'Lainnya', color: '#64748b', count: 0, verified: 0 };
+                    otherBucket.count += 1;
+                    if (v.verified === true) otherBucket.verified += 1;
+                }
+            });
+
+            const categoryData = Array.from(countsMap.values());
+            if (otherBucket) categoryData.push(otherBucket);
+            renderVendorCategoryChart(categoryData);
+
+            const proposalByTender = new Map();
+            proposalsCache.forEach(p => {
+                const cur = proposalByTender.get(p.tenderId) || { count: 0, totalBid: 0 };
+                cur.count += 1;
+                cur.totalBid += Number(p.bidAmount) || 0;
+                proposalByTender.set(p.tenderId, cur);
+            });
+
+            const activeTenderStats = activeTenders
+                .map(t => {
+                    const stat = proposalByTender.get(t.id) || { count: 0, totalBid: 0 };
+                    return {
+                        id: t.id,
+                        name: t.name || 'Tender Tanpa Nama',
+                        deadline: t.deadline || '-',
+                        count: stat.count,
+                        totalBid: stat.totalBid
+                    };
+                })
+                .sort((a, b) => b.count - a.count);
+
+            renderActiveTenderProposalsChart(activeTenderStats);
+        }
+
         async function loadTenders() {
             const path = 'tenders';
             try {
@@ -1654,6 +2201,7 @@
                     tendersCache.push({ id: docSnap.id, ...docSnap.data() });
                 });
                 renderTendersTable();
+                renderAdminDashboard();
             } catch (error) {
                 handleFirestoreError(error, OperationType.LIST, path);
             }
@@ -1663,6 +2211,7 @@
             if (!currentUser || isAdminUser) {
                 currentVendorProfile = null;
                 myProposalsCache = [];
+                notificationsCache = [];
                 renderProposalAuthState();
                 renderRegisterState();
                 renderVendorPortal();
@@ -1670,15 +2219,24 @@
                 return;
             }
 
+            const normalizedEmail = (currentUser.email || '').trim().toLowerCase();
+
             try {
-                const vSnap = await getDoc(doc(db, 'pendaftar', currentUser.uid));
-                currentVendorProfile = vSnap.exists() ? { id: vSnap.id, ...vSnap.data() } : null;
+                const vQuery = query(collection(db, 'pendaftar'), where('email', '==', normalizedEmail));
+                const vSnap = await getDocs(vQuery);
+                if (!vSnap.empty) {
+                    const firstDoc = vSnap.docs[0];
+                    currentVendorProfile = { id: firstDoc.id, ...firstDoc.data() };
+                } else {
+                    const uidSnap = await getDoc(doc(db, 'pendaftar', currentUser.uid));
+                    currentVendorProfile = uidSnap.exists() ? { id: uidSnap.id, ...uidSnap.data() } : null;
+                }
             } catch (error) {
-                handleFirestoreError(error, OperationType.GET, `pendaftar/${currentUser.uid}`);
+                handleFirestoreError(error, OperationType.LIST, 'pendaftar');
             }
 
             try {
-                const pQuery = query(collection(db, 'proposals'), where('vendorUid', '==', currentUser.uid));
+                const pQuery = query(collection(db, 'proposals'), where('vendorEmail', '==', normalizedEmail));
                 const pSnap = await getDocs(pQuery);
                 myProposalsCache = [];
                 pSnap.forEach(docSnap => {
@@ -1691,6 +2249,17 @@
                 });
             } catch (error) {
                 handleFirestoreError(error, OperationType.LIST, 'proposals');
+            }
+
+            try {
+                const nQuery = query(collection(db, 'tender_notifications'), orderBy('createdAt', 'desc'));
+                const nSnap = await getDocs(nQuery);
+                notificationsCache = [];
+                nSnap.forEach(docSnap => {
+                    notificationsCache.push({ id: docSnap.id, ...docSnap.data() });
+                });
+            } catch (error) {
+                handleFirestoreError(error, OperationType.LIST, 'tender_notifications');
             }
 
             renderProposalAuthState();
@@ -1707,6 +2276,7 @@
                 vendorsCache = [];
                 snap.forEach(d => vendorsCache.push({ id: d.id, ...d.data() }));
                 renderVendorsTable();
+                renderAdminDashboard();
             } catch (error) {
                 handleFirestoreError(error, OperationType.LIST, path);
             }
@@ -1721,6 +2291,7 @@
                 proposalsCache = [];
                 snap.forEach(docSnap => proposalsCache.push({ id: docSnap.id, ...docSnap.data() }));
                 renderProposalsTable();
+                renderAdminDashboard();
             } catch (error) {
                 handleFirestoreError(error, OperationType.LIST, path);
             }
@@ -1931,6 +2502,73 @@
             }
         });
 
+        document.getElementById('btnOpenAdminAddVendor').addEventListener('click', () => {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('adminAddVendorModal')).show();
+        });
+
+        function renderBroadcastSummary({ tenderName, tenderDesc, deadline, emailList, sentViaScript }) {
+            const box = document.getElementById('broadcastResultBox');
+            box.replaceChildren();
+            box.classList.remove('d-none');
+
+            const title = document.createElement('div');
+            title.className = 'fw-bold mb-1';
+            title.textContent = sentViaScript
+                ? `Notifikasi tender "${tenderName}" (Batas Waktu: ${deadline}) otomatis terkirim ke ${emailList.length} email terdaftar!`
+                : `Tender "${tenderName}" (Batas Waktu: ${deadline}) dipublikasikan & notifikasi portal aktif untuk ${emailList.length} email terdaftar.`;
+
+            const sub = document.createElement('div');
+            sub.className = 'small mb-3';
+            sub.textContent = emailList.length > 0
+                ? (sentViaScript
+                    ? 'Email broadcast beserta batas waktu telah dikirim via Google Apps Script.'
+                    : 'Gunakan tombol di bawah untuk langsung mengirim email BCC ke semua rekanan terdaftar melalui Gmail/Email Client Anda:')
+                : 'Belum ada email vendor terdaftar di database untuk dikirimi email.';
+
+            box.append(title, sub);
+
+            if (emailList.length > 0) {
+                const subject = `TENDER BARU: ${tenderName} (Batas Waktu: ${deadline})`;
+                const bodyText = [
+                    'Yth. Bapak/Ibu Mitra PT Bidakara Indah Sejahtera,',
+                    '',
+                    'Pengumuman tender baru telah dibuka:',
+                    `- Nama Pengadaan: ${tenderName}`,
+                    `- Deskripsi: ${tenderDesc}`,
+                    `- Batas Waktu (Deadline): ${deadline}`,
+                    '',
+                    `Silakan buka portal E-Procurement (${window.location.origin}) dan masuk dengan email Anda untuk melihat dokumen RKS dan mengirim penawaran sebelum ${deadline}.`,
+                    '',
+                    'Hormat kami,',
+                    'Tim Pengadaan PT Bidakara Indah Sejahtera'
+                ].join('\n');
+
+                const actions = document.createElement('div');
+                actions.className = 'd-flex flex-wrap gap-2';
+
+                const mailtoLink = document.createElement('a');
+                mailtoLink.href = `mailto:?bcc=${encodeURIComponent(emailList.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+                mailtoLink.className = 'btn btn-sm btn-primary rounded-pill px-3';
+                mailtoLink.textContent = `Kirim Email ke ${emailList.length} Vendor (BCC)`;
+
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                copyBtn.textContent = 'Salin Daftar Email & Isi Notif';
+                copyBtn.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(`BCC: ${emailList.join(', ')}\nSubjek: ${subject}\n\n${bodyText}`);
+                        showToast('Daftar email dan pesan notifikasi berhasil disalin.', 'success');
+                    } catch {
+                        showToast('Tidak dapat mengakses clipboard browser.', 'warning');
+                    }
+                });
+
+                actions.append(mailtoLink, copyBtn);
+                box.appendChild(actions);
+            }
+        }
+
         document.getElementById('addTenderForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!isAdminUser) {
@@ -1945,11 +2583,11 @@
             const originalText = btn.textContent;
 
             btn.disabled = true;
-            btn.textContent = 'Memproses File...';
+            btn.textContent = 'Memproses File & Broadcast...';
 
             try {
                 const fileUrl = await uploadPdfFile(file, file.name);
-                await addDoc(collection(db, 'tenders'), {
+                const tenderRef = await addDoc(collection(db, 'tenders'), {
                     name: tenderNameVal,
                     desc: tenderDescVal,
                     deadline: tenderDeadlineVal,
@@ -1958,27 +2596,58 @@
                     updatedAt: serverTimestamp()
                 });
 
-                if (GDRIVE_SCRIPT_URL) {
-                    const vendorSnap = await getDocs(collection(db, 'pendaftar'));
-                    const emailList = [];
-                    vendorSnap.forEach(d => {
-                        const em = d.data().email;
-                        if (em && em !== '-') emailList.push(em);
+                const vendorSnap = await getDocs(collection(db, 'pendaftar'));
+                const emailSet = new Set();
+                vendorSnap.forEach(d => {
+                    const em = String(d.data().email || '').trim().toLowerCase();
+                    if (em && em !== '-' && em.includes('@')) emailSet.add(em);
+                });
+                const emailList = Array.from(emailSet);
+
+                let sentViaScript = false;
+                if (emailList.length > 0 && GDRIVE_SCRIPT_URL) {
+                    const emailBody = [
+                        'Yth. Bapak/Ibu Mitra PT Bidakara Indah Sejahtera,',
+                        '',
+                        'Tender baru telah dibuka:',
+                        `- Nama Pengadaan: ${tenderNameVal}`,
+                        `- Deskripsi: ${tenderDescVal}`,
+                        `- Batas Waktu (Deadline): ${tenderDeadlineVal}`,
+                        '',
+                        'Silakan cek portal E-Procurement dan kirim penawaran sebelum batas waktu berakhir.'
+                    ].join('\n');
+
+                    await fetch(GDRIVE_SCRIPT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            action: 'broadcast',
+                            emails: emailList,
+                            subject: `TENDER BARU: ${tenderNameVal} (Batas Waktu: ${tenderDeadlineVal})`,
+                            body: emailBody
+                        })
                     });
-                    if (emailList.length > 0) {
-                        await fetch(GDRIVE_SCRIPT_URL, {
-                            method: 'POST',
-                            body: JSON.stringify({
-                                action: 'broadcast',
-                                emails: emailList,
-                                subject: `TENDER BARU: ${tenderNameVal}`,
-                                body: `Yth Bapak/Ibu, Tender baru telah dibuka: ${tenderNameVal}. Silakan cek portal.`
-                            })
-                        });
-                    }
+                    sentViaScript = true;
                 }
 
-                showToast('Tender berhasil dipublikasikan!', 'success');
+                await addDoc(collection(db, 'tender_notifications'), {
+                    tenderId: tenderRef.id,
+                    tenderName: tenderNameVal,
+                    tenderDesc: tenderDescVal,
+                    deadline: tenderDeadlineVal,
+                    recipientCount: emailList.length,
+                    deliveryMethod: sentViaScript ? 'portal_and_apps_script' : 'portal_and_mailto',
+                    createdAt: serverTimestamp()
+                });
+
+                renderBroadcastSummary({
+                    tenderName: tenderNameVal,
+                    tenderDesc: tenderDescVal,
+                    deadline: tenderDeadlineVal,
+                    emailList,
+                    sentViaScript
+                });
+
+                showToast(`Tender dipublikasikan & notifikasi disiapkan untuk ${emailList.length} email terdaftar!`, 'success');
                 e.target.reset();
                 await loadTenders();
             } catch (err) {
@@ -2037,10 +2706,12 @@
             btn.disabled = true;
 
             try {
+                const normalizedEmail = (currentUser.email || '').trim().toLowerCase();
+                const existingQuery = await getDocs(query(collection(db, 'pendaftar'), where('email', '==', normalizedEmail)));
                 const vendorRef = doc(db, 'pendaftar', currentUser.uid);
-                const existingVendor = await getDoc(vendorRef);
-                if (existingVendor.exists()) {
-                    showToast('Akun Anda sudah terdaftar sebagai mitra.', 'warning');
+                const existingUidSnap = await getDoc(vendorRef);
+                if (!existingQuery.empty || existingUidSnap.exists()) {
+                    showToast('Email Anda sudah terdaftar sebagai mitra.', 'warning');
                     await loadCurrentVendorAndProposals();
                     return;
                 }
@@ -2048,7 +2719,7 @@
                 await setDoc(vendorRef, {
                     ownerUid: currentUser.uid,
                     namaPerusahaan: document.getElementById('regNama').value.trim(),
-                    email: currentUser.email,
+                    email: normalizedEmail,
                     whatsapp: document.getElementById('regWA').value.trim(),
                     bidangUsaha: document.getElementById('regUsaha').value,
                     alamat: document.getElementById('regAlamat').value.trim(),
@@ -2067,34 +2738,101 @@
             }
         });
 
-        document.getElementById('btnOpenSelfEdit').addEventListener('click', () => {
-            if (!currentVendorProfile) return;
-            document.getElementById('selfEditNama').value = currentVendorProfile.namaPerusahaan || '';
-            document.getElementById('selfEditWA').value = currentVendorProfile.whatsapp || '';
-            document.getElementById('selfEditUsaha').value = currentVendorProfile.bidangUsaha || 'Konstruksi';
-            document.getElementById('selfEditAlamat').value = currentVendorProfile.alamat || '';
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('vendorSelfEditModal')).show();
-        });
-
-        document.getElementById('vendorSelfEditForm').addEventListener('submit', async (e) => {
+        document.getElementById('adminAddVendorSingleForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!currentUser) return;
-            const path = `pendaftar/${currentUser.uid}`;
+            if (!isAdminUser) return;
+            const email = document.getElementById('addVendorEmail').value.trim().toLowerCase();
+            const docId = emailToDocId(email);
             try {
-                await updateDoc(doc(db, 'pendaftar', currentUser.uid), {
-                    namaPerusahaan: document.getElementById('selfEditNama').value.trim(),
-                    whatsapp: document.getElementById('selfEditWA').value.trim(),
-                    bidangUsaha: document.getElementById('selfEditUsaha').value,
-                    alamat: document.getElementById('selfEditAlamat').value.trim(),
+                await setDoc(doc(db, 'pendaftar', docId), {
+                    ownerUid: 'admin_imported',
+                    namaPerusahaan: document.getElementById('addVendorNama').value.trim(),
+                    email,
+                    whatsapp: document.getElementById('addVendorWA').value.trim(),
+                    bidangUsaha: document.getElementById('addVendorUsaha').value,
+                    alamat: document.getElementById('addVendorAlamat').value.trim(),
+                    verified: document.getElementById('addVendorVerified').checked,
+                    tanggalDaftar: serverTimestamp(),
                     updatedAt: serverTimestamp()
                 });
-                bootstrap.Modal.getInstance(document.getElementById('vendorSelfEditModal'))?.hide();
-                showToast('Profil perusahaan berhasil diperbarui.', 'success');
-                await loadCurrentVendorAndProposals();
+                bootstrap.Modal.getInstance(document.getElementById('adminAddVendorModal'))?.hide();
+                e.target.reset();
+                showToast('Vendor berhasil ditambahkan ke database.', 'success');
+                await loadVendors();
             } catch (err) {
-                showToast('Gagal memperbarui profil perusahaan.', 'danger');
-                handleFirestoreError(err, OperationType.UPDATE, path);
+                showToast('Gagal menambahkan vendor: ' + err.message, 'danger');
             }
+        });
+
+        document.getElementById('adminImportVendorBulkForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isAdminUser) return;
+            const rawLines = document.getElementById('bulkVendorText').value
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(Boolean);
+            const verifiedFlag = document.getElementById('bulkVendorVerified').checked;
+            const validCategories = new Set(['Konstruksi', 'IT', 'ATK', 'Jasa']);
+
+            let importedCount = 0;
+            let skippedCount = 0;
+
+            for (const line of rawLines) {
+                const parts = line.split(/[,\t;]+/).map(p => p.trim()).filter(Boolean);
+                let nama = '';
+                let email = '';
+                let whatsapp = '0800000000';
+                let bidangUsaha = 'Jasa';
+                let alamat = 'Belum dilengkapi';
+
+                if (parts.length === 1 && parts[0].includes('@')) {
+                    email = parts[0].toLowerCase();
+                    nama = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
+                    if (nama.length < 2) nama = 'Vendor Terdaftar';
+                } else if (parts.length >= 2) {
+                    const emailIdx = parts.findIndex(p => p.includes('@'));
+                    if (emailIdx === -1) {
+                        skippedCount++;
+                        continue;
+                    }
+                    email = parts[emailIdx].toLowerCase();
+                    nama = (emailIdx > 0 ? parts[0] : email.split('@')[0]).slice(0, 200);
+                    if (nama.length < 2) nama = 'Vendor Terdaftar';
+                    if (parts[2] && /^[0-9+\-\s()]{8,30}$/.test(parts[2])) whatsapp = parts[2];
+                    if (parts[3] && validCategories.has(parts[3])) bidangUsaha = parts[3];
+                    if (parts[4] && parts[4].length >= 5) alamat = parts[4].slice(0, 500);
+                } else {
+                    skippedCount++;
+                    continue;
+                }
+
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    skippedCount++;
+                    continue;
+                }
+
+                try {
+                    await setDoc(doc(db, 'pendaftar', emailToDocId(email)), {
+                        ownerUid: 'admin_imported',
+                        namaPerusahaan: nama,
+                        email,
+                        whatsapp,
+                        bidangUsaha,
+                        alamat,
+                        verified: verifiedFlag,
+                        tanggalDaftar: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                    importedCount++;
+                } catch {
+                    skippedCount++;
+                }
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('adminAddVendorModal'))?.hide();
+            e.target.reset();
+            showToast(`Impor selesai: ${importedCount} vendor berhasil disimpan${skippedCount > 0 ? `, ${skippedCount} baris dilewati` : ''}.`, importedCount > 0 ? 'success' : 'warning');
+            await loadVendors();
         });
 
         document.getElementById('editVendorForm').addEventListener('submit', async (e) => {
@@ -2103,7 +2841,7 @@
             try {
                 await updateDoc(doc(db, 'pendaftar', id), {
                     namaPerusahaan: document.getElementById('editRegNama').value.trim(),
-                    email: document.getElementById('editRegEmail').value.trim(),
+                    email: document.getElementById('editRegEmail').value.trim().toLowerCase(),
                     whatsapp: document.getElementById('editRegWA').value.trim(),
                     bidangUsaha: document.getElementById('editRegUsaha').value,
                     alamat: document.getElementById('editRegAlamat').value.trim(),
@@ -2163,8 +2901,9 @@
                 await setDoc(proposalRef, {
                     tenderId,
                     tenderName: selectedTender.name,
+                    vendorDocId: currentVendorProfile.id,
                     vendorUid: currentUser.uid,
-                    vendorEmail: currentUser.email,
+                    vendorEmail: (currentUser.email || '').trim().toLowerCase(),
                     vendorName: currentVendorProfile.namaPerusahaan,
                     bidAmount,
                     technicalNote,
@@ -2185,6 +2924,13 @@
             }
         });
 
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            if (!isAdminUser) return;
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(renderAdminDashboard, 180);
+        });
+
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
             isAdminUser = await checkIsAdmin(user);
@@ -2193,6 +2939,7 @@
             await loadTenders();
             if (isAdminUser) {
                 await Promise.all([loadVendors(), loadProposals()]);
+                renderAdminDashboard();
                 renderProposalAuthState();
                 renderRegisterState();
             } else {

@@ -64,7 +64,7 @@
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "UID pemilik akun Google vendor"
+          "description": "UID pemilik akun Google vendor atau penanda impor admin"
         },
         "namaPerusahaan": {
           "type": "string",
@@ -77,7 +77,7 @@
           "format": "email",
           "minLength": 5,
           "maxLength": 200,
-          "description": "Email bisnis vendor"
+          "description": "Email bisnis vendor (huruf kecil)"
         },
         "whatsapp": {
           "type": "string",
@@ -132,6 +132,13 @@
           "maxLength": 200,
           "description": "Nama tender tujuan"
         },
+        "vendorDocId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID dokumen vendor di koleksi pendaftar"
+        },
         "vendorUid": {
           "type": "string",
           "minLength": 1,
@@ -144,7 +151,7 @@
           "format": "email",
           "minLength": 5,
           "maxLength": 200,
-          "description": "Email vendor pengirim"
+          "description": "Email vendor pengirim (huruf kecil)"
         },
         "vendorName": {
           "type": "string",
@@ -184,7 +191,48 @@
           "description": "Waktu pembaruan status evaluasi (serverTimestamp)"
         }
       },
-      "required": ["tenderId", "tenderName", "vendorUid", "vendorEmail", "vendorName", "bidAmount", "technicalNote", "fileUrl", "status", "submittedAt", "updatedAt"]
+      "required": ["tenderId", "tenderName", "vendorDocId", "vendorUid", "vendorEmail", "vendorName", "bidAmount", "technicalNote", "fileUrl", "status", "submittedAt", "updatedAt"]
+    },
+    "TenderNotification": {
+      "title": "TenderNotification",
+      "description": "Log notifikasi broadcast tender baru beserta batas waktu untuk vendor terdaftar.",
+      "type": "object",
+      "properties": {
+        "tenderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tenderName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "tenderDesc": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1000
+        },
+        "deadline": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "recipientCount": {
+          "type": "number"
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["portal_and_apps_script", "portal_and_mailto"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["tenderId", "tenderName", "tenderDesc", "deadline", "recipientCount", "deliveryMethod", "createdAt"]
     },
     "Admin": {
       "title": "Admin",
@@ -205,13 +253,17 @@
       "schema": { "$ref": "#/entities/Tender" },
       "description": "Koleksi pengumuman tender pengadaan barang dan jasa"
     },
-    "/pendaftar/{vendorUid}": {
+    "/pendaftar/{vendorId}": {
       "schema": { "$ref": "#/entities/Vendor" },
-      "description": "Koleksi profil penyedia/vendor (ID dokumen = UID akun Google)"
+      "description": "Koleksi profil penyedia/vendor (hanya dapat diedit oleh Admin)"
     },
     "/proposals/{proposalId}": {
       "schema": { "$ref": "#/entities/Proposal" },
       "description": "Koleksi penawaran masuk (ID dokumen = {tenderId}_{vendorUid})"
+    },
+    "/tender_notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/TenderNotification" },
+      "description": "Koleksi notifikasi broadcast tender baru beserta batas waktunya"
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/Admin" },

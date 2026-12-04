@@ -30,7 +30,7 @@ service cloud.firestore {
     }
 
     function isBootstrappedAdmin() {
-      return isVerifiedUser() && request.auth.token.email == 'info.bidakaraindahsejahtera@gmail.com';
+      return isVerifiedUser() && request.auth.token.email.lower() == 'info.bidakaraindahsejahtera@gmail.com';
     }
 
     function isAdmin() {
@@ -80,13 +80,21 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    function isValidVendorCreate(data) {
+    function isValidVendorSelfCreate(data) {
       return data.keys().hasAll(['ownerUid', 'namaPerusahaan', 'email', 'whatsapp', 'bidangUsaha', 'alamat', 'verified', 'tanggalDaftar', 'updatedAt']) &&
         data.keys().hasOnly(['ownerUid', 'namaPerusahaan', 'email', 'whatsapp', 'bidangUsaha', 'alamat', 'verified', 'tanggalDaftar', 'updatedAt']) &&
         isValidVendorBase(data) &&
         data.ownerUid == request.auth.uid &&
-        data.email == request.auth.token.email &&
+        data.email == request.auth.token.email.lower() &&
         data.verified == false &&
+        data.tanggalDaftar == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidVendorAdminCreate(data) {
+      return data.keys().hasAll(['ownerUid', 'namaPerusahaan', 'email', 'whatsapp', 'bidangUsaha', 'alamat', 'verified', 'tanggalDaftar', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'namaPerusahaan', 'email', 'whatsapp', 'bidangUsaha', 'alamat', 'verified', 'tanggalDaftar', 'updatedAt']) &&
+        isValidVendorBase(data) &&
         data.tanggalDaftar == request.time &&
         data.updatedAt == request.time;
     }
@@ -103,6 +111,7 @@ service cloud.firestore {
     function isValidProposalBase(data) {
       return data.tenderId is string && isValidId(data.tenderId) &&
         data.tenderName is string && data.tenderName.size() >= 2 && data.tenderName.size() <= 200 &&
+        data.vendorDocId is string && isValidId(data.vendorDocId) &&
         data.vendorUid is string && isValidId(data.vendorUid) &&
         data.vendorEmail is string && data.vendorEmail.size() >= 5 && data.vendorEmail.size() <= 200 &&
         data.vendorName is string && data.vendorName.size() >= 2 && data.vendorName.size() <= 200 &&
@@ -115,25 +124,39 @@ service cloud.firestore {
     }
 
     function isValidProposalCreate(data) {
-      return data.keys().hasAll(['tenderId', 'tenderName', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
-        data.keys().hasOnly(['tenderId', 'tenderName', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
+      return data.keys().hasAll(['tenderId', 'tenderName', 'vendorDocId', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
+        data.keys().hasOnly(['tenderId', 'tenderName', 'vendorDocId', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
         isValidProposalBase(data) &&
         data.vendorUid == request.auth.uid &&
-        data.vendorEmail == request.auth.token.email &&
+        data.vendorEmail == request.auth.token.email.lower() &&
         data.status == 'Dikirim' &&
         data.submittedAt == request.time &&
         data.updatedAt == request.time;
     }
 
     function isValidProposalUpdate(data, oldData) {
-      return data.keys().hasAll(['tenderId', 'tenderName', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
-        data.keys().hasOnly(['tenderId', 'tenderName', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
+      return data.keys().hasAll(['tenderId', 'tenderName', 'vendorDocId', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
+        data.keys().hasOnly(['tenderId', 'tenderName', 'vendorDocId', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
         isValidProposalBase(data) &&
         data.tenderId == oldData.tenderId &&
+        data.vendorDocId == oldData.vendorDocId &&
         data.vendorUid == oldData.vendorUid &&
         data.vendorEmail == oldData.vendorEmail &&
         data.submittedAt == oldData.submittedAt &&
         data.updatedAt == request.time;
+    }
+
+    function isValidNotificationCreate(data) {
+      return data.keys().hasAll(['tenderId', 'tenderName', 'tenderDesc', 'deadline', 'recipientCount', 'deliveryMethod', 'createdAt']) &&
+        data.keys().hasOnly(['tenderId', 'tenderName', 'tenderDesc', 'deadline', 'recipientCount', 'deliveryMethod', 'createdAt']) &&
+        data.tenderId is string && isValidId(data.tenderId) &&
+        data.tenderName is string && data.tenderName.size() >= 3 && data.tenderName.size() <= 200 &&
+        data.tenderDesc is string && data.tenderDesc.size() >= 3 && data.tenderDesc.size() <= 1000 &&
+        data.deadline is string && data.deadline.size() == 10 && data.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        (data.recipientCount is int || data.recipientCount is float) && data.recipientCount >= 0 && data.recipientCount <= 100000 &&
+        data.deliveryMethod in ['portal_and_apps_script', 'portal_and_mailto'] &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
     }
 
     match /test/{docId} {
@@ -157,34 +180,53 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(tenderId);
     }
 
-    match /pendaftar/{vendorUid} {
-      allow get: if isValidId(vendorUid) && (isOwner(vendorUid) || isAdmin());
-      allow list: if isBootstrappedAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
-      allow create: if isVerifiedUser() && isValidId(vendorUid) && isOwner(vendorUid) && isValidVendorCreate(incoming());
-      allow update: if isVerifiedUser() && isValidId(vendorUid) && isValidVendorUpdate(incoming(), existing()) && (
-        (isAdmin() && (
-          incoming().diff(existing()).affectedKeys().hasOnly(['verified', 'updatedAt']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['namaPerusahaan', 'whatsapp', 'email', 'bidangUsaha', 'alamat', 'updatedAt'])
-        )) ||
-        (isOwner(vendorUid) && incoming().diff(existing()).affectedKeys().hasOnly(['namaPerusahaan', 'whatsapp', 'bidangUsaha', 'alamat', 'updatedAt']))
+    match /pendaftar/{vendorId} {
+      allow get: if isValidId(vendorId) && (
+        isAdmin() ||
+        (isVerifiedUser() && (existing().ownerUid == request.auth.uid || existing().email == request.auth.token.email.lower()))
       );
-      allow delete: if isAdmin() && isValidId(vendorUid);
+      allow list: if isBootstrappedAdmin() || (
+        isVerifiedUser() && (resource.data.ownerUid == request.auth.uid || resource.data.email == request.auth.token.email.lower())
+      );
+      allow create: if isValidId(vendorId) && (
+        (isAdmin() && isValidVendorAdminCreate(incoming())) ||
+        (isVerifiedUser() && isOwner(vendorId) && isValidVendorSelfCreate(incoming()))
+      );
+      allow update: if isAdmin() && isValidId(vendorId) && isValidVendorUpdate(incoming(), existing()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['verified', 'updatedAt']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['namaPerusahaan', 'whatsapp', 'email', 'bidangUsaha', 'alamat', 'updatedAt'])
+      );
+      allow delete: if isAdmin() && isValidId(vendorId);
     }
 
     match /proposals/{proposalId} {
-      allow get: if isValidId(proposalId) && (isAdmin() || (isSignedIn() && existing().vendorUid == request.auth.uid));
-      allow list: if isBootstrappedAdmin() || (isSignedIn() && resource.data.vendorUid == request.auth.uid);
+      allow get: if isValidId(proposalId) && (
+        isAdmin() ||
+        (isVerifiedUser() && (existing().vendorUid == request.auth.uid || existing().vendorEmail == request.auth.token.email.lower()))
+      );
+      allow list: if isBootstrappedAdmin() || (
+        isVerifiedUser() && (resource.data.vendorUid == request.auth.uid || resource.data.vendorEmail == request.auth.token.email.lower())
+      );
       allow create: if isVerifiedUser() && isValidId(proposalId) &&
         isValidProposalCreate(incoming()) &&
         proposalId == incoming().tenderId + '_' + request.auth.uid &&
         exists(/databases/$(database)/documents/tenders/$(incoming().tenderId)) &&
         !('winner' in get(/databases/$(database)/documents/tenders/$(incoming().tenderId)).data) &&
-        exists(/databases/$(database)/documents/pendaftar/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/pendaftar/$(request.auth.uid)).data.verified == true;
+        exists(/databases/$(database)/documents/pendaftar/$(incoming().vendorDocId)) &&
+        get(/databases/$(database)/documents/pendaftar/$(incoming().vendorDocId)).data.email == request.auth.token.email.lower() &&
+        get(/databases/$(database)/documents/pendaftar/$(incoming().vendorDocId)).data.verified == true;
       allow update: if isAdmin() && isValidId(proposalId) &&
         isValidProposalUpdate(incoming(), existing()) &&
         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(proposalId);
+    }
+
+    match /tender_notifications/{notifId} {
+      allow get: if isVerifiedUser() && isValidId(notifId);
+      allow list: if isVerifiedUser();
+      allow create: if isAdmin() && isValidId(notifId) && isValidNotificationCreate(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(notifId);
     }
   }
 }
