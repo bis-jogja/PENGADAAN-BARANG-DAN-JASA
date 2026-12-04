@@ -462,8 +462,8 @@
 
                         <form id="submitProposalForm">
                             <div class="mb-4">
-                                <label class="form-label small fw-bold text-uppercase">Email Perusahaan (Akun Google Terdaftar)</label>
-                                <input type="email" id="propEmail" class="form-control bg-light" placeholder="Silakan masuk dengan akun Google terlebih dahulu" readonly required>
+                                <label class="form-label small fw-bold text-uppercase">Email Perusahaan (Akun Terdaftar)</label>
+                                <input type="email" id="propEmail" class="form-control bg-light" placeholder="Silakan masuk akun terlebih dahulu" readonly required>
                             </div>
                             <div class="row">
                                 <div class="col-md-7 mb-4">
@@ -646,8 +646,8 @@
                 </div>
                 <div class="col-lg-6 offset-lg-1">
                     <div class="card shadow-2xl p-4 p-md-5 border-0 bg-light">
-                        <div id="registerAuthNotice" class="alert alert-light border mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
-                            <span class="small text-muted">Masuk dengan akun Google perusahaan untuk mendaftar sebagai mitra.</span>
+                        <div id="registerAuthNotice" class="alert alert-light border mb-4 d-flex flex-column gap-2">
+                            <span class="small text-muted">Daftarkan perusahaan Anda dengan email dan password akun portal, atau masuk dengan Google terlebih dahulu.</span>
                         </div>
                         <form id="registerForm">
                             <div class="mb-4">
@@ -656,12 +656,32 @@
                             </div>
                             <div class="row">
                                 <div class="col-md-6 mb-4">
-                                    <label class="form-label small fw-bold text-uppercase">Email Bisnis (Google)</label>
-                                    <input type="email" class="form-control bg-white" id="regEmail" placeholder="Masuk Google untuk isi otomatis" readonly required>
+                                    <label class="form-label small fw-bold text-uppercase">Email Perusahaan</label>
+                                    <input type="email" class="form-control bg-white" id="regEmail" placeholder="email@perusahaan.com" minlength="5" maxlength="200" required>
                                 </div>
                                 <div class="col-md-6 mb-4">
                                     <label class="form-label small fw-bold text-uppercase">Nomor WhatsApp</label>
                                     <input type="tel" class="form-control bg-white" id="regWA" placeholder="0812xxxx" minlength="8" maxlength="30" required>
+                                </div>
+                            </div>
+                            <div id="regPasswordGroup" class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label small fw-bold text-uppercase">Password Akun Portal</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control bg-white" id="regPassword" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" required>
+                                        <button type="button" class="btn btn-outline-secondary bg-white toggle-pwd-btn" data-target="regPassword" aria-label="Tampilkan password">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label small fw-bold text-uppercase">Konfirmasi Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control bg-white" id="regPasswordConfirm" placeholder="Ulangi password" minlength="6" autocomplete="new-password" required>
+                                        <button type="button" class="btn btn-outline-secondary bg-white toggle-pwd-btn" data-target="regPasswordConfirm" aria-label="Tampilkan konfirmasi password">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="mb-4">
@@ -733,21 +753,68 @@
         </div>
     </footer>
 
-    <!-- Modal Login Google -->
-    <div class="modal fade" id="loginModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+    <!-- Modal Login Akun (Email/Password & Google) -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
             <div class="modal-content border-0 shadow-2xl">
-                <div class="modal-body p-5 text-center">
-                    <div class="bg-light d-inline-block p-4 rounded-circle mb-4">
-                        <i class="fas fa-user-shield fa-2x text-primary"></i>
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <div>
+                        <h4 id="loginModalTitle" class="fw-bold mb-1">Masuk ke Portal</h4>
+                        <p id="loginModalSubtitle" class="text-muted small mb-0">
+                            Masuk menggunakan email terdaftar dan password Anda, atau melalui Google.
+                        </p>
                     </div>
-                    <h4 class="fw-bold mb-2">Masuk ke Portal</h4>
-                    <p class="text-muted small mb-4">
-                        Gunakan akun Google Anda untuk mengakses Portal Mitra Vendor atau Panel Admin Pengadaan.
-                    </p>
-                    <button type="button" id="googleSignInBtn" class="btn btn-primary w-100 py-3 shadow d-flex align-items-center justify-content-center gap-2">
-                        <i class="fab fa-google"></i>
-                        <span>MASUK DENGAN GOOGLE</span>
+                    <button type="button" class="btn-close align-self-start" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4 pt-3">
+                    <div id="loginModalAlert" class="alert d-none small mb-3" role="alert"></div>
+
+                    <form id="emailLoginForm">
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label small fw-bold text-uppercase">Email</label>
+                            <input type="email" id="loginEmail" class="form-control" placeholder="email@perusahaan.com" autocomplete="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="loginPassword" class="form-label small fw-bold text-uppercase mb-0">Password</label>
+                                <button type="button" id="btnForgotPassword" class="btn btn-link btn-sm p-0 text-decoration-none small">Lupa Password?</button>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password akun" minlength="6" autocomplete="current-password" required>
+                                <button type="button" class="btn btn-outline-secondary toggle-pwd-btn" data-target="loginPassword" aria-label="Tampilkan password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="loginConfirmPasswordWrap" class="mb-3 d-none">
+                            <label for="loginPasswordConfirm" class="form-label small fw-bold text-uppercase">Konfirmasi Password</label>
+                            <div class="input-group">
+                                <input type="password" id="loginPasswordConfirm" class="form-control" placeholder="Ulangi password baru" minlength="6" autocomplete="new-password">
+                                <button type="button" class="btn btn-outline-secondary toggle-pwd-btn" data-target="loginPasswordConfirm" aria-label="Tampilkan konfirmasi password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" id="btnEmailLoginSubmit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
+                            MASUK
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <button type="button" id="btnToggleActivationMode" class="btn btn-link btn-sm text-decoration-none p-0 small">
+                            Vendor lama belum punya password? Aktivasi akun di sini
+                        </button>
+                    </div>
+
+                    <div class="d-flex align-items-center my-3">
+                        <hr class="flex-grow-1 opacity-25">
+                        <span class="px-3 small text-muted text-uppercase">atau</span>
+                        <hr class="flex-grow-1 opacity-25">
+                    </div>
+
+                    <button type="button" id="googleSignInBtn" class="btn btn-outline-dark w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2">
+                        <i class="fab fa-google text-danger"></i>
+                        <span>Masuk dengan Google</span>
                     </button>
                 </div>
             </div>
@@ -1064,7 +1131,7 @@
         const GDRIVE_SCRIPT_URL = runtimeConfig.gdriveScriptUrl || '';
 
         let auth, db;
-        let GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged;
+        let GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, onAuthStateChanged;
         let collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, getDocFromServer;
 
         if (firebaseConfig.apiKey) {
@@ -1076,7 +1143,16 @@
             auth = authMod.getAuth(app);
             db = fsMod.getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
-            ({ GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = authMod);
+            ({
+                GoogleAuthProvider,
+                signInWithPopup,
+                signInWithEmailAndPassword,
+                createUserWithEmailAndPassword,
+                sendEmailVerification,
+                sendPasswordResetEmail,
+                signOut,
+                onAuthStateChanged
+            } = authMod);
             ({ collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, getDocFromServer } = fsMod);
 
             async function testConnection() {
@@ -1108,11 +1184,27 @@
                 return () => { authListener = null; };
             };
             signInWithPopup = async () => {
-                mockUser = { uid: 'local-admin', email: ADMIN_EMAIL, emailVerified: true, isAnonymous: false, tenantId: null, providerData: [] };
+                mockUser = { uid: 'local-admin', email: ADMIN_EMAIL, emailVerified: true, isAnonymous: false, tenantId: null, providerData: [], reload: async () => {} };
                 auth.currentUser = mockUser;
                 if (authListener) authListener(mockUser);
                 return { user: mockUser };
             };
+            signInWithEmailAndPassword = async (_auth, email) => {
+                const normalized = String(email || '').trim().toLowerCase();
+                mockUser = { uid: `local_${normalized.replace(/[^a-z0-9]/g, '_')}`, email: normalized, emailVerified: true, isAnonymous: false, tenantId: null, providerData: [{ providerId: 'password', email: normalized }], reload: async () => {} };
+                auth.currentUser = mockUser;
+                if (authListener) authListener(mockUser);
+                return { user: mockUser };
+            };
+            createUserWithEmailAndPassword = async (_auth, email) => {
+                const normalized = String(email || '').trim().toLowerCase();
+                mockUser = { uid: `local_${normalized.replace(/[^a-z0-9]/g, '_')}`, email: normalized, emailVerified: true, isAnonymous: false, tenantId: null, providerData: [{ providerId: 'password', email: normalized }], reload: async () => {} };
+                auth.currentUser = mockUser;
+                if (authListener) authListener(mockUser);
+                return { user: mockUser };
+            };
+            sendEmailVerification = async () => {};
+            sendPasswordResetEmail = async () => {};
             signOut = async () => {
                 mockUser = null;
                 auth.currentUser = null;
@@ -1277,6 +1369,87 @@
             return tr;
         }
 
+        const PENDING_VENDOR_STORAGE_KEY = 'bis_pending_vendor_profile';
+
+        function savePendingVendorDraft(draft) {
+            try {
+                sessionStorage.setItem(PENDING_VENDOR_STORAGE_KEY, JSON.stringify(draft));
+            } catch {
+                // Ignore storage quota errors
+            }
+        }
+
+        function getPendingVendorDraft() {
+            try {
+                const raw = sessionStorage.getItem(PENDING_VENDOR_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function clearPendingVendorDraft() {
+            try {
+                sessionStorage.removeItem(PENDING_VENDOR_STORAGE_KEY);
+            } catch {
+                // Ignore
+            }
+        }
+
+        async function refreshEmailVerificationStatus() {
+            if (!auth.currentUser) return;
+            try {
+                await auth.currentUser.reload();
+                currentUser = auth.currentUser;
+                isAdminUser = await checkIsAdmin(currentUser);
+                updateAuthUI();
+                if (currentUser.emailVerified) {
+                    showToast('Email berhasil diverifikasi! Memuat portal Anda...', 'success');
+                    await loadCurrentVendorAndProposals();
+                } else {
+                    showToast('Email belum terverifikasi. Silakan klik tautan verifikasi di kotak masuk atau folder spam email Anda.', 'warning');
+                }
+            } catch (err) {
+                showToast(getAuthErrorMessage(err), 'danger');
+            }
+        }
+
+        async function resendVerificationEmail() {
+            if (!auth.currentUser) return;
+            try {
+                await sendEmailVerification(auth.currentUser);
+                showToast(`Email verifikasi telah dikirim ulang ke ${auth.currentUser.email}. Cek kotak masuk atau folder spam.`, 'success');
+            } catch (err) {
+                showToast(getAuthErrorMessage(err), 'danger');
+            }
+        }
+
+        function getAuthErrorMessage(err) {
+            const code = err?.code || '';
+            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                return 'Email atau password salah, atau akun belum diaktivasi.';
+            }
+            if (code === 'auth/email-already-in-use') {
+                return 'Email ini sudah memiliki akun. Silakan masuk menggunakan email & password atau Masuk dengan Google.';
+            }
+            if (code === 'auth/weak-password') {
+                return 'Password minimal harus terdiri dari 6 karakter.';
+            }
+            if (code === 'auth/invalid-email') {
+                return 'Format alamat email tidak valid.';
+            }
+            if (code === 'auth/too-many-requests') {
+                return 'Terlalu banyak percobaan. Silakan tunggu beberapa menit lalu coba lagi.';
+            }
+            if (code === 'auth/operation-not-allowed') {
+                return 'Login Email/Password belum diaktifkan di Firebase Console proyek ini.';
+            }
+            if (code === 'auth/popup-closed-by-user') {
+                return 'Jendela login Google ditutup sebelum selesai.';
+            }
+            return err?.message || 'Terjadi kesalahan autentikasi.';
+        }
+
         function updateAuthUI() {
             const adminEls = document.querySelectorAll('.admin-only');
             const vendorEls = document.querySelectorAll('.vendor-only');
@@ -1304,46 +1477,81 @@
             });
         }
 
+        function setProposalFormEnabled(enabled) {
+            const fields = [
+                document.getElementById('propTenderSelect'),
+                document.getElementById('propBidAmount'),
+                document.getElementById('propTechnicalNote'),
+                document.getElementById('propFile'),
+                document.getElementById('btnSubmitProposal')
+            ];
+            fields.forEach(el => {
+                if (el) el.disabled = !enabled;
+            });
+        }
+
         function renderProposalAuthState() {
             const banner = document.getElementById('proposalAuthBanner');
             const propEmail = document.getElementById('propEmail');
-            const submitBtn = document.getElementById('btnSubmitProposal');
             banner.replaceChildren();
 
             if (!currentUser) {
                 propEmail.value = '';
-                submitBtn.disabled = true;
+                setProposalFormEnabled(false);
                 const span = document.createElement('span');
-                span.className = 'small text-muted';
-                span.textContent = 'Silakan masuk dengan akun Google terdaftar untuk mengirim penawaran.';
+                span.className = 'small text-dark fw-semibold';
+                span.textContent = 'Vendor yang sudah terdaftar harus login terlebih dahulu sebelum mengirim penawaran.';
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'btn btn-sm btn-outline-primary rounded-pill px-3';
-                btn.textContent = 'Masuk Google';
+                btn.className = 'btn btn-sm btn-primary rounded-pill px-3 flex-shrink-0';
+                btn.textContent = 'Masuk Akun';
                 btn.addEventListener('click', openLoginModal);
-                banner.className = 'alert alert-light border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4';
+                banner.className = 'alert alert-warning d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4';
                 banner.append(span, btn);
                 return;
             }
 
             propEmail.value = currentUser.email || '';
 
+            if (!currentUser.emailVerified) {
+                setProposalFormEnabled(false);
+                banner.className = 'alert alert-warning d-flex flex-column gap-2 mb-4';
+                const span = document.createElement('span');
+                span.className = 'small fw-semibold';
+                span.textContent = `Email ${currentUser.email} belum diverifikasi. Klik tautan verifikasi yang dikirim ke email Anda terlebih dahulu sebelum mengirim penawaran.`;
+                const actions = document.createElement('div');
+                actions.className = 'd-flex flex-wrap gap-2';
+                const btnCheck = document.createElement('button');
+                btnCheck.type = 'button';
+                btnCheck.className = 'btn btn-sm btn-success rounded-pill px-3';
+                btnCheck.textContent = 'Saya Sudah Verifikasi';
+                btnCheck.addEventListener('click', refreshEmailVerificationStatus);
+                const btnResend = document.createElement('button');
+                btnResend.type = 'button';
+                btnResend.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                btnResend.textContent = 'Kirim Ulang Email';
+                btnResend.addEventListener('click', resendVerificationEmail);
+                actions.append(btnCheck, btnResend);
+                banner.append(span, actions);
+                return;
+            }
+
             if (!currentVendorProfile) {
-                submitBtn.disabled = true;
+                setProposalFormEnabled(false);
                 banner.className = 'alert alert-warning d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4';
                 const span = document.createElement('span');
                 span.className = 'small fw-semibold';
                 span.textContent = 'Perusahaan Anda belum terdaftar sebagai penyedia. Silakan lengkapi pendaftaran mitra terlebih dahulu.';
                 const link = document.createElement('a');
                 link.href = '#register';
-                link.className = 'btn btn-sm btn-warning rounded-pill px-3 fw-semibold';
+                link.className = 'btn btn-sm btn-warning rounded-pill px-3 fw-semibold flex-shrink-0';
                 link.textContent = 'Daftar Sekarang';
                 banner.append(span, link);
                 return;
             }
 
             if (!currentVendorProfile.verified) {
-                submitBtn.disabled = true;
+                setProposalFormEnabled(false);
                 banner.className = 'alert alert-warning d-flex align-items-center gap-2 mb-4';
                 const icon = document.createElement('i');
                 icon.className = 'fas fa-hourglass-half';
@@ -1354,7 +1562,7 @@
                 return;
             }
 
-            submitBtn.disabled = false;
+            setProposalFormEnabled(true);
             banner.className = 'alert alert-success d-flex align-items-center gap-2 mb-4';
             const icon = document.createElement('i');
             icon.className = 'fas fa-check-circle';
@@ -1367,33 +1575,68 @@
         function renderRegisterState() {
             const notice = document.getElementById('registerAuthNotice');
             const regEmail = document.getElementById('regEmail');
+            const pwdGroup = document.getElementById('regPasswordGroup');
+            const regPassword = document.getElementById('regPassword');
+            const regPasswordConfirm = document.getElementById('regPasswordConfirm');
             const form = document.getElementById('registerForm');
             const submitBtn = document.getElementById('btnRegisterVendor');
             notice.replaceChildren();
 
-            const inputs = form.querySelectorAll('input:not(#regEmail), select, textarea');
+            const nonEmailInputs = form.querySelectorAll('input:not(#regEmail), select, textarea');
 
             if (!currentUser) {
-                regEmail.value = '';
-                inputs.forEach(el => { el.disabled = true; });
-                submitBtn.disabled = true;
+                regEmail.readOnly = false;
+                pwdGroup.classList.remove('d-none');
+                regPassword.required = true;
+                regPasswordConfirm.required = true;
+                nonEmailInputs.forEach(el => { el.disabled = false; });
+                submitBtn.disabled = false;
+
                 notice.className = 'alert alert-light border mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2';
                 const span = document.createElement('span');
                 span.className = 'small text-muted';
-                span.textContent = 'Masuk dengan akun Google perusahaan untuk mengisi pendaftaran mitra.';
+                span.textContent = 'Isi formulir di bawah untuk mendaftar dengan email & password, atau masuk dengan Google.';
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'btn btn-sm btn-primary rounded-pill px-3';
-                btn.textContent = 'Masuk Google';
+                btn.className = 'btn btn-sm btn-outline-primary rounded-pill px-3 flex-shrink-0';
+                btn.textContent = 'Sudah Punya Akun? Masuk';
                 btn.addEventListener('click', openLoginModal);
                 notice.append(span, btn);
                 return;
             }
 
             regEmail.value = currentUser.email || '';
+            regEmail.readOnly = true;
+            pwdGroup.classList.add('d-none');
+            regPassword.required = false;
+            regPasswordConfirm.required = false;
+
+            if (!currentUser.emailVerified) {
+                nonEmailInputs.forEach(el => { el.disabled = true; });
+                submitBtn.disabled = true;
+                notice.className = 'alert alert-warning mb-4 d-flex flex-column gap-2';
+                const span = document.createElement('span');
+                span.className = 'small fw-semibold';
+                span.textContent = `Akun ${currentUser.email} menunggu verifikasi email. Klik tautan verifikasi di kotak masuk / spam email Anda, lalu tekan tombol konfirmasi di bawah.`;
+                const actions = document.createElement('div');
+                actions.className = 'd-flex flex-wrap gap-2';
+                const btnCheck = document.createElement('button');
+                btnCheck.type = 'button';
+                btnCheck.className = 'btn btn-sm btn-success rounded-pill px-3';
+                btnCheck.textContent = 'Saya Sudah Verifikasi (Lanjutkan)';
+                btnCheck.addEventListener('click', refreshEmailVerificationStatus);
+                const btnResend = document.createElement('button');
+                btnResend.type = 'button';
+                btnResend.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                btnResend.textContent = 'Kirim Ulang Verifikasi';
+                btnResend.addEventListener('click', resendVerificationEmail);
+                actions.append(btnCheck, btnResend);
+                notice.append(span, actions);
+                return;
+            }
 
             if (currentVendorProfile) {
-                inputs.forEach(el => { el.disabled = true; });
+                nonEmailInputs.forEach(el => { el.disabled = true; });
                 submitBtn.disabled = true;
                 notice.className = 'alert alert-info mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2';
                 const span = document.createElement('span');
@@ -1401,18 +1644,18 @@
                 span.textContent = `Akun ini sudah terdaftar atas nama ${currentVendorProfile.namaPerusahaan}.`;
                 const link = document.createElement('a');
                 link.href = '#vendorPortalSection';
-                link.className = 'btn btn-sm btn-outline-primary rounded-pill px-3';
+                link.className = 'btn btn-sm btn-outline-primary rounded-pill px-3 flex-shrink-0';
                 link.textContent = 'Buka Portal Mitra';
                 notice.append(span, link);
                 return;
             }
 
-            inputs.forEach(el => { el.disabled = false; });
+            nonEmailInputs.forEach(el => { el.disabled = false; });
             submitBtn.disabled = false;
             notice.className = 'alert alert-success mb-4';
             const span = document.createElement('span');
             span.className = 'small fw-semibold';
-            span.textContent = `Terhubung dengan Google: ${currentUser.email}. Lengkapi data perusahaan Anda di bawah ini.`;
+            span.textContent = `Terhubung dengan akun terverifikasi (${currentUser.email}). Lengkapi data perusahaan Anda di bawah ini.`;
             notice.appendChild(span);
         }
 
@@ -1425,6 +1668,33 @@
             tbody.replaceChildren();
 
             if (!currentUser || isAdminUser) return;
+
+            if (!currentUser.emailVerified) {
+                const warn = document.createElement('div');
+                warn.className = 'alert alert-warning small mb-3';
+                warn.textContent = `Email ${currentUser.email} belum diverifikasi. Silakan buka tautan verifikasi di email Anda agar data perusahaan dan riwayat penawaran dapat dimuat.`;
+                const actions = document.createElement('div');
+                actions.className = 'd-flex flex-wrap gap-2';
+                const btnCheck = document.createElement('button');
+                btnCheck.type = 'button';
+                btnCheck.className = 'btn btn-sm btn-success rounded-pill px-3';
+                btnCheck.textContent = 'Saya Sudah Verifikasi';
+                btnCheck.addEventListener('click', refreshEmailVerificationStatus);
+                const btnResend = document.createElement('button');
+                btnResend.type = 'button';
+                btnResend.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                btnResend.textContent = 'Kirim Ulang Email';
+                btnResend.addEventListener('click', resendVerificationEmail);
+                actions.append(btnCheck, btnResend);
+                summary.append(warn, actions);
+
+                const emptyN = document.createElement('div');
+                emptyN.className = 'text-muted small';
+                emptyN.textContent = 'Verifikasi email terlebih dahulu untuk melihat notifikasi tender.';
+                notifWrap.appendChild(emptyN);
+                tbody.appendChild(createEmptyRow(5, 'fas fa-envelope-open-text', 'Verifikasi email Anda untuk melihat riwayat penawaran.'));
+                return;
+            }
 
             if (!currentVendorProfile) {
                 const p = document.createElement('p');
@@ -2208,7 +2478,7 @@
         }
 
         async function loadCurrentVendorAndProposals() {
-            if (!currentUser || isAdminUser) {
+            if (!currentUser || isAdminUser || !currentUser.emailVerified) {
                 currentVendorProfile = null;
                 myProposalsCache = [];
                 notificationsCache = [];
@@ -2227,9 +2497,35 @@
                 if (!vSnap.empty) {
                     const firstDoc = vSnap.docs[0];
                     currentVendorProfile = { id: firstDoc.id, ...firstDoc.data() };
+                    clearPendingVendorDraft();
                 } else {
                     const uidSnap = await getDoc(doc(db, 'pendaftar', currentUser.uid));
-                    currentVendorProfile = uidSnap.exists() ? { id: uidSnap.id, ...uidSnap.data() } : null;
+                    if (uidSnap.exists()) {
+                        currentVendorProfile = { id: uidSnap.id, ...uidSnap.data() };
+                        clearPendingVendorDraft();
+                    } else {
+                        const draft = getPendingVendorDraft();
+                        if (draft && draft.email === normalizedEmail) {
+                            const vendorRef = doc(db, 'pendaftar', currentUser.uid);
+                            await setDoc(vendorRef, {
+                                ownerUid: currentUser.uid,
+                                namaPerusahaan: draft.namaPerusahaan,
+                                email: normalizedEmail,
+                                whatsapp: draft.whatsapp,
+                                bidangUsaha: draft.bidangUsaha,
+                                alamat: draft.alamat,
+                                verified: false,
+                                tanggalDaftar: serverTimestamp(),
+                                updatedAt: serverTimestamp()
+                            });
+                            clearPendingVendorDraft();
+                            const savedSnap = await getDoc(vendorRef);
+                            currentVendorProfile = savedSnap.exists() ? { id: savedSnap.id, ...savedSnap.data() } : null;
+                            showToast('Profil perusahaan Anda berhasil disimpan dan menunggu verifikasi Admin.', 'success');
+                        } else {
+                            currentVendorProfile = null;
+                        }
+                    }
                 }
             } catch (error) {
                 handleFirestoreError(error, OperationType.LIST, 'pendaftar');
@@ -2470,9 +2766,93 @@
             docPdf.save('Laporan_Penawaran_Vendor.pdf');
         }
 
-        function openLoginModal() {
+        let loginModalMode = 'login'; // 'login' | 'activate'
+
+        function setLoginModalAlert(message, variant = 'danger', includeVerifyButtons = false) {
+            const box = document.getElementById('loginModalAlert');
+            box.replaceChildren();
+            if (!message) {
+                box.className = 'alert d-none small mb-3';
+                return;
+            }
+            box.className = `alert alert-${variant} small mb-3`;
+            const text = document.createElement('div');
+            text.textContent = message;
+            box.appendChild(text);
+
+            if (includeVerifyButtons && auth.currentUser) {
+                const actions = document.createElement('div');
+                actions.className = 'd-flex flex-wrap gap-2 mt-2';
+                const btnCheck = document.createElement('button');
+                btnCheck.type = 'button';
+                btnCheck.className = 'btn btn-sm btn-success rounded-pill px-3';
+                btnCheck.textContent = 'Saya Sudah Verifikasi';
+                btnCheck.addEventListener('click', async () => {
+                    await refreshEmailVerificationStatus();
+                    if (auth.currentUser?.emailVerified) {
+                        bootstrap.Modal.getInstance(document.getElementById('loginModal'))?.hide();
+                    }
+                });
+                const btnResend = document.createElement('button');
+                btnResend.type = 'button';
+                btnResend.className = 'btn btn-sm btn-outline-dark rounded-pill px-3';
+                btnResend.textContent = 'Kirim Ulang Verifikasi';
+                btnResend.addEventListener('click', resendVerificationEmail);
+                actions.append(btnCheck, btnResend);
+                box.appendChild(actions);
+            }
+        }
+
+        function setLoginModalMode(mode) {
+            loginModalMode = mode;
+            const title = document.getElementById('loginModalTitle');
+            const subtitle = document.getElementById('loginModalSubtitle');
+            const confirmWrap = document.getElementById('loginConfirmPasswordWrap');
+            const confirmInput = document.getElementById('loginPasswordConfirm');
+            const submitBtn = document.getElementById('btnEmailLoginSubmit');
+            const toggleBtn = document.getElementById('btnToggleActivationMode');
+            const forgotBtn = document.getElementById('btnForgotPassword');
+            setLoginModalAlert('');
+
+            if (mode === 'activate') {
+                title.textContent = 'Aktivasi Akun Vendor';
+                subtitle.textContent = 'Masukkan email yang sudah terdaftar dan buat password untuk masuk ke portal ini.';
+                confirmWrap.classList.remove('d-none');
+                confirmInput.required = true;
+                submitBtn.textContent = 'AKTIVASI & KIRIM VERIFIKASI';
+                toggleBtn.textContent = 'Sudah punya password? Kembali ke Masuk';
+                forgotBtn.classList.add('d-none');
+            } else {
+                title.textContent = 'Masuk ke Portal';
+                subtitle.textContent = 'Masuk menggunakan email terdaftar dan password Anda, atau melalui Google.';
+                confirmWrap.classList.add('d-none');
+                confirmInput.required = false;
+                confirmInput.value = '';
+                submitBtn.textContent = 'MASUK';
+                toggleBtn.textContent = 'Vendor lama belum punya password? Aktivasi akun di sini';
+                forgotBtn.classList.remove('d-none');
+            }
+        }
+
+        function openLoginModal(prefillEmail = '') {
+            setLoginModalMode('login');
+            if (typeof prefillEmail === 'string' && prefillEmail) {
+                document.getElementById('loginEmail').value = prefillEmail;
+            }
             bootstrap.Modal.getOrCreateInstance(document.getElementById('loginModal')).show();
         }
+
+        document.querySelectorAll('.toggle-pwd-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                if (!input) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                const icon = btn.querySelector('i');
+                if (icon) icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+            });
+        });
 
         // Event listeners
         document.getElementById('searchInput').addEventListener('input', renderTendersTable);
@@ -2480,21 +2860,105 @@
         document.getElementById('proposalTenderFilter').addEventListener('change', renderProposalsTable);
         document.getElementById('btnDownloadVendorPDF').addEventListener('click', downloadVendorPDF);
         document.getElementById('btnExportProposalsPDF').addEventListener('click', exportProposalsPDF);
-        document.getElementById('loginBtn').addEventListener('click', openLoginModal);
+        document.getElementById('loginBtn').addEventListener('click', () => openLoginModal());
+
+        document.getElementById('btnToggleActivationMode').addEventListener('click', () => {
+            setLoginModalMode(loginModalMode === 'login' ? 'activate' : 'login');
+        });
+
+        document.getElementById('btnForgotPassword').addEventListener('click', async () => {
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            if (!email || !email.includes('@')) {
+                setLoginModalAlert('Masukkan alamat email Anda pada kolom Email terlebih dahulu untuk mengatur ulang password.', 'warning');
+                document.getElementById('loginEmail').focus();
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                setLoginModalAlert(`Tautan atur ulang password telah dikirim ke ${email}. Cek kotak masuk atau folder spam.`, 'success');
+            } catch (err) {
+                setLoginModalAlert(getAuthErrorMessage(err), 'danger');
+            }
+        });
+
+        document.getElementById('emailLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const confirmPassword = document.getElementById('loginPasswordConfirm').value;
+            const submitBtn = document.getElementById('btnEmailLoginSubmit');
+            const originalLabel = submitBtn.textContent;
+
+            if (!email || !password) return;
+            if (loginModalMode === 'activate' && password !== confirmPassword) {
+                setLoginModalAlert('Konfirmasi password tidak sama dengan password.', 'warning');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Memproses...';
+            setLoginModalAlert('');
+
+            try {
+                if (loginModalMode === 'activate') {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    try {
+                        await sendEmailVerification(cred.user);
+                    } catch {
+                        // Verification email resend button remains available
+                    }
+                    setLoginModalAlert(
+                        `Password akun berhasil dibuat untuk ${email}. Silakan klik tautan verifikasi yang dikirim ke email Anda agar profil vendor dan fitur penawaran aktif.`,
+                        'warning',
+                        true
+                    );
+                    document.getElementById('loginPassword').value = '';
+                    document.getElementById('loginPasswordConfirm').value = '';
+                } else {
+                    const cred = await signInWithEmailAndPassword(auth, email, password);
+                    document.getElementById('loginPassword').value = '';
+                    if (cred.user && !cred.user.emailVerified) {
+                        setLoginModalAlert(
+                            `Berhasil masuk, namun email ${email} belum diverifikasi. Silakan klik tautan verifikasi di email Anda lalu tekan "Saya Sudah Verifikasi".`,
+                            'warning',
+                            true
+                        );
+                        return;
+                    }
+                    bootstrap.Modal.getInstance(document.getElementById('loginModal'))?.hide();
+                    showToast('Berhasil masuk ke portal.', 'success');
+                }
+            } catch (err) {
+                if (loginModalMode === 'activate' && err?.code === 'auth/email-already-in-use') {
+                    setLoginModalMode('login');
+                    document.getElementById('loginEmail').value = email;
+                    setLoginModalAlert('Email ini sudah aktif. Silakan masuk dengan password Anda atau klik "Lupa Password?" jika lupa.', 'info');
+                } else {
+                    setLoginModalAlert(getAuthErrorMessage(err), 'danger');
+                }
+            } finally {
+                submitBtn.disabled = false;
+                if (submitBtn.textContent === 'Memproses...') {
+                    submitBtn.textContent = originalLabel;
+                }
+            }
+        });
 
         document.getElementById('googleSignInBtn').addEventListener('click', async () => {
             try {
+                setLoginModalAlert('');
                 const provider = new GoogleAuthProvider();
                 await signInWithPopup(auth, provider);
                 bootstrap.Modal.getInstance(document.getElementById('loginModal'))?.hide();
                 showToast('Berhasil masuk dengan akun Google.', 'success');
             } catch (err) {
-                showToast(`Gagal masuk: ${err.message}`, 'danger');
+                setLoginModalAlert(getAuthErrorMessage(err), 'danger');
             }
         });
 
         document.getElementById('logoutBtn').addEventListener('click', async () => {
             try {
+                clearPendingVendorDraft();
                 await signOut(auth);
                 showToast('Anda telah keluar dari sistem.', 'dark');
             } catch (err) {
@@ -2697,20 +3161,70 @@
 
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!currentUser) {
-                showToast('Silakan masuk dengan Google terlebih dahulu.', 'warning');
-                openLoginModal();
-                return;
-            }
             const btn = document.getElementById('btnRegisterVendor');
+            const namaPerusahaan = document.getElementById('regNama').value.trim();
+            const inputEmail = document.getElementById('regEmail').value.trim().toLowerCase();
+            const whatsapp = document.getElementById('regWA').value.trim();
+            const bidangUsaha = document.getElementById('regUsaha').value;
+            const alamat = document.getElementById('regAlamat').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+
             btn.disabled = true;
 
             try {
+                if (!currentUser) {
+                    if (!password || password.length < 6) {
+                        showToast('Password akun portal minimal 6 karakter.', 'warning');
+                        return;
+                    }
+                    if (password !== passwordConfirm) {
+                        showToast('Konfirmasi password tidak cocok.', 'warning');
+                        return;
+                    }
+
+                    savePendingVendorDraft({
+                        namaPerusahaan,
+                        email: inputEmail,
+                        whatsapp,
+                        bidangUsaha,
+                        alamat
+                    });
+
+                    const cred = await createUserWithEmailAndPassword(auth, inputEmail, password);
+                    document.getElementById('regPassword').value = '';
+                    document.getElementById('regPasswordConfirm').value = '';
+
+                    if (!cred.user.emailVerified) {
+                        try {
+                            await sendEmailVerification(cred.user);
+                        } catch {
+                            // User can trigger resend from banner
+                        }
+                        showToast(`Akun dibuat! Cek email ${inputEmail} untuk verifikasi sebelum menyimpan profil perusahaan.`, 'warning');
+                        return;
+                    }
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser.emailVerified) {
+                    savePendingVendorDraft({
+                        namaPerusahaan,
+                        email: (currentUser.email || inputEmail).trim().toLowerCase(),
+                        whatsapp,
+                        bidangUsaha,
+                        alamat
+                    });
+                    showToast('Silakan verifikasi email Anda terlebih dahulu lalu klik "Saya Sudah Verifikasi".', 'warning');
+                    return;
+                }
+
                 const normalizedEmail = (currentUser.email || '').trim().toLowerCase();
                 const existingQuery = await getDocs(query(collection(db, 'pendaftar'), where('email', '==', normalizedEmail)));
                 const vendorRef = doc(db, 'pendaftar', currentUser.uid);
                 const existingUidSnap = await getDoc(vendorRef);
                 if (!existingQuery.empty || existingUidSnap.exists()) {
+                    clearPendingVendorDraft();
                     showToast('Email Anda sudah terdaftar sebagai mitra.', 'warning');
                     await loadCurrentVendorAndProposals();
                     return;
@@ -2718,23 +3232,30 @@
 
                 await setDoc(vendorRef, {
                     ownerUid: currentUser.uid,
-                    namaPerusahaan: document.getElementById('regNama').value.trim(),
+                    namaPerusahaan,
                     email: normalizedEmail,
-                    whatsapp: document.getElementById('regWA').value.trim(),
-                    bidangUsaha: document.getElementById('regUsaha').value,
-                    alamat: document.getElementById('regAlamat').value.trim(),
+                    whatsapp,
+                    bidangUsaha,
+                    alamat,
                     verified: false,
                     tanggalDaftar: serverTimestamp(),
                     updatedAt: serverTimestamp()
                 });
 
+                clearPendingVendorDraft();
                 showToast('Pendaftaran berhasil! Menunggu verifikasi Admin.', 'success');
                 e.target.reset();
                 await loadCurrentVendorAndProposals();
             } catch (err) {
-                showToast(err.message || 'Gagal mendaftarkan perusahaan.', 'danger');
+                if (err?.code === 'auth/email-already-in-use') {
+                    clearPendingVendorDraft();
+                    showToast('Email ini sudah memiliki akun. Silakan masuk terlebih dahulu.', 'warning');
+                    openLoginModal(inputEmail);
+                } else {
+                    showToast(getAuthErrorMessage(err), 'danger');
+                }
             } finally {
-                btn.disabled = false;
+                renderRegisterState();
             }
         });
 
@@ -2858,8 +3379,17 @@
 
         document.getElementById('submitProposalForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!currentUser || !currentVendorProfile || !currentVendorProfile.verified) {
-                showToast('Hanya vendor terdaftar dan terverifikasi yang dapat mengirim penawaran.', 'warning');
+            if (!currentUser) {
+                showToast('Vendor harus masuk akun terlebih dahulu sebelum melakukan penawaran.', 'warning');
+                openLoginModal();
+                return;
+            }
+            if (!currentUser.emailVerified) {
+                showToast('Silakan verifikasi email Anda terlebih dahulu sebelum mengirim penawaran.', 'warning');
+                return;
+            }
+            if (!currentVendorProfile || !currentVendorProfile.verified) {
+                showToast('Hanya vendor terdaftar dan terverifikasi Admin yang dapat mengirim penawaran.', 'warning');
                 return;
             }
 
@@ -2919,8 +3449,8 @@
             } catch (err) {
                 showToast(err.message || 'Gagal mengirim dokumen penawaran.', 'danger');
             } finally {
-                btn.disabled = false;
                 btn.textContent = originalText;
+                renderProposalAuthState();
             }
         });
 
