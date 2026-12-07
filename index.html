@@ -2697,9 +2697,13 @@
         }
 
         async function fetchRuntimeConfig(retries = 3) {
+            const injected = window.__APP_RUNTIME_CONFIG__;
+            if (injected && injected.firebase && injected.firebase.apiKey) {
+                return injected;
+            }
             for (let i = 0; i < retries; i++) {
                 try {
-                    const res = await fetch('/api/config', { cache: 'no-store' });
+                    const res = await fetch('/api/config', { cache: 'no-store', credentials: 'include' });
                     if (res.ok) {
                         const data = await res.json();
                         if (data && data.firebase && data.firebase.apiKey) {
@@ -2709,11 +2713,22 @@
                 } catch {
                     // Retry transiently
                 }
+                try {
+                    const fbRes = await fetch('/firebase-applet-config.json', { cache: 'no-store', credentials: 'include' });
+                    if (fbRes.ok) {
+                        const fbData = await fbRes.json();
+                        if (fbData && fbData.apiKey) {
+                            return { firebase: fbData, gdriveScriptUrl: '' };
+                        }
+                    }
+                } catch {
+                    // Retry transiently
+                }
                 if (i < retries - 1) {
                     await new Promise(r => setTimeout(r, 250));
                 }
             }
-            return {};
+            return injected || {};
         }
 
         const runtimeConfig = await fetchRuntimeConfig();

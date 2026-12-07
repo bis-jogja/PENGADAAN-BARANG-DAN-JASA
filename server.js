@@ -41,23 +41,51 @@ app.use('/assets/images', express.static(path.join(__dirname, 'public/assets/ima
 app.use('/public/assets/images', express.static(path.join(__dirname, 'public/assets/images'), imageStaticOptions));
 app.use('/src/assets/images', express.static(path.join(__dirname, 'src/assets/images'), imageStaticOptions));
 
-app.get('/api/config', (_req, res) => {
-  res.set('Cache-Control', 'no-store');
-  res.json({
+function getRuntimeConfig() {
+  return {
     firebase: getFirebaseConfig(),
     gdriveScriptUrl: process.env.GDRIVE_SCRIPT_URL || ''
-  });
+  };
+}
+
+function serializeForInlineScript(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function serveIndexHtml(_req, res) {
+  res.set('Cache-Control', 'no-store');
+  res.type('html');
+  try {
+    const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf-8');
+    const inlineScript = `<script>window.__APP_RUNTIME_CONFIG__ = ${serializeForInlineScript(getRuntimeConfig())};</script>`;
+    const injected = html.includes('</head>')
+      ? html.replace('</head>', `    ${inlineScript}\n</head>`)
+      : `${inlineScript}\n${html}`;
+    res.send(injected);
+  } catch (err) {
+    console.error('Failed to serve index.html:', err.message);
+    res.status(500).send('Internal Server Error');
+  }
+}
+
+app.get('/api/config', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(getRuntimeConfig());
 });
 
-app.get('/', (_req, res) => {
-  res.set('Cache-Control', 'no-cache');
-  res.sendFile(path.join(__dirname, 'index.html'));
+app.get('/firebase-applet-config.json', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(getFirebaseConfig());
 });
 
-app.get('/index.html', (_req, res) => {
-  res.set('Cache-Control', 'no-cache');
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+app.get('/', serveIndexHtml);
+
+app.get('/index.html', serveIndexHtml);
 
 app.listen(PORT, HOST, () => {
   console.log(`Server running at http://${HOST}:${PORT}`);
