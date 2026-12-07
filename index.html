@@ -1824,6 +1824,12 @@
                             <span class="gsi-material-button-contents">Sign in with Google</span>
                         </div>
                     </button>
+                    <div class="form-check mt-3 text-start">
+                        <input class="form-check-input" type="checkbox" id="adminIncludeGmailScope">
+                        <label class="form-check-label small text-muted" for="adminIncludeGmailScope">
+                            Khusus Admin: langsung aktifkan Gmail pengirim dari email Admin
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2532,13 +2538,13 @@
             title.className = `fw-semibold small ${connected ? 'text-success' : 'text-brass'}`;
             title.textContent = connected
                 ? `Gmail Pengirim Aktif (${currentUser.email}) — Kirim langsung ke inbox mitra terverifikasi`
-                : 'Hubungkan Gmail Pengirim (Gratis) untuk Kirim Email Otomatis ke Mitra Terverifikasi';
+                : `Aktifkan Izin Kirim Email dari Akun Admin (${currentUser.email})`;
 
             const sub = document.createElement('div');
             sub.className = 'small text-muted mt-1';
             sub.textContent = connected
-                ? 'Setiap kali Anda Publish & Broadcast atau Update Tender, email masuk ke masing-masing mitra terverifikasi setelah Anda konfirmasi.'
-                : 'Klik tombol di samping sekali per sesi agar setiap Publish & Update tender dapat mengirim email langsung ke masing-masing mitra terverifikasi.';
+                ? `Email pengirim menggunakan akun Admin (${currentUser.email}). Setiap Publish & Update tender mengirim email langsung ke masing-masing mitra terverifikasi setelah Anda konfirmasi.`
+                : `Email pengirim langsung menggunakan akun Admin Anda (${currentUser.email}). Klik tombol di samping sekali per sesi untuk mengaktifkan izin kirim Gmail.`;
             info.append(title, sub);
 
             const actionWrap = document.createElement('div');
@@ -2553,7 +2559,7 @@
             } else {
                 const gsiBtn = createGoogleButtonElement('Sign in with Google');
                 gsiBtn.id = 'btnConnectAdminGmail';
-                gsiBtn.title = 'Hubungkan Gmail untuk kirim email otomatis ke mitra terverifikasi';
+                gsiBtn.title = `Hubungkan Gmail Admin (${currentUser.email}) untuk kirim email otomatis`;
                 gsiBtn.addEventListener('click', () => connectAdminGmail());
                 actionWrap.appendChild(gsiBtn);
             }
@@ -2562,25 +2568,33 @@
 
         async function connectAdminGmail() {
             if (!isAdminUser || !currentUser) return null;
+            if (!firebaseConfig?.apiKey) {
+                showToast('Konfigurasi Firebase belum termuat. Silakan muat ulang halaman (Ctrl+F5 / Refresh) lalu coba lagi.', 'warning');
+                return null;
+            }
             isConnectingGmail = true;
             try {
                 const provider = new GoogleAuthProvider();
-                GMAIL_SCOPES.forEach(scope => provider.addScope(scope));
-                provider.setCustomParameters({
-                    prompt: 'consent',
-                    login_hint: currentUser.email || ADMIN_EMAIL
-                });
+                if (typeof provider.addScope === 'function') {
+                    GMAIL_SCOPES.forEach(scope => provider.addScope(scope));
+                }
+                if (typeof provider.setCustomParameters === 'function') {
+                    provider.setCustomParameters({
+                        prompt: 'consent',
+                        login_hint: currentUser.email || ADMIN_EMAIL
+                    });
+                }
                 const result = await signInWithPopup(auth, provider);
                 const cred = typeof GoogleAuthProvider.credentialFromResult === 'function'
                     ? GoogleAuthProvider.credentialFromResult(result)
                     : null;
                 if (!cred?.accessToken) {
-                    throw new Error('Izin kirim Gmail tidak diberikan atau token tidak tersedia.');
+                    throw new Error('Izin kirim Gmail tidak diberikan atau token tidak tersedia. Pastikan Anda menekan Lanjutkan / Izinkan pada jendela Google.');
                 }
                 gmailAccessToken = cred.accessToken;
                 gmailTokenOwnerUid = result.user?.uid || currentUser.uid;
                 renderAdminGmailBar();
-                showToast('Gmail berhasil terhubung! Siap mengirim email ke mitra terverifikasi.', 'success');
+                showToast(`Gmail pengirim (${result.user?.email || currentUser.email}) berhasil terhubung!`, 'success');
                 return gmailAccessToken;
             } catch (err) {
                 const msg = err?.code === 'auth/popup-blocked'
@@ -2682,9 +2696,27 @@
             }
         }
 
-        const runtimeConfig = await fetch('/api/config')
-            .then(r => (r.ok ? r.json() : {}))
-            .catch(() => ({}));
+        async function fetchRuntimeConfig(retries = 3) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch('/api/config', { cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.firebase && data.firebase.apiKey) {
+                            return data;
+                        }
+                    }
+                } catch {
+                    // Retry transiently
+                }
+                if (i < retries - 1) {
+                    await new Promise(r => setTimeout(r, 250));
+                }
+            }
+            return {};
+        }
+
+        const runtimeConfig = await fetchRuntimeConfig();
 
         const firebaseConfig = runtimeConfig.firebase || {};
         const GDRIVE_SCRIPT_URL = runtimeConfig.gdriveScriptUrl || '';
@@ -2741,7 +2773,11 @@
 
             auth = { currentUser: null };
             db = { mock: true };
-            GoogleAuthProvider = class {};
+            GoogleAuthProvider = class {
+                addScope() { return this; }
+                setCustomParameters() { return this; }
+                static credentialFromResult() { return null; }
+            };
             serverTimestamp = () => new Date();
             getDocFromServer = async () => ({ exists: () => false });
 
@@ -5856,22 +5892,40 @@
                 setLoginModalAlert('');
                 const provider = new GoogleAuthProvider();
                 const emailHint = (document.getElementById('loginEmail')?.value || '').trim().toLowerCase();
-                if (emailHint === ADMIN_EMAIL) {
-                    GMAIL_SCOPES.forEach(s => provider.addScope(s));
-                    provider.setCustomParameters({ login_hint: ADMIN_EMAIL });
+                const adminGmailChecked = Boolean(document.getElementById('adminIncludeGmailScope')?.checked);
+                const includeGmailScope = adminGmailChecked || emailHint === ADMIN_EMAIL;
+                if (includeGmailScope) {
+                    isConnectingGmail = true;
+                    if (typeof provider.addScope === 'function') {
+                        GMAIL_SCOPES.forEach(s => provider.addScope(s));
+                    }
+                    if (typeof provider.setCustomParameters === 'function') {
+                        provider.setCustomParameters({
+                            prompt: 'consent',
+                            login_hint: emailHint || ADMIN_EMAIL
+                        });
+                    }
                 }
                 const res = await signInWithPopup(auth, provider);
                 const cred = typeof GoogleAuthProvider.credentialFromResult === 'function'
                     ? GoogleAuthProvider.credentialFromResult(res)
                     : null;
-                if (cred?.accessToken && (res.user?.email || '').toLowerCase() === ADMIN_EMAIL) {
+                if (includeGmailScope && cred?.accessToken && await checkIsAdmin(res.user)) {
                     gmailAccessToken = cred.accessToken;
                     gmailTokenOwnerUid = res.user.uid;
+                    renderAdminGmailBar();
                 }
                 bootstrap.Modal.getInstance(document.getElementById('loginModal'))?.hide();
-                showToast('Berhasil masuk dengan akun Google.', 'success');
+                showToast(
+                    includeGmailScope && gmailAccessToken
+                        ? `Berhasil masuk sebagai Admin (${res.user?.email}) & Gmail pengirim aktif.`
+                        : 'Berhasil masuk dengan akun Google.',
+                    'success'
+                );
             } catch (err) {
                 setLoginModalAlert(getAuthErrorMessage(err), 'danger');
+            } finally {
+                isConnectingGmail = false;
             }
         });
 

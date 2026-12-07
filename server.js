@@ -42,6 +42,7 @@ app.use('/public/assets/images', express.static(path.join(__dirname, 'public/ass
 app.use('/src/assets/images', express.static(path.join(__dirname, 'src/assets/images'), imageStaticOptions));
 
 app.get('/api/config', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
   res.json({
     firebase: getFirebaseConfig(),
     gdriveScriptUrl: process.env.GDRIVE_SCRIPT_URL || ''
@@ -49,10 +50,12 @@ app.get('/api/config', (_req, res) => {
 });
 
 app.get('/', (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.get('/index.html', (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
