@@ -2,7 +2,7 @@
   "entities": {
     "Tender": {
       "title": "Tender",
-      "description": "Pengumuman pengadaan barang dan jasa beserta dokumen RKS dan pemenang.",
+      "description": "Pengumuman pengadaan barang dan jasa beserta dokumen RKS, pagu HPS, kategori, aanwijzing, dan pemenang.",
       "type": "object",
       "properties": {
         "name": {
@@ -16,6 +16,21 @@
           "minLength": 3,
           "maxLength": 1000,
           "description": "Ringkasan lingkup pekerjaan"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Konstruksi", "IT", "ATK", "Jasa", "Umum"],
+          "description": "Kategori bidang usaha tender"
+        },
+        "hpsAmount": {
+          "type": "number",
+          "description": "Estimasi nilai HPS/pagu anggaran dalam Rupiah"
+        },
+        "aanwijzingDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^($|\\d{4}-\\d{2}-\\d{2})$",
+          "description": "Tanggal penjelasan teknis (YYYY-MM-DD atau kosong)"
         },
         "deadline": {
           "type": "string",
@@ -64,7 +79,7 @@
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "UID pemilik akun Google vendor atau penanda impor admin"
+          "description": "UID pemilik akun vendor atau penanda impor admin"
         },
         "namaPerusahaan": {
           "type": "string",
@@ -96,6 +111,12 @@
           "minLength": 5,
           "maxLength": 500,
           "description": "Alamat lengkap perusahaan"
+        },
+        "legalDocUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^($|https?://.+)",
+          "description": "Tautan folder legalitas NIB/SIUP/NPWP perusahaan (opsional)"
         },
         "verified": {
           "type": "boolean",
@@ -195,7 +216,7 @@
     },
     "TenderNotification": {
       "title": "TenderNotification",
-      "description": "Log notifikasi broadcast tender baru beserta batas waktu untuk vendor terdaftar.",
+      "description": "Log notifikasi broadcast tender baru, perpanjangan, atau penetapan pemenang untuk vendor.",
       "type": "object",
       "properties": {
         "tenderId": {
@@ -220,12 +241,16 @@
           "minLength": 10,
           "maxLength": 10
         },
+        "notifType": {
+          "type": "string",
+          "enum": ["new", "extended", "winner"]
+        },
         "recipientCount": {
           "type": "number"
         },
         "deliveryMethod": {
           "type": "string",
-          "enum": ["portal_and_apps_script", "portal_and_mailto"]
+          "enum": ["portal_and_apps_script", "portal_and_mailto", "portal_only"]
         },
         "createdAt": {
           "type": "string",
@@ -234,18 +259,116 @@
       },
       "required": ["tenderId", "tenderName", "tenderDesc", "deadline", "recipientCount", "deliveryMethod", "createdAt"]
     },
+    "TenderQuestion": {
+      "title": "TenderQuestion",
+      "description": "Pertanyaan klarifikasi Aanwijzing online dan jawaban resmi panitia tanpa PII.",
+      "type": "object",
+      "properties": {
+        "tenderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "answer": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "answeredBy": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "answeredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["tenderId", "question", "authorUid", "authorName", "createdAt", "updatedAt"]
+    },
     "Admin": {
       "title": "Admin",
-      "description": "Daftar UID administrator tambahan.",
+      "description": "Daftar UID administrator pendamping yang ditambahkan Admin utama.",
       "type": "object",
       "properties": {
         "email": {
           "type": "string",
           "format": "email",
+          "minLength": 5,
           "maxLength": 200
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "required": ["email"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Catatan aktivitas administratif yang tidak dapat diubah.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "targetType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "targetLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "targetLabel", "createdAt"]
     }
   },
   "firestore": {
@@ -255,7 +378,7 @@
     },
     "/pendaftar/{vendorId}": {
       "schema": { "$ref": "#/entities/Vendor" },
-      "description": "Koleksi profil penyedia/vendor (hanya dapat diedit oleh Admin)"
+      "description": "Koleksi profil penyedia/vendor"
     },
     "/proposals/{proposalId}": {
       "schema": { "$ref": "#/entities/Proposal" },
@@ -263,11 +386,19 @@
     },
     "/tender_notifications/{notifId}": {
       "schema": { "$ref": "#/entities/TenderNotification" },
-      "description": "Koleksi notifikasi broadcast tender baru beserta batas waktunya"
+      "description": "Koleksi notifikasi broadcast tender"
+    },
+    "/tender_questions/{questionId}": {
+      "schema": { "$ref": "#/entities/TenderQuestion" },
+      "description": "Koleksi tanya jawab Aanwijzing online per tender"
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/Admin" },
       "description": "Koleksi administrator sistem"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Koleksi log audit aktivitas admin"
     }
   }
 }

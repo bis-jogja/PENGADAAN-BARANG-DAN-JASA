@@ -31,14 +31,15 @@ function getFirebaseConfig() {
   };
 }
 
-app.use(
-  '/src/assets/images',
-  express.static(path.join(__dirname, 'src/assets/images'), {
-    index: false,
-    dotfiles: 'ignore',
-    maxAge: '1d'
-  })
-);
+const imageStaticOptions = {
+  index: false,
+  dotfiles: 'ignore',
+  maxAge: '1d'
+};
+
+app.use('/assets/images', express.static(path.join(__dirname, 'public/assets/images'), imageStaticOptions));
+app.use('/public/assets/images', express.static(path.join(__dirname, 'public/assets/images'), imageStaticOptions));
+app.use('/src/assets/images', express.static(path.join(__dirname, 'src/assets/images'), imageStaticOptions));
 
 app.get('/api/config', (_req, res) => {
   res.json({

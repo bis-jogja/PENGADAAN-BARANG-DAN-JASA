@@ -186,15 +186,33 @@
             overflow: hidden;
             border: 1px solid rgba(198, 164, 93, 0.28);
             background: linear-gradient(145deg, #131E36 0%, #0B1120 100%);
-            min-height: 360px;
+            min-height: 380px;
+            width: 100%;
+        }
+
+        .hero-media-fallback {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 70% 25%, rgba(198, 164, 93, 0.18), transparent 55%),
+                linear-gradient(145deg, #16223C 0%, #0B1120 100%);
         }
 
         .hero-media-frame img {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
-            min-height: 360px;
             object-fit: cover;
             display: block;
+            z-index: 1;
         }
 
         .hero-media-scrim {
@@ -202,6 +220,7 @@
             inset: 0;
             background: linear-gradient(to top, rgba(11, 17, 32, 0.72) 0%, rgba(11, 17, 32, 0.12) 48%, transparent 100%);
             pointer-events: none;
+            z-index: 2;
         }
 
         .hero-media-caption {
@@ -214,6 +233,7 @@
             letter-spacing: 0.04em;
             border-top: 1px solid rgba(198, 164, 93, 0.35);
             padding-top: 12px;
+            z-index: 3;
         }
 
         .hero-pillars {
@@ -403,7 +423,7 @@
             margin-left: 6px;
         }
 
-        .admin-only, .vendor-only {
+        .admin-only, .vendor-only, .primary-admin-only {
             display: none !important;
         }
 
@@ -727,13 +747,29 @@
                         <a href="#register" class="btn btn-outline-light px-4 py-2">Registrasi Mitra</a>
                     </div>
                 </div>
-                <div class="col-lg-6">
+                <div class="col-lg-6 d-flex">
                     <div class="hero-media-frame h-100">
+                        <div class="hero-media-fallback" aria-hidden="true">
+                            <svg viewBox="0 0 360 220" width="290" height="178" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="36" y="34" width="144" height="156" stroke="#C6A45D" stroke-opacity="0.55" stroke-width="1.4"/>
+                                <rect x="180" y="64" width="144" height="126" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1.2"/>
+                                <line x1="68" y1="34" x2="68" y2="190" stroke="#C6A45D" stroke-opacity="0.28"/>
+                                <line x1="108" y1="34" x2="108" y2="190" stroke="#C6A45D" stroke-opacity="0.28"/>
+                                <line x1="148" y1="34" x2="148" y2="190" stroke="#C6A45D" stroke-opacity="0.28"/>
+                                <line x1="36" y1="74" x2="180" y2="74" stroke="#C6A45D" stroke-opacity="0.25"/>
+                                <line x1="36" y1="114" x2="180" y2="114" stroke="#C6A45D" stroke-opacity="0.25"/>
+                                <line x1="36" y1="154" x2="180" y2="154" stroke="#C6A45D" stroke-opacity="0.25"/>
+                                <line x1="216" y1="64" x2="216" y2="190" stroke="#94A3B8" stroke-opacity="0.24"/>
+                                <line x1="252" y1="64" x2="252" y2="190" stroke="#94A3B8" stroke-opacity="0.24"/>
+                                <line x1="288" y1="64" x2="288" y2="190" stroke="#94A3B8" stroke-opacity="0.24"/>
+                                <line x1="18" y1="190" x2="342" y2="190" stroke="#C6A45D" stroke-opacity="0.65" stroke-width="1.5"/>
+                            </svg>
+                        </div>
                         <img
-                            src="/src/assets/images/hero_corporate_atrium_1796374415104.jpg"
+                            id="heroBuildingImg"
+                            src="assets/images/hero_corporate_atrium_1796374415104.jpg"
                             alt="Atrium arsitektural gedung perkantoran PT Bidakara Indah Sejahtera pada senja hari"
                             referrerPolicy="no-referrer"
-                            onerror="this.style.display='none';"
                         >
                         <div class="hero-media-scrim"></div>
                         <div class="hero-media-caption d-flex justify-content-between align-items-center gap-3">
@@ -859,6 +895,44 @@
                     </div>
                 </div>
             </div>
+
+            <div class="row g-4 mt-1">
+                <div class="col-lg-7">
+                    <div class="card p-4 mb-0 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <div>
+                                <h5 class="font-display fs-4 fw-bold text-dark mb-0">Jejak Audit Aktivitas Admin</h5>
+                                <p class="small text-muted mb-0">Catatan aktivitas terbaru yang tidak dapat diubah</p>
+                            </div>
+                        </div>
+                        <div id="auditLogList" class="small text-muted" style="max-height: 260px; overflow-y: auto;">
+                            Memuat catatan aktivitas...
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 primary-admin-only">
+                    <div class="card p-4 mb-0 h-100">
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h5 class="font-display fs-4 fw-bold text-dark mb-0">Admin Pendamping</h5>
+                            <p class="small text-muted mb-0">Tambahkan UID akun terverifikasi sebagai admin operasional</p>
+                        </div>
+                        <form id="addCoAdminForm" class="row g-2 mb-3">
+                            <div class="col-12">
+                                <input type="text" id="coAdminUid" class="form-control form-control-sm font-mono-data" placeholder="UID Pengguna Firebase" minlength="4" maxlength="128" required>
+                            </div>
+                            <div class="col-8">
+                                <input type="email" id="coAdminEmail" class="form-control form-control-sm" placeholder="email@perusahaan.com" minlength="5" maxlength="200" required>
+                            </div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Tambah</button>
+                            </div>
+                        </form>
+                        <div id="coAdminList" class="small text-muted" style="max-height: 170px; overflow-y: auto;">
+                            Belum ada admin pendamping.
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -869,13 +943,21 @@
                     <span class="section-kicker">Daftar Pengadaan</span>
                     <h2 class="section-title mb-0">Pengumuman Tender Terbaru</h2>
                 </div>
-                <div class="d-flex flex-column flex-sm-row gap-2 align-items-stretch align-items-sm-center">
-                    <select id="statusFilter" class="form-select" style="min-width: 170px;">
+                <div class="d-flex flex-column flex-sm-row gap-2 align-items-stretch align-items-sm-center flex-wrap">
+                    <select id="tenderCategoryFilter" class="form-select" style="min-width: 165px;">
+                        <option value="all">Semua Bidang</option>
+                        <option value="Konstruksi">Konstruksi</option>
+                        <option value="IT">Teknologi Informasi</option>
+                        <option value="ATK">Furniture &amp; ATK</option>
+                        <option value="Jasa">Jasa Konsultasi</option>
+                        <option value="Umum">Umum</option>
+                    </select>
+                    <select id="statusFilter" class="form-select" style="min-width: 160px;">
                         <option value="all">Semua Status</option>
                         <option value="open">Status: Active</option>
                         <option value="closed">Status: Closed</option>
                     </select>
-                    <div class="search-box" style="min-width: 280px;">
+                    <div class="search-box" style="min-width: 250px;">
                         <div class="input-group bg-white" style="border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden;">
                             <span class="input-group-text bg-white border-0 ps-3 text-muted">
                                 <i class="fas fa-search"></i>
@@ -893,20 +975,38 @@
                         <h5 class="font-display fs-3 fw-bold mb-0">Publikasikan Pengadaan Baru</h5>
                     </div>
                 </div>
-                <form id="addTenderForm" class="row g-4">
-                    <div class="col-md-4">
+                <form id="addTenderForm" class="row g-3">
+                    <div class="col-md-5">
                         <label class="form-label">Nama Pengadaan</label>
                         <input type="text" id="tenderName" class="form-control" placeholder="Contoh: Pengadaan Perangkat IT" minlength="3" maxlength="200" required>
                     </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Kategori Bidang</label>
+                        <select id="tenderCategory" class="form-select">
+                            <option value="Umum">Umum</option>
+                            <option value="Konstruksi">Konstruksi &amp; Sipil</option>
+                            <option value="IT">Teknologi Informasi</option>
+                            <option value="ATK">Furniture &amp; ATK</option>
+                            <option value="Jasa">Jasa Konsultasi</option>
+                        </select>
+                    </div>
                     <div class="col-md-4">
+                        <label class="form-label">Estimasi Pagu / HPS (Rp, Opsional)</label>
+                        <input type="number" id="tenderHps" class="form-control tabular-nums" placeholder="Contoh: 250000000" min="0" step="1000">
+                    </div>
+                    <div class="col-md-5">
                         <label class="form-label">Deskripsi Proyek</label>
                         <input type="text" id="tenderDesc" class="form-control" placeholder="Ringkasan lingkup kerja" minlength="3" maxlength="1000" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Aanwijzing (Opsional)</label>
+                        <input type="date" id="tenderAanwijzing" class="form-control">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Deadline</label>
                         <input type="date" id="tenderDeadline" class="form-control" required>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-3">
                         <label class="form-label">File RKS (PDF)</label>
                         <input type="file" id="tenderFile" class="form-control" accept="application/pdf" required>
                     </div>
@@ -961,6 +1061,7 @@
                         </tbody>
                     </table>
                 </div>
+                <div id="tendersPagination" class="d-flex justify-content-between align-items-center px-4 py-3 border-top small text-muted d-none"></div>
             </div>
         </div>
     </section>
@@ -1027,9 +1128,25 @@
             <div class="row g-4">
                 <div class="col-lg-4">
                     <div class="card p-4 mb-4">
-                        <h6 class="font-display fs-5 fw-bold text-dark mb-3 pb-2 border-bottom">Profil Perusahaan</h6>
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <h6 class="font-display fs-5 fw-bold text-dark mb-0">Profil Perusahaan</h6>
+                            <button type="button" id="btnOpenVendorSelfEdit" class="btn btn-outline-dark btn-sm d-none" style="font-size: 0.78rem;">
+                                <i class="fas fa-pen me-1"></i>Perbarui Kontak
+                            </button>
+                        </div>
                         <div id="vendorProfileSummary" class="small text-muted">
                             Belum ada profil perusahaan terdaftar.
+                        </div>
+                        <div id="vendorUidBox" class="mt-3 pt-2 border-top d-none">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <div class="text-truncate">
+                                    <span class="text-muted d-block" style="font-size: 0.72rem;">UID Akun Portal</span>
+                                    <code id="vendorUidDisplay" class="font-mono-data text-dark" style="font-size: 0.74rem;"></code>
+                                </div>
+                                <button type="button" id="btnCopyMyUid" class="btn btn-light btn-sm border flex-shrink-0" title="Salin UID">
+                                    <i class="far fa-copy"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div class="card p-4 mb-0">
@@ -1054,7 +1171,8 @@
                                         <th>Harga Penawaran</th>
                                         <th>Waktu Kirim</th>
                                         <th>Status</th>
-                                        <th class="text-center pe-4">Berkas</th>
+                                        <th class="text-center">Berkas</th>
+                                        <th class="text-end pe-4">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -1068,7 +1186,7 @@
 
     <section id="vendorListSection" class="section-shell section-shell-white admin-only">
         <div class="container">
-            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-5">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
                 <div>
                     <span class="section-kicker">Direktori Mitra</span>
                     <h2 class="section-title mb-1">Database Rekanan Terdaftar</h2>
@@ -1082,6 +1200,26 @@
                         <i class="fas fa-file-export me-2"></i>Ekspor PDF
                     </button>
                 </div>
+            </div>
+            <div class="d-flex flex-column flex-md-row gap-2 mb-3">
+                <div class="input-group bg-white flex-grow-1" style="border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden;">
+                    <span class="input-group-text bg-white border-0 ps-3 text-muted">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" id="vendorSearchInput" class="form-control border-0 ps-2 shadow-none" placeholder="Cari nama perusahaan, email, atau nomor WA...">
+                </div>
+                <select id="vendorCategoryFilter" class="form-select" style="max-width: 210px;">
+                    <option value="all">Semua Bidang Usaha</option>
+                    <option value="Konstruksi">Konstruksi</option>
+                    <option value="IT">Teknologi Informasi</option>
+                    <option value="ATK">Furniture &amp; ATK</option>
+                    <option value="Jasa">Jasa Konsultasi</option>
+                </select>
+                <select id="vendorVerifyFilter" class="form-select" style="max-width: 190px;">
+                    <option value="all">Semua Verifikasi</option>
+                    <option value="verified">Terverifikasi</option>
+                    <option value="pending">Menunggu Verifikasi</option>
+                </select>
             </div>
             <div class="card mb-0">
                 <div class="table-responsive">
@@ -1098,6 +1236,7 @@
                         <tbody></tbody>
                     </table>
                 </div>
+                <div id="vendorsPagination" class="d-flex justify-content-between align-items-center px-4 py-3 border-top small text-muted d-none"></div>
             </div>
         </div>
     </section>
@@ -1111,11 +1250,27 @@
                     <p class="text-muted small mb-0">Daftar proposal harga dan teknis yang dikirimkan oleh vendor terverifikasi.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <select id="proposalTenderFilter" class="form-select form-select-sm" style="min-width: 220px;">
+                    <select id="proposalTenderFilter" class="form-select form-select-sm" style="min-width: 200px;">
                         <option value="all">Semua Tender</option>
                     </select>
-                    <button id="btnExportProposalsPDF" class="btn btn-primary btn-sm px-4 py-2">
-                        <i class="fas fa-file-pdf me-2"></i>Ekspor Rekap Penawaran
+                    <select id="proposalStatusFilter" class="form-select form-select-sm" style="min-width: 165px;">
+                        <option value="all">Semua Status</option>
+                        <option value="Dikirim">Dikirim</option>
+                        <option value="Ditinjau">Ditinjau</option>
+                        <option value="Lolos Administrasi">Lolos Administrasi</option>
+                        <option value="Tidak Terpilih">Tidak Terpilih</option>
+                        <option value="Pemenang">Pemenang</option>
+                    </select>
+                    <select id="proposalSortSelect" class="form-select form-select-sm" style="min-width: 170px;">
+                        <option value="newest">Terbaru Masuk</option>
+                        <option value="bid_asc">Harga Terendah</option>
+                        <option value="bid_desc">Harga Tertinggi</option>
+                    </select>
+                    <button id="btnExportProposalsCSV" class="btn btn-outline-dark btn-sm px-3 py-2">
+                        <i class="fas fa-file-csv me-1"></i>CSV
+                    </button>
+                    <button id="btnExportProposalsPDF" class="btn btn-primary btn-sm px-3 py-2">
+                        <i class="fas fa-file-pdf me-1"></i>PDF
                     </button>
                 </div>
             </div>
@@ -1136,6 +1291,7 @@
                         <tbody></tbody>
                     </table>
                 </div>
+                <div id="proposalsPagination" class="d-flex justify-content-between align-items-center px-4 py-3 border-top small text-muted d-none"></div>
             </div>
         </div>
     </section>
@@ -1358,9 +1514,13 @@
                                 <option value="Jasa">Jasa Konsultasi</option>
                             </select>
                         </div>
-                        <div class="mb-4">
+                        <div class="mb-3">
                             <label class="form-label">Alamat Lengkap</label>
                             <textarea id="editRegAlamat" class="form-control" rows="2" minlength="5" maxlength="500" required></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Tautan Dokumen Legalitas / NIB / SIUP (Opsional)</label>
+                            <input type="url" id="editRegLegalUrl" class="form-control" placeholder="https://drive.google.com/..." maxlength="500">
                         </div>
                         <button type="submit" class="btn btn-primary w-100 py-3">Simpan Perubahan</button>
                     </form>
@@ -1466,9 +1626,31 @@
                             <label class="form-label">Deskripsi Proyek</label>
                             <textarea id="editTenderDesc" class="form-control" rows="3" minlength="3" maxlength="1000" required></textarea>
                         </div>
-                        <div class="mb-4">
-                            <label class="form-label">Batas Waktu</label>
-                            <input type="date" id="editTenderDeadline" class="form-control" required>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Kategori Bidang</label>
+                                <select id="editTenderCategory" class="form-select">
+                                    <option value="Umum">Umum</option>
+                                    <option value="Konstruksi">Konstruksi &amp; Sipil</option>
+                                    <option value="IT">Teknologi Informasi</option>
+                                    <option value="ATK">Furniture &amp; ATK</option>
+                                    <option value="Jasa">Jasa Konsultasi</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Estimasi HPS (Rp)</label>
+                                <input type="number" id="editTenderHps" class="form-control tabular-nums" min="0" step="1000" placeholder="0 jika tidak ditampilkan">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">Jadwal Aanwijzing (Opsional)</label>
+                                <input type="date" id="editTenderAanwijzing" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">Batas Waktu (Deadline)</label>
+                                <input type="date" id="editTenderDeadline" class="form-control" required>
+                            </div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100 py-3">Simpan Perubahan</button>
                     </form>
@@ -1518,6 +1700,111 @@
         </div>
     </div>
 
+    <!-- Modal Detail Tender & Forum Klarifikasi / Aanwijzing -->
+    <div class="modal fade" id="tenderDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <span class="section-kicker mb-1">Informasi Pengadaan</span>
+                        <h5 id="detailTenderTitle" class="modal-title-serif fs-4 fw-bold text-dark mb-0">Detail Tender</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="detailTenderMeta" class="row g-3 pb-3 mb-3 border-bottom small"></div>
+                    <div class="mb-3">
+                        <div class="text-muted small fw-semibold mb-1">Lingkup Pekerjaan &amp; Keterangan</div>
+                        <p id="detailTenderDesc" class="text-dark mb-0" style="white-space: pre-line;"></p>
+                    </div>
+                    <div id="detailTenderWinnerWrap" class="alert alert-success py-2 px-3 small d-none mb-3"></div>
+                    <div id="detailTenderActions" class="d-flex flex-wrap gap-2 pb-4 mb-4 border-bottom"></div>
+
+                    <div>
+                        <h6 class="font-display fs-5 fw-bold text-dark mb-1">Forum Klarifikasi &amp; Aanwijzing Online</h6>
+                        <p class="small text-muted mb-3">Tanya-jawab resmi antara rekanan terverifikasi dan Panitia Pengadaan.</p>
+                        <div id="tenderQuestionsList" class="d-flex flex-column gap-3 mb-4"></div>
+
+                        <div id="tenderQuestionAuthNote" class="alert alert-light border small text-muted mb-0 d-none"></div>
+                        <form id="tenderQuestionForm" class="d-none">
+                            <input type="hidden" id="questionTenderId">
+                            <label for="tenderQuestionInput" class="form-label">Ajukan Pertanyaan Klarifikasi</label>
+                            <textarea id="tenderQuestionInput" class="form-control mb-2" rows="2" minlength="5" maxlength="1000" placeholder="Tuliskan pertanyaan terkait dokumen RKS, spesifikasi, atau jadwal..." required></textarea>
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" id="btnSubmitTenderQuestion" class="btn btn-primary btn-sm px-4">Kirim Pertanyaan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Perbarui Kontak & Legalitas Vendor -->
+    <div class="modal fade" id="vendorSelfEditModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title-serif fs-4 fw-bold text-dark mb-0">Perbarui Kontak &amp; Legalitas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="vendorSelfEditForm">
+                        <div class="mb-3">
+                            <label class="form-label">Nomor WhatsApp</label>
+                            <input type="tel" id="selfEditWA" class="form-control tabular-nums" minlength="8" maxlength="30" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Alamat Perusahaan</label>
+                            <textarea id="selfEditAlamat" class="form-control" rows="2" minlength="5" maxlength="500" required></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Tautan Dokumen Legalitas (NIB / SIUP / Akta - Google Drive)</label>
+                            <input type="url" id="selfEditLegalUrl" class="form-control" placeholder="https://drive.google.com/..." maxlength="500">
+                            <div class="form-text">Opsional. Kosongkan jika belum tersedia atau masukkan tautan https:// yang valid.</div>
+                        </div>
+                        <button type="submit" id="btnSaveVendorSelfEdit" class="btn btn-primary w-100 py-3">Simpan Perubahan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Revisi Penawaran Vendor -->
+    <div class="modal fade" id="reviseProposalModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title-serif fs-4 fw-bold text-dark mb-0">Revisi Penawaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="reviseProposalForm">
+                        <input type="hidden" id="reviseProposalId">
+                        <div class="mb-3">
+                            <label class="form-label">Tender Tujuan</label>
+                            <input type="text" id="reviseTenderName" class="form-control bg-light" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nilai Penawaran Baru (Rp)</label>
+                            <input type="number" id="reviseBidAmount" class="form-control tabular-nums" min="0" step="1000" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ringkasan Teknis &amp; Catatan</label>
+                            <textarea id="reviseTechnicalNote" class="form-control" rows="3" maxlength="1000"></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Ganti Berkas PDF (Opsional)</label>
+                            <input type="file" id="reviseProposalFile" class="form-control" accept="application/pdf">
+                            <div class="form-text">Biarkan kosong jika dokumen PDF sebelumnya tidak berubah.</div>
+                        </div>
+                        <button type="submit" id="btnSaveReviseProposal" class="btn btn-primary w-100 py-3">Simpan Revisi Penawaran</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Container -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
         <div id="appToast" class="toast align-items-center border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
@@ -1536,6 +1823,32 @@
         const ADMIN_EMAIL = 'info.bidakaraindahsejahtera@gmail.com';
         const MAX_INLINE_PDF_BYTES = 500 * 1024;
         const MAX_GDRIVE_PDF_BYTES = 5 * 1024 * 1024;
+        const PAGE_SIZE = 10;
+
+        function initHeroImageFallback() {
+            const heroImg = document.getElementById('heroBuildingImg');
+            if (!heroImg) return;
+            const candidates = [
+                'assets/images/hero_corporate_atrium_1796374415104.jpg',
+                'src/assets/images/hero_corporate_atrium_1796374415104.jpg',
+                '/assets/images/hero_corporate_atrium_1796374415104.jpg',
+                '/src/assets/images/hero_corporate_atrium_1796374415104.jpg'
+            ];
+            let candidateIdx = 0;
+            const tryNextCandidate = () => {
+                candidateIdx += 1;
+                if (candidateIdx < candidates.length) {
+                    heroImg.src = candidates[candidateIdx];
+                } else {
+                    heroImg.style.display = 'none';
+                }
+            };
+            heroImg.addEventListener('error', tryNextCandidate);
+            if (heroImg.complete && heroImg.naturalWidth === 0) {
+                tryNextCandidate();
+            }
+        }
+        initHeroImageFallback();
 
         const OperationType = {
             CREATE: 'create',
@@ -1670,7 +1983,15 @@
             testConnection();
         } else {
             console.warn('[AI Studio] Firebase API key not configured — running with in-memory store');
-            const memoryStore = { tenders: new Map(), pendaftar: new Map(), proposals: new Map() };
+            const memoryStore = {
+                tenders: new Map(),
+                pendaftar: new Map(),
+                proposals: new Map(),
+                tender_notifications: new Map(),
+                tender_questions: new Map(),
+                admins: new Map(),
+                audit_logs: new Map()
+            };
             let authListener = null;
             let mockUser = null;
             let idCounter = 1;
@@ -1788,12 +2109,88 @@
 
         let currentUser = null;
         let isAdminUser = false;
+        let isPrimaryAdmin = false;
         let currentVendorProfile = null;
         let tendersCache = [];
         let vendorsCache = [];
         let proposalsCache = [];
         let myProposalsCache = [];
         let notificationsCache = [];
+        let auditLogsCache = [];
+        let coAdminsCache = [];
+        let tendersPage = 1;
+        let vendorsPage = 1;
+        let proposalsPage = 1;
+        let activeDetailTenderId = null;
+
+        function isValidOptionalHttpUrlClient(url) {
+            if (typeof url !== 'string') return false;
+            const trimmed = url.trim();
+            return trimmed === '' || /^https?:\/\/.+/i.test(trimmed);
+        }
+
+        function renderPaginationBar(containerId, totalItems, currentPage, onPageChange) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.replaceChildren();
+
+            if (totalItems <= PAGE_SIZE) {
+                container.classList.add('d-none');
+                return;
+            }
+
+            const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+            const safePage = Math.max(1, Math.min(currentPage, totalPages));
+            const startIdx = (safePage - 1) * PAGE_SIZE + 1;
+            const endIdx = Math.min(totalItems, safePage * PAGE_SIZE);
+
+            container.classList.remove('d-none');
+
+            const info = document.createElement('span');
+            info.className = 'font-mono-data';
+            info.textContent = `Menampilkan ${startIdx}–${endIdx} dari ${totalItems}`;
+
+            const nav = document.createElement('div');
+            nav.className = 'd-flex align-items-center gap-2';
+
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'btn btn-outline-dark btn-sm px-3';
+            prevBtn.textContent = 'Sebelumnya';
+            prevBtn.disabled = safePage <= 1;
+            prevBtn.addEventListener('click', () => onPageChange(safePage - 1));
+
+            const pageIndicator = document.createElement('span');
+            pageIndicator.className = 'font-mono-data px-2 text-dark fw-semibold';
+            pageIndicator.textContent = `${safePage} / ${totalPages}`;
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'btn btn-outline-dark btn-sm px-3';
+            nextBtn.textContent = 'Berikutnya';
+            nextBtn.disabled = safePage >= totalPages;
+            nextBtn.addEventListener('click', () => onPageChange(safePage + 1));
+
+            nav.append(prevBtn, pageIndicator, nextBtn);
+            container.append(info, nav);
+        }
+
+        async function logAuditEvent(action, targetType, targetLabel) {
+            if (!isAdminUser || !currentUser) return;
+            try {
+                await addDoc(collection(db, 'audit_logs'), {
+                    actorUid: currentUser.uid,
+                    actorEmail: (currentUser.email || ADMIN_EMAIL).trim().toLowerCase(),
+                    action: String(action || 'Aksi Admin').slice(0, 100),
+                    targetType: String(targetType || 'system').slice(0, 60),
+                    targetLabel: String(targetLabel || '-').slice(0, 250),
+                    createdAt: serverTimestamp()
+                });
+                await loadAuditLogs();
+            } catch {
+                // Non-blocking audit logging
+            }
+        }
 
         function emailToDocId(email) {
             const normalized = String(email || '').trim().toLowerCase();
@@ -1955,23 +2352,44 @@
 
         function updateAuthUI() {
             const adminEls = document.querySelectorAll('.admin-only');
+            const primaryAdminEls = document.querySelectorAll('.primary-admin-only');
             const vendorEls = document.querySelectorAll('.vendor-only');
             const loginBtn = document.getElementById('loginBtn');
             const logoutBtn = document.getElementById('logoutBtn');
             const navEmail = document.getElementById('navUserEmail');
+            const uidBox = document.getElementById('vendorUidBox');
+            const uidDisplay = document.getElementById('vendorUidDisplay');
+
+            isPrimaryAdmin = Boolean(
+                currentUser &&
+                currentUser.emailVerified &&
+                (currentUser.email || '').trim().toLowerCase() === ADMIN_EMAIL
+            );
 
             if (currentUser) {
                 loginBtn.style.display = 'none';
                 logoutBtn.style.display = 'inline-block';
                 navEmail.textContent = currentUser.email || '';
+                if (uidBox && uidDisplay) {
+                    uidBox.classList.remove('d-none');
+                    uidDisplay.textContent = currentUser.uid || '';
+                }
             } else {
                 loginBtn.style.display = 'inline-block';
                 logoutBtn.style.display = 'none';
                 navEmail.textContent = '';
+                if (uidBox && uidDisplay) {
+                    uidBox.classList.add('d-none');
+                    uidDisplay.textContent = '';
+                }
             }
 
             adminEls.forEach(el => {
                 el.style.setProperty('display', isAdminUser ? 'block' : 'none', 'important');
+            });
+
+            primaryAdminEls.forEach(el => {
+                el.style.setProperty('display', isPrimaryAdmin ? 'block' : 'none', 'important');
             });
 
             const showVendorPortal = Boolean(currentUser && !isAdminUser);
@@ -2166,13 +2584,18 @@
             const summary = document.getElementById('vendorProfileSummary');
             const notifWrap = document.getElementById('vendorNotificationsList');
             const tbody = document.querySelector('#myProposalsTable tbody');
+            const selfEditBtn = document.getElementById('btnOpenVendorSelfEdit');
             summary.replaceChildren();
             notifWrap.replaceChildren();
             tbody.replaceChildren();
 
-            if (!currentUser || isAdminUser) return;
+            if (!currentUser || isAdminUser) {
+                if (selfEditBtn) selfEditBtn.classList.add('d-none');
+                return;
+            }
 
             if (!currentUser.emailVerified) {
+                if (selfEditBtn) selfEditBtn.classList.add('d-none');
                 const warn = document.createElement('div');
                 warn.className = 'alert alert-warning small mb-3';
                 warn.textContent = `Email ${currentUser.email} belum diverifikasi. Silakan buka tautan verifikasi di email Anda agar data perusahaan dan riwayat penawaran dapat dimuat.`;
@@ -2195,11 +2618,12 @@
                 emptyN.className = 'text-muted small';
                 emptyN.textContent = 'Verifikasi email terlebih dahulu untuk melihat notifikasi tender.';
                 notifWrap.appendChild(emptyN);
-                tbody.appendChild(createEmptyRow(5, 'fas fa-envelope-open-text', 'Verifikasi email Anda untuk melihat riwayat penawaran.'));
+                tbody.appendChild(createEmptyRow(6, 'fas fa-envelope-open-text', 'Verifikasi email Anda untuk melihat riwayat penawaran.'));
                 return;
             }
 
             if (!currentVendorProfile) {
+                if (selfEditBtn) selfEditBtn.classList.add('d-none');
                 const p = document.createElement('p');
                 p.className = 'mb-3';
                 p.textContent = `Email ${currentUser.email} belum terdaftar sebagai mitra.`;
@@ -2209,6 +2633,7 @@
                 a.textContent = 'Daftar Sebagai Mitra';
                 summary.append(p, a);
             } else {
+                if (selfEditBtn) selfEditBtn.classList.remove('d-none');
                 const titleRow = document.createElement('div');
                 titleRow.className = 'd-flex align-items-center justify-content-between gap-2 mb-3';
                 const nameEl = document.createElement('h5');
@@ -2239,9 +2664,34 @@
                     row.append(lbl, value);
                     summary.appendChild(row);
                 });
+
+                const legalRow = document.createElement('div');
+                legalRow.className = 'mb-2';
+                const legalLbl = document.createElement('div');
+                legalLbl.className = 'text-muted';
+                legalLbl.style.fontSize = '0.75rem';
+                legalLbl.textContent = 'Dokumen Legalitas (NIB / SIUP)';
+                const legalVal = document.createElement('div');
+                if (isSafeFileUrl(currentVendorProfile.legalDocUrl)) {
+                    const link = document.createElement('a');
+                    link.href = currentVendorProfile.legalDocUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.className = 'small fw-semibold text-decoration-none text-brass';
+                    link.textContent = 'Lihat Tautan Legalitas';
+                    legalVal.appendChild(link);
+                } else {
+                    const span = document.createElement('span');
+                    span.className = 'small text-muted';
+                    span.textContent = 'Belum dilampirkan';
+                    legalVal.appendChild(span);
+                }
+                legalRow.append(legalLbl, legalVal);
+                summary.appendChild(legalRow);
+
                 const readonlyNote = document.createElement('div');
                 readonlyNote.className = 'mt-3 pt-2 border-top small text-muted';
-                readonlyNote.textContent = 'Perubahan data perusahaan dan verifikasi hanya dilakukan oleh Admin.';
+                readonlyNote.textContent = 'Perubahan nama perusahaan, bidang usaha, dan status verifikasi hanya dilakukan oleh Admin.';
                 summary.appendChild(readonlyNote);
             }
 
@@ -2251,9 +2701,18 @@
                 emptyN.textContent = 'Belum ada notifikasi tender baru.';
                 notifWrap.appendChild(emptyN);
             } else {
-                notificationsCache.slice(0, 5).forEach(n => {
+                const notifTypeLabels = {
+                    new: 'Tender Baru',
+                    extended: 'Perpanjangan Batas',
+                    winner: 'Penetapan Pemenang'
+                };
+                notificationsCache.slice(0, 6).forEach(n => {
                     const item = document.createElement('div');
                     item.className = 'py-3 border-bottom';
+                    const typeLine = document.createElement('div');
+                    typeLine.className = 'font-mono-data text-brass mb-1';
+                    typeLine.style.fontSize = '0.72rem';
+                    typeLine.textContent = notifTypeLabels[n.notifType] || 'Pemberitahuan Tender';
                     const nTitle = document.createElement('div');
                     nTitle.className = 'fw-bold text-dark';
                     nTitle.textContent = n.tenderName;
@@ -2263,18 +2722,24 @@
                     const nDeadline = document.createElement('div');
                     nDeadline.className = 'small fw-semibold text-danger font-mono-data';
                     nDeadline.textContent = `Batas Waktu: ${n.deadline}`;
-                    item.append(nTitle, nDesc, nDeadline);
+                    item.append(typeLine, nTitle, nDesc, nDeadline);
                     notifWrap.appendChild(item);
                 });
             }
 
             if (myProposalsCache.length === 0) {
-                tbody.appendChild(createEmptyRow(5, 'fas fa-folder-open', 'Belum ada dokumen penawaran yang Anda kirimkan.'));
+                tbody.appendChild(createEmptyRow(6, 'fas fa-folder-open', 'Belum ada dokumen penawaran yang Anda kirimkan.'));
                 return;
             }
 
+            const today = getTodayIsoDate();
+            const tenderById = new Map(tendersCache.map(t => [t.id, t]));
+
             myProposalsCache.forEach(p => {
                 const tr = document.createElement('tr');
+                const linkedTender = tenderById.get(p.tenderId);
+                const tenderOpen = Boolean(linkedTender && !linkedTender.winner && today <= linkedTender.deadline);
+                const canModify = p.status === 'Dikirim' && p.vendorUid === currentUser.uid && tenderOpen;
 
                 const tdTender = document.createElement('td');
                 tdTender.className = 'ps-4 fw-semibold text-dark';
@@ -2302,7 +2767,7 @@
                 tdStatus.appendChild(statusEl);
 
                 const tdFile = document.createElement('td');
-                tdFile.className = 'text-center pe-4';
+                tdFile.className = 'text-center';
                 if (isSafeFileUrl(p.fileUrl)) {
                     const a = document.createElement('a');
                     a.href = p.fileUrl;
@@ -2314,8 +2779,54 @@
                     tdFile.appendChild(a);
                 }
 
-                tr.append(tdTender, tdBid, tdDate, tdStatus, tdFile);
+                const tdAction = document.createElement('td');
+                tdAction.className = 'text-end pe-4';
+                if (canModify) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'd-inline-flex gap-1';
+
+                    const reviseBtn = document.createElement('button');
+                    reviseBtn.type = 'button';
+                    reviseBtn.className = 'btn btn-outline-dark btn-sm px-2';
+                    reviseBtn.textContent = 'Revisi';
+                    reviseBtn.addEventListener('click', () => openReviseProposalModal(p));
+
+                    const withdrawBtn = document.createElement('button');
+                    withdrawBtn.type = 'button';
+                    withdrawBtn.className = 'btn btn-outline-danger btn-sm px-2';
+                    withdrawBtn.textContent = 'Tarik';
+                    withdrawBtn.addEventListener('click', () => withdrawProposal(p));
+
+                    wrap.append(reviseBtn, withdrawBtn);
+                    tdAction.appendChild(wrap);
+                } else {
+                    const dash = document.createElement('span');
+                    dash.className = 'small text-muted';
+                    dash.textContent = '-';
+                    tdAction.appendChild(dash);
+                }
+
+                tr.append(tdTender, tdBid, tdDate, tdStatus, tdFile, tdAction);
                 tbody.appendChild(tr);
+            });
+        }
+
+        function getFilteredTenders() {
+            const searchTerm = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const categoryFilter = document.getElementById('tenderCategoryFilter')?.value || 'all';
+            const today = getTodayIsoDate();
+
+            return tendersCache.filter(t => {
+                const isClosed = Boolean(t.winner) || today > t.deadline;
+                if (statusFilter === 'open' && isClosed) return false;
+                if (statusFilter === 'closed' && !isClosed) return false;
+                if (categoryFilter !== 'all' && (t.category || 'Umum') !== categoryFilter) return false;
+                if (searchTerm) {
+                    const haystack = `${t.name || ''} ${t.desc || ''} ${t.winner || ''} ${t.category || ''}`.toLowerCase();
+                    if (!haystack.includes(searchTerm)) return false;
+                }
+                return true;
             });
         }
 
@@ -2324,7 +2835,6 @@
             const selectDropdown = document.getElementById('propTenderSelect');
             const filterDropdown = document.getElementById('proposalTenderFilter');
             const searchTerm = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-            const statusFilter = document.getElementById('statusFilter').value;
             const today = getTodayIsoDate();
 
             tbody.replaceChildren();
@@ -2342,17 +2852,7 @@
             filterDropdown.appendChild(allFilterOpt);
 
             const submittedTenderIds = new Set(myProposalsCache.map(p => p.tenderId));
-
-            const filtered = tendersCache.filter(t => {
-                const isClosed = Boolean(t.winner) || today > t.deadline;
-                if (statusFilter === 'open' && isClosed) return false;
-                if (statusFilter === 'closed' && !isClosed) return false;
-                if (searchTerm) {
-                    const haystack = `${t.name || ''} ${t.desc || ''} ${t.winner || ''}`.toLowerCase();
-                    if (!haystack.includes(searchTerm)) return false;
-                }
-                return true;
-            });
+            const filtered = getFilteredTenders();
 
             tendersCache.forEach(t => {
                 const isClosed = Boolean(t.winner) || today > t.deadline;
@@ -2381,27 +2881,43 @@
                     ? 'Belum ada pengumuman tender yang dipublikasikan.'
                     : 'Tidak ada tender yang sesuai dengan filter pencarian Anda.';
                 tbody.appendChild(createEmptyRow(5, 'fas fa-bullhorn', msg));
-                renderTenderGanttChart();
+                renderPaginationBar('tendersPagination', 0, 1, () => {});
+                renderTenderGanttChart(searchTerm);
                 return;
             }
 
-            filtered.forEach((d, idx) => {
+            const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+            if (tendersPage > totalPages) tendersPage = totalPages;
+            if (tendersPage < 1) tendersPage = 1;
+            const startOffset = (tendersPage - 1) * PAGE_SIZE;
+            const pageItems = filtered.slice(startOffset, startOffset + PAGE_SIZE);
+
+            pageItems.forEach((d, idx) => {
                 const isClosed = Boolean(d.winner) || today > d.deadline;
                 const tr = document.createElement('tr');
                 tr.dataset.tenderId = d.id;
 
                 const tdNo = document.createElement('td');
-                tdNo.className = 'ps-4 small text-muted';
-                tdNo.textContent = String(idx + 1);
+                tdNo.className = 'ps-4 small text-muted font-mono-data';
+                tdNo.textContent = String(startOffset + idx + 1);
 
                 const tdInfo = document.createElement('td');
                 const titleDiv = document.createElement('div');
                 titleDiv.className = 'fw-bold text-dark';
                 titleDiv.textContent = d.name;
+
+                const metaParts = [d.category || 'Umum'];
+                if (Number(d.hpsAmount) > 0) metaParts.push(`HPS: ${formatRupiah(d.hpsAmount)}`);
+                if (d.aanwijzingDate) metaParts.push(`Aanwijzing: ${d.aanwijzingDate}`);
+                const metaDiv = document.createElement('div');
+                metaDiv.className = 'font-mono-data text-brass mt-1';
+                metaDiv.style.fontSize = '0.75rem';
+                metaDiv.textContent = metaParts.join(' · ');
+
                 const descDiv = document.createElement('div');
-                descDiv.className = 'small text-muted';
+                descDiv.className = 'small text-muted mt-1';
                 descDiv.textContent = d.desc;
-                tdInfo.append(titleDiv, descDiv);
+                tdInfo.append(titleDiv, metaDiv, descDiv);
 
                 if (d.winner) {
                     const winnerDiv = document.createElement('div');
@@ -2414,7 +2930,7 @@
 
                 const tdDeadline = document.createElement('td');
                 const dateDiv = document.createElement('div');
-                dateDiv.className = 'small fw-semibold';
+                dateDiv.className = 'small fw-semibold font-mono-data';
                 const calIcon = document.createElement('i');
                 calIcon.className = 'far fa-calendar-alt me-1';
                 dateDiv.append(calIcon, document.createTextNode(d.deadline));
@@ -2431,13 +2947,20 @@
                 const tdAction = document.createElement('td');
                 tdAction.className = 'text-center pe-4';
 
+                const detailBtn = document.createElement('button');
+                detailBtn.type = 'button';
+                detailBtn.className = 'btn btn-outline-primary btn-sm px-2 me-1';
+                detailBtn.textContent = 'Detail & Q&A';
+                detailBtn.addEventListener('click', () => openTenderDetail(d));
+                tdAction.appendChild(detailBtn);
+
                 if (isSafeFileUrl(d.fileUrl)) {
                     const rksLink = document.createElement('a');
                     rksLink.href = d.fileUrl;
                     rksLink.target = '_blank';
                     rksLink.rel = 'noopener noreferrer';
                     rksLink.download = `RKS_${d.name}.pdf`;
-                    rksLink.className = 'btn btn-outline-dark btn-sm px-3';
+                    rksLink.className = 'btn btn-outline-dark btn-sm px-2';
                     const pdfIcon = document.createElement('i');
                     pdfIcon.className = 'fas fa-file-pdf me-1 text-danger';
                     rksLink.append(pdfIcon, document.createTextNode('RKS'));
@@ -2447,23 +2970,29 @@
                 if (isAdminUser) {
                     const editBtn = document.createElement('button');
                     editBtn.type = 'button';
-                    editBtn.className = 'btn btn-light btn-sm ms-2 text-primary border';
+                    editBtn.className = 'btn btn-light btn-sm ms-1 text-primary border';
                     editBtn.title = 'Edit Tender';
-                    editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+                    const editIcon = document.createElement('i');
+                    editIcon.className = 'fas fa-edit';
+                    editBtn.appendChild(editIcon);
                     editBtn.addEventListener('click', () => openEditTender(d));
 
                     const extendBtn = document.createElement('button');
                     extendBtn.type = 'button';
                     extendBtn.className = 'btn btn-light btn-sm ms-1 text-warning border';
                     extendBtn.title = 'Perpanjang Deadline';
-                    extendBtn.innerHTML = '<i class="fas fa-clock"></i>';
+                    const extIcon = document.createElement('i');
+                    extIcon.className = 'fas fa-clock';
+                    extendBtn.appendChild(extIcon);
                     extendBtn.addEventListener('click', () => openExtendTender(d.id, d.deadline));
 
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
                     delBtn.className = 'btn btn-light btn-sm ms-1 text-danger border';
                     delBtn.title = 'Hapus Tender';
-                    delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                    const delIcon = document.createElement('i');
+                    delIcon.className = 'fas fa-trash';
+                    delBtn.appendChild(delIcon);
                     delBtn.addEventListener('click', () => deleteTender(d.id, d.name));
 
                     tdAction.append(editBtn, extendBtn, delBtn);
@@ -2472,19 +3001,49 @@
                 tr.append(tdNo, tdInfo, tdDeadline, tdStatus, tdAction);
                 tbody.appendChild(tr);
             });
-            renderTenderGanttChart();
+
+            renderPaginationBar('tendersPagination', filtered.length, tendersPage, (nextPage) => {
+                tendersPage = nextPage;
+                renderTendersTable();
+            });
+            renderTenderGanttChart(searchTerm);
         }
 
         function renderVendorsTable() {
             const tbody = document.querySelector('#vendorsTable tbody');
+            const searchTerm = (document.getElementById('vendorSearchInput')?.value || '').trim().toLowerCase();
+            const catFilter = document.getElementById('vendorCategoryFilter')?.value || 'all';
+            const verifyFilter = document.getElementById('vendorVerifyFilter')?.value || 'all';
             tbody.replaceChildren();
 
-            if (vendorsCache.length === 0) {
-                tbody.appendChild(createEmptyRow(5, 'fas fa-building', 'Belum ada vendor yang mendaftar.'));
+            const filtered = vendorsCache.filter(v => {
+                const isVerified = v.verified === true;
+                if (catFilter !== 'all' && v.bidangUsaha !== catFilter) return false;
+                if (verifyFilter === 'verified' && !isVerified) return false;
+                if (verifyFilter === 'pending' && isVerified) return false;
+                if (searchTerm) {
+                    const haystack = `${v.namaPerusahaan || ''} ${v.email || ''} ${v.whatsapp || ''} ${v.alamat || ''}`.toLowerCase();
+                    if (!haystack.includes(searchTerm)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                const msg = vendorsCache.length === 0
+                    ? 'Belum ada vendor yang mendaftar.'
+                    : 'Tidak ada rekanan yang sesuai dengan filter.';
+                tbody.appendChild(createEmptyRow(5, 'fas fa-building', msg));
+                renderPaginationBar('vendorsPagination', 0, 1, () => {});
                 return;
             }
 
-            vendorsCache.forEach(v => {
+            const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+            if (vendorsPage > totalPages) vendorsPage = totalPages;
+            if (vendorsPage < 1) vendorsPage = 1;
+            const startOffset = (vendorsPage - 1) * PAGE_SIZE;
+            const pageItems = filtered.slice(startOffset, startOffset + PAGE_SIZE);
+
+            pageItems.forEach(v => {
                 const tr = document.createElement('tr');
                 const isVerified = v.verified === true;
 
@@ -2503,6 +3062,15 @@
                 addr.style.maxWidth = '240px';
                 addr.textContent = v.alamat;
                 tdName.append(nameWrap, addr);
+                if (isSafeFileUrl(v.legalDocUrl)) {
+                    const legalLink = document.createElement('a');
+                    legalLink.href = v.legalDocUrl;
+                    legalLink.target = '_blank';
+                    legalLink.rel = 'noopener noreferrer';
+                    legalLink.className = 'small text-decoration-none text-brass d-inline-block mt-1';
+                    legalLink.textContent = 'Dokumen Legalitas';
+                    tdName.appendChild(legalLink);
+                }
 
                 const tdContact = document.createElement('td');
                 const waDiv = document.createElement('div');
@@ -2526,7 +3094,7 @@
                 verifyBtn.type = 'button';
                 verifyBtn.className = `btn btn-sm ${isVerified ? 'btn-success' : 'btn-outline-dark'} px-3`;
                 verifyBtn.textContent = isVerified ? 'Verified' : 'Verify Now';
-                verifyBtn.addEventListener('click', () => toggleVerify(v.id, isVerified));
+                verifyBtn.addEventListener('click', () => toggleVerify(v.id, isVerified, v.namaPerusahaan));
                 tdVerify.appendChild(verifyBtn);
 
                 const tdOpts = document.createElement('td');
@@ -2535,37 +3103,70 @@
                 editBtn.type = 'button';
                 editBtn.className = 'btn btn-light btn-sm text-primary border mx-1';
                 editBtn.title = 'Edit Vendor';
-                editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+                const editIcon = document.createElement('i');
+                editIcon.className = 'fas fa-edit';
+                editBtn.appendChild(editIcon);
                 editBtn.addEventListener('click', () => openEditVendor(v));
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
                 delBtn.className = 'btn btn-light btn-sm text-danger border mx-1';
                 delBtn.title = 'Hapus Vendor';
-                delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                const delIcon = document.createElement('i');
+                delIcon.className = 'fas fa-trash';
+                delBtn.appendChild(delIcon);
                 delBtn.addEventListener('click', () => deleteVendor(v.id, v.namaPerusahaan));
 
                 tdOpts.append(editBtn, delBtn);
                 tr.append(tdName, tdContact, tdCat, tdVerify, tdOpts);
                 tbody.appendChild(tr);
             });
+
+            renderPaginationBar('vendorsPagination', filtered.length, vendorsPage, (nextPage) => {
+                vendorsPage = nextPage;
+                renderVendorsTable();
+            });
+        }
+
+        function getFilteredSortedProposals() {
+            const tenderFilter = document.getElementById('proposalTenderFilter')?.value || 'all';
+            const statusFilter = document.getElementById('proposalStatusFilter')?.value || 'all';
+            const sortMode = document.getElementById('proposalSortSelect')?.value || 'newest';
+
+            const filtered = proposalsCache.filter(p => {
+                if (tenderFilter !== 'all' && p.tenderId !== tenderFilter) return false;
+                if (statusFilter !== 'all' && (p.status || 'Dikirim') !== statusFilter) return false;
+                return true;
+            });
+
+            if (sortMode === 'bid_asc') {
+                return [...filtered].sort((a, b) => (Number(a.bidAmount) || 0) - (Number(b.bidAmount) || 0));
+            }
+            if (sortMode === 'bid_desc') {
+                return [...filtered].sort((a, b) => (Number(b.bidAmount) || 0) - (Number(a.bidAmount) || 0));
+            }
+            return filtered;
         }
 
         function renderProposalsTable() {
             const tbody = document.querySelector('#proposalsTable tbody');
-            const tenderFilter = document.getElementById('proposalTenderFilter').value;
             tbody.replaceChildren();
 
-            const list = tenderFilter === 'all'
-                ? proposalsCache
-                : proposalsCache.filter(p => p.tenderId === tenderFilter);
+            const list = getFilteredSortedProposals();
 
             if (list.length === 0) {
-                tbody.appendChild(createEmptyRow(7, 'fas fa-inbox', 'Belum ada dokumen penawaran masuk.'));
+                tbody.appendChild(createEmptyRow(7, 'fas fa-inbox', 'Belum ada dokumen penawaran masuk yang sesuai filter.'));
+                renderPaginationBar('proposalsPagination', 0, 1, () => {});
                 return;
             }
 
-            list.forEach(p => {
+            const totalPages = Math.ceil(list.length / PAGE_SIZE);
+            if (proposalsPage > totalPages) proposalsPage = totalPages;
+            if (proposalsPage < 1) proposalsPage = 1;
+            const startOffset = (proposalsPage - 1) * PAGE_SIZE;
+            const pageItems = list.slice(startOffset, startOffset + PAGE_SIZE);
+
+            pageItems.forEach(p => {
                 const tr = document.createElement('tr');
 
                 const tdTime = document.createElement('td');
@@ -2609,7 +3210,7 @@
                     statusSelect.appendChild(opt);
                 });
                 statusSelect.value = p.status || 'Dikirim';
-                statusSelect.addEventListener('change', () => updateProposalStatus(p.id, statusSelect.value));
+                statusSelect.addEventListener('change', () => updateProposalStatus(p.id, statusSelect.value, `${p.vendorName} (${p.tenderName})`));
                 tdStatus.appendChild(statusSelect);
 
                 const tdFile = document.createElement('td');
@@ -2621,7 +3222,9 @@
                     a.rel = 'noopener noreferrer';
                     a.download = `PENAWARAN_${p.vendorName}_${p.tenderName}.pdf`;
                     a.className = 'btn btn-outline-dark btn-sm px-3';
-                    a.innerHTML = '<i class="fas fa-file-download me-1 text-danger"></i>PDF';
+                    const dlIcon = document.createElement('i');
+                    dlIcon.className = 'fas fa-file-download me-1 text-danger';
+                    a.append(dlIcon, document.createTextNode('PDF'));
                     tdFile.appendChild(a);
                 }
 
@@ -2630,14 +3233,19 @@
                 const winBtn = document.createElement('button');
                 winBtn.type = 'button';
                 winBtn.className = `btn btn-sm px-3 ${p.status === 'Pemenang' ? 'btn-brass fw-bold' : 'btn-outline-primary'}`;
-                winBtn.innerHTML = p.status === 'Pemenang'
-                    ? '<i class="fas fa-crown me-1"></i>Pemenang'
-                    : '<i class="fas fa-trophy me-1"></i>Pilih Pemenang';
+                const winIcon = document.createElement('i');
+                winIcon.className = p.status === 'Pemenang' ? 'fas fa-crown me-1' : 'fas fa-trophy me-1';
+                winBtn.append(winIcon, document.createTextNode(p.status === 'Pemenang' ? 'Pemenang' : 'Pilih Pemenang'));
                 winBtn.addEventListener('click', () => setWinner(p));
                 tdWin.appendChild(winBtn);
 
                 tr.append(tdTime, tdTender, tdVendor, tdBid, tdStatus, tdFile, tdWin);
                 tbody.appendChild(tr);
+            });
+
+            renderPaginationBar('proposalsPagination', list.length, proposalsPage, (nextPage) => {
+                proposalsPage = nextPage;
+                renderProposalsTable();
             });
         }
 
@@ -2941,7 +3549,13 @@
             let row = document.querySelector(`#tendersTable ${targetSelector}`);
             if (!row) {
                 document.getElementById('statusFilter').value = 'all';
+                if (document.getElementById('tenderCategoryFilter')) {
+                    document.getElementById('tenderCategoryFilter').value = 'all';
+                }
                 document.getElementById('searchInput').value = '';
+                const allFiltered = getFilteredTenders();
+                const idx = allFiltered.findIndex(t => t.id === tenderId);
+                tendersPage = idx >= 0 ? Math.floor(idx / PAGE_SIZE) + 1 : 1;
                 renderTendersTable();
                 row = document.querySelector(`#tendersTable ${targetSelector}`);
             }
@@ -2953,11 +3567,12 @@
             }
         }
 
-        function renderTenderGanttChart() {
+        function renderTenderGanttChart(highlightSearch = '') {
             const container = document.getElementById('tenderGanttChart');
             const summaryEl = document.getElementById('ganttSummaryMeta');
             if (!container || !summaryEl || typeof window.d3 === 'undefined') return;
 
+            const normalizedHighlight = String(highlightSearch || '').trim().toLowerCase();
             container.replaceChildren();
 
             const now = new Date();
@@ -2993,6 +3608,9 @@
                         remainingColor = '#B45309';
                     }
 
+                    const matchesSearch = !normalizedHighlight ||
+                        `${t.name || ''} ${t.desc || ''} ${t.category || ''}`.toLowerCase().includes(normalizedHighlight);
+
                     return {
                         id: t.id,
                         name: t.name || 'Tender Tanpa Nama',
@@ -3005,7 +3623,8 @@
                         elapsedDays,
                         progressPct,
                         remainingColor,
-                        remainingLabel
+                        remainingLabel,
+                        matchesSearch
                     };
                 })
                 .filter(Boolean);
@@ -3087,7 +3706,8 @@
                 .data(activeItems)
                 .join('g')
                 .attr('class', 'gantt-row')
-                .style('cursor', 'pointer');
+                .style('cursor', 'pointer')
+                .style('opacity', d => (d.matchesSearch ? 1 : 0.32));
 
             rowGroups.append('rect')
                 .attr('class', 'gantt-row-bg')
@@ -3457,13 +4077,122 @@
             }
         }
 
-        async function updateProposalStatus(proposalId, newStatus) {
+        async function loadAuditLogs() {
+            const listEl = document.getElementById('auditLogList');
+            if (!listEl || !isAdminUser) return;
+            try {
+                const q = query(collection(db, 'audit_logs'), orderBy('createdAt', 'desc'));
+                const snap = await getDocs(q);
+                auditLogsCache = [];
+                snap.forEach(d => auditLogsCache.push({ id: d.id, ...d.data() }));
+                renderAuditLogs();
+            } catch {
+                listEl.textContent = 'Catatan aktivitas belum tersedia.';
+            }
+        }
+
+        function renderAuditLogs() {
+            const listEl = document.getElementById('auditLogList');
+            if (!listEl) return;
+            listEl.replaceChildren();
+            if (auditLogsCache.length === 0) {
+                listEl.textContent = 'Belum ada aktivitas admin yang tercatat.';
+                return;
+            }
+            auditLogsCache.slice(0, 25).forEach(log => {
+                const row = document.createElement('div');
+                row.className = 'py-2 border-bottom';
+                const top = document.createElement('div');
+                top.className = 'd-flex justify-content-between align-items-baseline gap-2';
+                const actionEl = document.createElement('span');
+                actionEl.className = 'fw-semibold text-dark';
+                actionEl.textContent = `${log.action} · ${log.targetLabel}`;
+                const timeEl = document.createElement('span');
+                timeEl.className = 'font-mono-data text-muted flex-shrink-0';
+                timeEl.style.fontSize = '0.72rem';
+                timeEl.textContent = formatTimestamp(log.createdAt);
+                top.append(actionEl, timeEl);
+
+                const actorEl = document.createElement('div');
+                actorEl.className = 'text-muted';
+                actorEl.style.fontSize = '0.75rem';
+                actorEl.textContent = `${log.actorEmail} (${log.targetType})`;
+
+                row.append(top, actorEl);
+                listEl.appendChild(row);
+            });
+        }
+
+        async function loadCoAdmins() {
+            const listEl = document.getElementById('coAdminList');
+            if (!listEl || !isPrimaryAdmin) return;
+            try {
+                const snap = await getDocs(collection(db, 'admins'));
+                coAdminsCache = [];
+                snap.forEach(d => coAdminsCache.push({ id: d.id, ...d.data() }));
+                renderCoAdmins();
+            } catch {
+                listEl.textContent = 'Gagal memuat daftar admin pendamping.';
+            }
+        }
+
+        function renderCoAdmins() {
+            const listEl = document.getElementById('coAdminList');
+            if (!listEl) return;
+            listEl.replaceChildren();
+            if (coAdminsCache.length === 0) {
+                listEl.textContent = 'Belum ada admin pendamping.';
+                return;
+            }
+            coAdminsCache.forEach(a => {
+                const row = document.createElement('div');
+                row.className = 'd-flex justify-content-between align-items-center gap-2 py-2 border-bottom';
+                const info = document.createElement('div');
+                info.className = 'text-truncate';
+                const emailEl = document.createElement('div');
+                emailEl.className = 'fw-semibold text-dark text-truncate';
+                emailEl.textContent = a.email || a.id;
+                const uidEl = document.createElement('div');
+                uidEl.className = 'font-mono-data text-muted text-truncate';
+                uidEl.style.fontSize = '0.72rem';
+                uidEl.textContent = a.id;
+                info.append(emailEl, uidEl);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-outline-danger btn-sm px-2 flex-shrink-0';
+                delBtn.textContent = 'Hapus';
+                delBtn.addEventListener('click', async () => {
+                    const confirmed = await showConfirmModal({
+                        title: 'Cabut Akses Admin Pendamping',
+                        message: `Cabut hak akses admin pendamping untuk ${a.email || a.id}?`,
+                        confirmText: 'Cabut Akses',
+                        variant: 'danger'
+                    });
+                    if (!confirmed) return;
+                    try {
+                        await deleteDoc(doc(db, 'admins', a.id));
+                        await logAuditEvent('Cabut Admin Pendamping', 'admin', a.email || a.id);
+                        showToast('Admin pendamping berhasil dihapus.', 'success');
+                        await loadCoAdmins();
+                    } catch {
+                        showToast('Gagal menghapus admin pendamping.', 'danger');
+                    }
+                });
+
+                row.append(info, delBtn);
+                listEl.appendChild(row);
+            });
+        }
+
+        async function updateProposalStatus(proposalId, newStatus, label = '') {
             const path = `proposals/${proposalId}`;
             try {
                 await updateDoc(doc(db, 'proposals', proposalId), {
                     status: newStatus,
                     updatedAt: serverTimestamp()
                 });
+                await logAuditEvent('Ubah Status Penawaran', 'proposal', `${label || proposalId} -> ${newStatus}`);
                 showToast(`Status penawaran diperbarui menjadi "${newStatus}".`, 'success');
                 await loadProposals();
             } catch (error) {
@@ -3496,6 +4225,21 @@
                     status: 'Pemenang',
                     updatedAt: serverTimestamp()
                 });
+                try {
+                    await addDoc(collection(db, 'tender_notifications'), {
+                        tenderId: proposal.tenderId,
+                        tenderName: (proposal.tenderName || 'Tender').slice(0, 200),
+                        tenderDesc: `Pemenang pengadaan ditetapkan: ${proposal.vendorName}`.slice(0, 1000),
+                        deadline: yesterdayString,
+                        notifType: 'winner',
+                        recipientCount: vendorsCache.length || 0,
+                        deliveryMethod: 'portal_only',
+                        createdAt: serverTimestamp()
+                    });
+                } catch {
+                    // Non-blocking portal notification
+                }
+                await logAuditEvent('Tetapkan Pemenang', 'tender', `${proposal.tenderName} -> ${proposal.vendorName}`);
                 showToast(`Selamat! ${proposal.vendorName} telah ditetapkan sebagai pemenang.`, 'success');
                 await Promise.all([loadTenders(), loadProposals()]);
             } catch (error) {
@@ -3508,6 +4252,9 @@
             document.getElementById('editTenderId').value = tender.id;
             document.getElementById('editTenderName').value = tender.name || '';
             document.getElementById('editTenderDesc').value = tender.desc || '';
+            document.getElementById('editTenderCategory').value = tender.category || 'Umum';
+            document.getElementById('editTenderHps').value = Number(tender.hpsAmount) > 0 ? String(tender.hpsAmount) : '';
+            document.getElementById('editTenderAanwijzing').value = tender.aanwijzingDate || '';
             document.getElementById('editTenderDeadline').value = tender.deadline || '';
             bootstrap.Modal.getOrCreateInstance(document.getElementById('editTenderModal')).show();
         }
@@ -3529,6 +4276,7 @@
 
             try {
                 await deleteDoc(doc(db, 'tenders', id));
+                await logAuditEvent('Hapus Tender', 'tender', name);
                 showToast('Pengumuman tender berhasil dihapus.', 'success');
                 await loadTenders();
             } catch (error) {
@@ -3537,12 +4285,13 @@
             }
         }
 
-        async function toggleVerify(id, status) {
+        async function toggleVerify(id, status, companyName = '') {
             try {
                 await updateDoc(doc(db, 'pendaftar', id), {
                     verified: !status,
                     updatedAt: serverTimestamp()
                 });
+                await logAuditEvent(!status ? 'Verifikasi Vendor' : 'Cabut Verifikasi Vendor', 'vendor', companyName || id);
                 showToast(!status ? 'Vendor berhasil diverifikasi.' : 'Status verifikasi vendor dicabut.', 'success');
                 await loadVendors();
             } catch (error) {
@@ -3558,6 +4307,7 @@
             document.getElementById('editRegWA').value = data.whatsapp || '';
             document.getElementById('editRegUsaha').value = data.bidangUsaha || 'Konstruksi';
             document.getElementById('editRegAlamat').value = data.alamat || '';
+            document.getElementById('editRegLegalUrl').value = data.legalDocUrl || '';
             bootstrap.Modal.getOrCreateInstance(document.getElementById('editVendorModal')).show();
         }
 
@@ -3572,11 +4322,268 @@
 
             try {
                 await deleteDoc(doc(db, 'pendaftar', id));
+                await logAuditEvent('Hapus Vendor', 'vendor', nama);
                 showToast('Data vendor berhasil dihapus.', 'success');
                 await loadVendors();
             } catch (error) {
                 showToast('Gagal menghapus vendor.', 'danger');
                 handleFirestoreError(error, OperationType.DELETE, `pendaftar/${id}`);
+            }
+        }
+
+        async function loadTenderQuestions(tenderId) {
+            const listEl = document.getElementById('tenderQuestionsList');
+            if (!listEl) return;
+            listEl.replaceChildren();
+            const loading = document.createElement('div');
+            loading.className = 'small text-muted';
+            loading.textContent = 'Memuat forum klarifikasi...';
+            listEl.appendChild(loading);
+
+            if (!currentUser || !currentUser.emailVerified) {
+                listEl.replaceChildren();
+                const info = document.createElement('div');
+                info.className = 'small text-muted';
+                info.textContent = 'Masuk akun terverifikasi untuk membaca dan mengajukan pertanyaan klarifikasi Aanwijzing.';
+                listEl.appendChild(info);
+                return;
+            }
+
+            try {
+                const qRef = query(collection(db, 'tender_questions'), where('tenderId', '==', tenderId));
+                const snap = await getDocs(qRef);
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => {
+                    const ta = a.createdAt?.toMillis?.() || new Date(a.createdAt || 0).getTime();
+                    const tb = b.createdAt?.toMillis?.() || new Date(b.createdAt || 0).getTime();
+                    return ta - tb;
+                });
+
+                listEl.replaceChildren();
+                if (items.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'small text-muted py-2';
+                    empty.textContent = 'Belum ada pertanyaan klarifikasi pada tender ini.';
+                    listEl.appendChild(empty);
+                    return;
+                }
+
+                items.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'border rounded p-3 bg-light';
+
+                    const head = document.createElement('div');
+                    head.className = 'd-flex justify-content-between align-items-baseline gap-2 mb-1';
+                    const author = document.createElement('span');
+                    author.className = 'small fw-bold text-dark';
+                    author.textContent = item.authorName || 'Rekanan';
+                    const time = document.createElement('span');
+                    time.className = 'font-mono-data text-muted';
+                    time.style.fontSize = '0.72rem';
+                    time.textContent = formatTimestamp(item.createdAt);
+                    head.append(author, time);
+
+                    const qText = document.createElement('div');
+                    qText.className = 'small text-dark mb-2';
+                    qText.style.whiteSpace = 'pre-line';
+                    qText.textContent = item.question;
+                    card.append(head, qText);
+
+                    if (item.answer) {
+                        const ansBox = document.createElement('div');
+                        ansBox.className = 'mt-2 pt-2 border-top small';
+                        const ansBy = document.createElement('div');
+                        ansBy.className = 'fw-semibold text-brass mb-1';
+                        ansBy.textContent = `Jawaban ${item.answeredBy || 'Panitia Pengadaan'}`;
+                        const ansText = document.createElement('div');
+                        ansText.className = 'text-dark';
+                        ansText.style.whiteSpace = 'pre-line';
+                        ansText.textContent = item.answer;
+                        ansBox.append(ansBy, ansText);
+                        card.appendChild(ansBox);
+                    }
+
+                    if (isAdminUser) {
+                        const replyForm = document.createElement('form');
+                        replyForm.className = 'mt-2 pt-2 border-top d-flex gap-2 align-items-start';
+                        const replyInput = document.createElement('input');
+                        replyInput.type = 'text';
+                        replyInput.className = 'form-control form-control-sm';
+                        replyInput.placeholder = item.answer ? 'Perbarui jawaban resmi panitia...' : 'Tulis jawaban resmi panitia...';
+                        replyInput.value = item.answer || '';
+                        replyInput.minLength = 2;
+                        replyInput.maxLength = 2000;
+                        replyInput.required = true;
+
+                        const replyBtn = document.createElement('button');
+                        replyBtn.type = 'submit';
+                        replyBtn.className = 'btn btn-primary btn-sm px-3 flex-shrink-0';
+                        replyBtn.textContent = item.answer ? 'Perbarui' : 'Jawab';
+
+                        const delQBtn = document.createElement('button');
+                        delQBtn.type = 'button';
+                        delQBtn.className = 'btn btn-outline-danger btn-sm px-2 flex-shrink-0';
+                        delQBtn.title = 'Hapus Pertanyaan';
+                        const delQIcon = document.createElement('i');
+                        delQIcon.className = 'fas fa-trash';
+                        delQBtn.appendChild(delQIcon);
+                        delQBtn.addEventListener('click', async () => {
+                            try {
+                                await deleteDoc(doc(db, 'tender_questions', item.id));
+                                await logAuditEvent('Hapus Klarifikasi', 'question', item.question.slice(0, 80));
+                                await loadTenderQuestions(tenderId);
+                            } catch {
+                                showToast('Gagal menghapus pertanyaan.', 'danger');
+                            }
+                        });
+
+                        replyForm.addEventListener('submit', async (ev) => {
+                            ev.preventDefault();
+                            const ans = replyInput.value.trim();
+                            if (ans.length < 2) return;
+                            replyBtn.disabled = true;
+                            try {
+                                await updateDoc(doc(db, 'tender_questions', item.id), {
+                                    answer: ans,
+                                    answeredBy: 'Panitia Pengadaan',
+                                    answeredAt: serverTimestamp(),
+                                    updatedAt: serverTimestamp()
+                                });
+                                await logAuditEvent('Jawab Klarifikasi', 'question', item.question.slice(0, 80));
+                                showToast('Jawaban klarifikasi disimpan.', 'success');
+                                await loadTenderQuestions(tenderId);
+                            } catch {
+                                showToast('Gagal menyimpan jawaban.', 'danger');
+                            } finally {
+                                replyBtn.disabled = false;
+                            }
+                        });
+
+                        replyForm.append(replyInput, replyBtn, delQBtn);
+                        card.appendChild(replyForm);
+                    }
+
+                    listEl.appendChild(card);
+                });
+            } catch {
+                listEl.replaceChildren();
+                const errEl = document.createElement('div');
+                errEl.className = 'small text-danger';
+                errEl.textContent = 'Gagal memuat forum klarifikasi.';
+                listEl.appendChild(errEl);
+            }
+        }
+
+        function openTenderDetail(tender) {
+            activeDetailTenderId = tender.id;
+            const today = getTodayIsoDate();
+            const isClosed = Boolean(tender.winner) || today > tender.deadline;
+
+            document.getElementById('detailTenderTitle').textContent = tender.name || 'Detail Tender';
+            document.getElementById('detailTenderDesc').textContent = tender.desc || '-';
+            document.getElementById('questionTenderId').value = tender.id;
+
+            const metaEl = document.getElementById('detailTenderMeta');
+            metaEl.replaceChildren();
+            const metaItems = [
+                ['Kategori Bidang', tender.category || 'Umum'],
+                ['Estimasi HPS', Number(tender.hpsAmount) > 0 ? formatRupiah(tender.hpsAmount) : 'Tidak dicantumkan'],
+                ['Jadwal Aanwijzing', tender.aanwijzingDate || 'Sesuai dokumen RKS'],
+                ['Batas Waktu', tender.deadline || '-'],
+                ['Status', isClosed ? 'Closed' : 'Active']
+            ];
+            metaItems.forEach(([lbl, val]) => {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-4';
+                const k = document.createElement('div');
+                k.className = 'text-muted';
+                k.style.fontSize = '0.74rem';
+                k.textContent = lbl;
+                const v = document.createElement('div');
+                v.className = 'fw-semibold text-dark font-mono-data';
+                v.textContent = val;
+                col.append(k, v);
+                metaEl.appendChild(col);
+            });
+
+            const winnerWrap = document.getElementById('detailTenderWinnerWrap');
+            if (tender.winner) {
+                winnerWrap.classList.remove('d-none');
+                winnerWrap.textContent = `Pemenang Pengadaan: ${tender.winner}`;
+            } else {
+                winnerWrap.classList.add('d-none');
+                winnerWrap.textContent = '';
+            }
+
+            const actionsEl = document.getElementById('detailTenderActions');
+            actionsEl.replaceChildren();
+            if (isSafeFileUrl(tender.fileUrl)) {
+                const rksBtn = document.createElement('a');
+                rksBtn.href = tender.fileUrl;
+                rksBtn.target = '_blank';
+                rksBtn.rel = 'noopener noreferrer';
+                rksBtn.download = `RKS_${tender.name}.pdf`;
+                rksBtn.className = 'btn btn-outline-dark btn-sm px-3';
+                rksBtn.textContent = 'Unduh Dokumen RKS (PDF)';
+                actionsEl.appendChild(rksBtn);
+            }
+            if (!isClosed && !isAdminUser) {
+                const bidJump = document.createElement('button');
+                bidJump.type = 'button';
+                bidJump.className = 'btn btn-primary btn-sm px-3';
+                bidJump.textContent = 'Ajukan Penawaran';
+                bidJump.addEventListener('click', () => {
+                    bootstrap.Modal.getInstance(document.getElementById('tenderDetailModal'))?.hide();
+                    const propSelect = document.getElementById('propTenderSelect');
+                    if (propSelect && Array.from(propSelect.options).some(o => o.value === tender.id)) {
+                        propSelect.value = tender.id;
+                    }
+                    document.getElementById('submit-proposal')?.scrollIntoView({ behavior: 'smooth' });
+                });
+                actionsEl.appendChild(bidJump);
+            }
+
+            const qForm = document.getElementById('tenderQuestionForm');
+            const qNote = document.getElementById('tenderQuestionAuthNote');
+            if (currentUser && currentUser.emailVerified) {
+                qForm.classList.remove('d-none');
+                qNote.classList.add('d-none');
+            } else {
+                qForm.classList.add('d-none');
+                qNote.classList.remove('d-none');
+                qNote.textContent = 'Masuk akun dengan email terverifikasi untuk mengajukan pertanyaan pada forum klarifikasi.';
+            }
+
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('tenderDetailModal')).show();
+            loadTenderQuestions(tender.id);
+        }
+
+        function openReviseProposalModal(proposal) {
+            document.getElementById('reviseProposalId').value = proposal.id;
+            document.getElementById('reviseTenderName').value = proposal.tenderName || '';
+            document.getElementById('reviseBidAmount').value = String(proposal.bidAmount ?? 0);
+            document.getElementById('reviseTechnicalNote').value = proposal.technicalNote || '';
+            document.getElementById('reviseProposalFile').value = '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('reviseProposalModal')).show();
+        }
+
+        async function withdrawProposal(proposal) {
+            const confirmed = await showConfirmModal({
+                title: 'Tarik Dokumen Penawaran',
+                message: `Yakin ingin menarik kembali penawaran Anda untuk "${proposal.tenderName}"? Anda dapat mengirim penawaran baru sebelum batas waktu berakhir.`,
+                confirmText: 'Ya, Tarik Penawaran',
+                variant: 'danger'
+            });
+            if (!confirmed) return;
+
+            try {
+                await deleteDoc(doc(db, 'proposals', proposal.id));
+                showToast('Penawaran berhasil ditarik.', 'success');
+                await loadCurrentVendorAndProposals();
+            } catch (error) {
+                showToast('Gagal menarik penawaran.', 'danger');
+                handleFirestoreError(error, OperationType.DELETE, `proposals/${proposal.id}`);
             }
         }
 
@@ -3609,8 +4616,7 @@
             const docPdf = new jsPDF('l', 'mm', 'a4');
             docPdf.setFontSize(16);
             docPdf.text('REKAP PENAWARAN MASUK - PT BIDAKARA INDAH SEJAHTERA', 14, 18);
-            const tenderFilter = document.getElementById('proposalTenderFilter').value;
-            const list = tenderFilter === 'all' ? proposalsCache : proposalsCache.filter(p => p.tenderId === tenderFilter);
+            const list = getFilteredSortedProposals();
             const rows = list.map((p, i) => [
                 String(i + 1),
                 formatTimestamp(p.submittedAt),
@@ -3628,6 +4634,32 @@
                 headStyles: { fillColor: [220, 53, 69] }
             });
             docPdf.save('Laporan_Penawaran_Vendor.pdf');
+        }
+
+        function exportProposalsCSV() {
+            const list = getFilteredSortedProposals();
+            const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const headers = ['No', 'Waktu Submit', 'Tender Tujuan', 'Nama Vendor', 'Email', 'Harga Penawaran (IDR)', 'Ringkasan Teknis', 'Status'];
+            const rows = list.map((p, i) => [
+                i + 1,
+                formatTimestamp(p.submittedAt),
+                p.tenderName || '-',
+                p.vendorName || '-',
+                p.vendorEmail || '-',
+                Number(p.bidAmount) || 0,
+                p.technicalNote || '',
+                p.status || 'Dikirim'
+            ]);
+            const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.map(escapeCsv).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekap_Penawaran_BIS_${getTodayIsoDate()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
 
         let loginModalMode = 'login'; // 'login' | 'activate'
@@ -3719,8 +4751,15 @@
         });
 
         // Event listeners
-        document.getElementById('searchInput').addEventListener('input', renderTendersTable);
-        document.getElementById('statusFilter').addEventListener('change', renderTendersTable);
+        document.getElementById('searchInput').addEventListener('input', () => { tendersPage = 1; renderTendersTable(); });
+        document.getElementById('statusFilter').addEventListener('change', () => { tendersPage = 1; renderTendersTable(); });
+        document.getElementById('tenderCategoryFilter')?.addEventListener('change', () => { tendersPage = 1; renderTendersTable(); });
+        document.getElementById('vendorSearchInput')?.addEventListener('input', () => { vendorsPage = 1; renderVendorsTable(); });
+        document.getElementById('vendorCategoryFilter')?.addEventListener('change', () => { vendorsPage = 1; renderVendorsTable(); });
+        document.getElementById('vendorVerifyFilter')?.addEventListener('change', () => { vendorsPage = 1; renderVendorsTable(); });
+        document.getElementById('proposalTenderFilter').addEventListener('change', () => { proposalsPage = 1; renderProposalsTable(); });
+        document.getElementById('proposalStatusFilter')?.addEventListener('change', () => { proposalsPage = 1; renderProposalsTable(); });
+        document.getElementById('proposalSortSelect')?.addEventListener('change', () => { proposalsPage = 1; renderProposalsTable(); });
         document.querySelectorAll('[data-gantt-sort]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const mode = btn.getAttribute('data-gantt-sort');
@@ -3729,13 +4768,29 @@
                 document.querySelectorAll('[data-gantt-sort]').forEach(b => {
                     b.classList.toggle('active', b === btn);
                 });
-                renderTenderGanttChart();
+                renderTenderGanttChart(document.getElementById('searchInput')?.value || '');
             });
         });
-        document.getElementById('proposalTenderFilter').addEventListener('change', renderProposalsTable);
         document.getElementById('btnDownloadVendorPDF').addEventListener('click', downloadVendorPDF);
+        document.getElementById('btnExportProposalsCSV')?.addEventListener('click', exportProposalsCSV);
         document.getElementById('btnExportProposalsPDF').addEventListener('click', exportProposalsPDF);
         document.getElementById('loginBtn').addEventListener('click', () => openLoginModal());
+        document.getElementById('btnCopyMyUid')?.addEventListener('click', async () => {
+            if (!currentUser?.uid) return;
+            try {
+                await navigator.clipboard.writeText(currentUser.uid);
+                showToast('UID akun berhasil disalin.', 'success');
+            } catch {
+                showToast('Tidak dapat mengakses clipboard browser.', 'warning');
+            }
+        });
+        document.getElementById('btnOpenVendorSelfEdit')?.addEventListener('click', () => {
+            if (!currentVendorProfile) return;
+            document.getElementById('selfEditWA').value = currentVendorProfile.whatsapp || '';
+            document.getElementById('selfEditAlamat').value = currentVendorProfile.alamat || '';
+            document.getElementById('selfEditLegalUrl').value = currentVendorProfile.legalDocUrl || '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('vendorSelfEditModal')).show();
+        });
 
         document.getElementById('btnToggleActivationMode').addEventListener('click', () => {
             setLoginModalMode(loginModalMode === 'login' ? 'activate' : 'login');
@@ -3919,6 +4974,9 @@
             const tenderNameVal = document.getElementById('tenderName').value.trim();
             const tenderDescVal = document.getElementById('tenderDesc').value.trim();
             const tenderDeadlineVal = document.getElementById('tenderDeadline').value;
+            const tenderCategoryVal = document.getElementById('tenderCategory')?.value || 'Umum';
+            const tenderHpsRaw = (document.getElementById('tenderHps')?.value || '').trim();
+            const tenderAanwijzingVal = (document.getElementById('tenderAanwijzing')?.value || '').trim();
             const originalText = btn.textContent;
 
             btn.disabled = true;
@@ -3926,14 +4984,22 @@
 
             try {
                 const fileUrl = await uploadPdfFile(file, file.name);
-                const tenderRef = await addDoc(collection(db, 'tenders'), {
+                const tenderPayload = {
                     name: tenderNameVal,
                     desc: tenderDescVal,
                     deadline: tenderDeadlineVal,
+                    category: tenderCategoryVal,
                     fileUrl,
                     createdAt: serverTimestamp(),
                     updatedAt: serverTimestamp()
-                });
+                };
+                if (tenderHpsRaw !== '' && Number(tenderHpsRaw) >= 0) {
+                    tenderPayload.hpsAmount = Number(tenderHpsRaw);
+                }
+                if (tenderAanwijzingVal) {
+                    tenderPayload.aanwijzingDate = tenderAanwijzingVal;
+                }
+                const tenderRef = await addDoc(collection(db, 'tenders'), tenderPayload);
 
                 const vendorSnap = await getDocs(collection(db, 'pendaftar'));
                 const emailSet = new Set();
@@ -3950,6 +5016,7 @@
                         '',
                         'Tender baru telah dibuka:',
                         `- Nama Pengadaan: ${tenderNameVal}`,
+                        `- Kategori Bidang: ${tenderCategoryVal}`,
                         `- Deskripsi: ${tenderDescVal}`,
                         `- Batas Waktu (Deadline): ${tenderDeadlineVal}`,
                         '',
@@ -3973,6 +5040,7 @@
                     tenderName: tenderNameVal,
                     tenderDesc: tenderDescVal,
                     deadline: tenderDeadlineVal,
+                    notifType: 'new',
                     recipientCount: emailList.length,
                     deliveryMethod: sentViaScript ? 'portal_and_apps_script' : 'portal_and_mailto',
                     createdAt: serverTimestamp()
@@ -3986,6 +5054,7 @@
                     sentViaScript
                 });
 
+                await logAuditEvent('Publikasikan Tender', 'tender', tenderNameVal);
                 showToast(`Tender dipublikasikan & notifikasi disiapkan untuk ${emailList.length} email terdaftar!`, 'success');
                 e.target.reset();
                 await loadTenders();
@@ -4000,13 +5069,21 @@
         document.getElementById('editTenderForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = document.getElementById('editTenderId').value;
+            const updatedName = document.getElementById('editTenderName').value.trim();
+            const hpsRaw = (document.getElementById('editTenderHps')?.value || '').trim();
+            const hpsAmount = hpsRaw === '' ? 0 : Math.max(0, Number(hpsRaw) || 0);
+            const aanwijzingDate = (document.getElementById('editTenderAanwijzing')?.value || '').trim();
             try {
                 await updateDoc(doc(db, 'tenders', id), {
-                    name: document.getElementById('editTenderName').value.trim(),
+                    name: updatedName,
                     desc: document.getElementById('editTenderDesc').value.trim(),
+                    category: document.getElementById('editTenderCategory')?.value || 'Umum',
+                    hpsAmount,
+                    aanwijzingDate,
                     deadline: document.getElementById('editTenderDeadline').value,
                     updatedAt: serverTimestamp()
                 });
+                await logAuditEvent('Edit Tender', 'tender', updatedName);
                 bootstrap.Modal.getInstance(document.getElementById('editTenderModal'))?.hide();
                 showToast('Pengumuman tender berhasil diperbarui.', 'success');
                 await loadTenders();
@@ -4020,11 +5097,29 @@
             e.preventDefault();
             const id = document.getElementById('extendTenderId').value;
             const newDate = document.getElementById('newTenderDeadline').value;
+            const targetTender = tendersCache.find(t => t.id === id);
             try {
                 await updateDoc(doc(db, 'tenders', id), {
                     deadline: newDate,
                     updatedAt: serverTimestamp()
                 });
+                if (targetTender) {
+                    try {
+                        await addDoc(collection(db, 'tender_notifications'), {
+                            tenderId: id,
+                            tenderName: (targetTender.name || 'Tender').slice(0, 200),
+                            tenderDesc: `Batas waktu pengajuan diperpanjang hingga ${newDate}.`.slice(0, 1000),
+                            deadline: newDate,
+                            notifType: 'extended',
+                            recipientCount: vendorsCache.length || 0,
+                            deliveryMethod: 'portal_only',
+                            createdAt: serverTimestamp()
+                        });
+                    } catch {
+                        // Non-blocking notification
+                    }
+                }
+                await logAuditEvent('Perpanjang Deadline', 'tender', `${targetTender?.name || id} -> ${newDate}`);
                 bootstrap.Modal.getInstance(document.getElementById('extendTenderModal'))?.hide();
                 showToast('Masa tender berhasil diperpanjang.', 'success');
                 await loadTenders();
@@ -4138,11 +5233,12 @@
             e.preventDefault();
             if (!isAdminUser) return;
             const email = document.getElementById('addVendorEmail').value.trim().toLowerCase();
+            const nama = document.getElementById('addVendorNama').value.trim();
             const docId = emailToDocId(email);
             try {
                 await setDoc(doc(db, 'pendaftar', docId), {
                     ownerUid: 'admin_imported',
-                    namaPerusahaan: document.getElementById('addVendorNama').value.trim(),
+                    namaPerusahaan: nama,
                     email,
                     whatsapp: document.getElementById('addVendorWA').value.trim(),
                     bidangUsaha: document.getElementById('addVendorUsaha').value,
@@ -4151,6 +5247,7 @@
                     tanggalDaftar: serverTimestamp(),
                     updatedAt: serverTimestamp()
                 });
+                await logAuditEvent('Tambah Vendor', 'vendor', `${nama} (${email})`);
                 bootstrap.Modal.getInstance(document.getElementById('adminAddVendorModal'))?.hide();
                 e.target.reset();
                 showToast('Vendor berhasil ditambahkan ke database.', 'success');
@@ -4225,6 +5322,9 @@
                 }
             }
 
+            if (importedCount > 0) {
+                await logAuditEvent('Impor Massal Vendor', 'vendor', `${importedCount} vendor`);
+            }
             bootstrap.Modal.getInstance(document.getElementById('adminAddVendorModal'))?.hide();
             e.target.reset();
             showToast(`Impor selesai: ${importedCount} vendor berhasil disimpan${skippedCount > 0 ? `, ${skippedCount} baris dilewati` : ''}.`, importedCount > 0 ? 'success' : 'warning');
@@ -4234,15 +5334,23 @@
         document.getElementById('editVendorForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = document.getElementById('editVendorId').value;
+            const nama = document.getElementById('editRegNama').value.trim();
+            const legalDocUrl = (document.getElementById('editRegLegalUrl')?.value || '').trim();
+            if (!isValidOptionalHttpUrlClient(legalDocUrl)) {
+                showToast('Tautan legalitas harus diawali https:// atau http://.', 'warning');
+                return;
+            }
             try {
                 await updateDoc(doc(db, 'pendaftar', id), {
-                    namaPerusahaan: document.getElementById('editRegNama').value.trim(),
+                    namaPerusahaan: nama,
                     email: document.getElementById('editRegEmail').value.trim().toLowerCase(),
                     whatsapp: document.getElementById('editRegWA').value.trim(),
                     bidangUsaha: document.getElementById('editRegUsaha').value,
                     alamat: document.getElementById('editRegAlamat').value.trim(),
+                    legalDocUrl,
                     updatedAt: serverTimestamp()
                 });
+                await logAuditEvent('Edit Data Vendor', 'vendor', nama);
                 bootstrap.Modal.getInstance(document.getElementById('editVendorModal'))?.hide();
                 showToast('Informasi vendor berhasil diperbarui.', 'success');
                 await loadVendors();
@@ -4329,11 +5437,138 @@
             }
         });
 
+        document.getElementById('vendorSelfEditForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !currentUser.emailVerified || !currentVendorProfile) return;
+            const whatsapp = document.getElementById('selfEditWA').value.trim();
+            const alamat = document.getElementById('selfEditAlamat').value.trim();
+            const legalDocUrl = document.getElementById('selfEditLegalUrl').value.trim();
+            if (!isValidOptionalHttpUrlClient(legalDocUrl)) {
+                showToast('Tautan legalitas harus diawali https:// atau http://.', 'warning');
+                return;
+            }
+            const btn = document.getElementById('btnSaveVendorSelfEdit');
+            btn.disabled = true;
+            try {
+                await updateDoc(doc(db, 'pendaftar', currentVendorProfile.id), {
+                    whatsapp,
+                    alamat,
+                    legalDocUrl,
+                    updatedAt: serverTimestamp()
+                });
+                bootstrap.Modal.getInstance(document.getElementById('vendorSelfEditModal'))?.hide();
+                showToast('Data kontak dan legalitas berhasil diperbarui.', 'success');
+                await loadCurrentVendorAndProposals();
+            } catch (err) {
+                showToast('Gagal memperbarui kontak perusahaan.', 'danger');
+                handleFirestoreError(err, OperationType.UPDATE, `pendaftar/${currentVendorProfile.id}`);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('reviseProposalForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !currentUser.emailVerified || !currentVendorProfile) return;
+            const proposalId = document.getElementById('reviseProposalId').value;
+            const bidAmount = Number(document.getElementById('reviseBidAmount').value);
+            const technicalNote = document.getElementById('reviseTechnicalNote').value.trim();
+            const newFile = document.getElementById('reviseProposalFile').files[0];
+            if (!Number.isFinite(bidAmount) || bidAmount < 0) {
+                showToast('Masukkan nilai penawaran yang valid.', 'warning');
+                return;
+            }
+            const btn = document.getElementById('btnSaveReviseProposal');
+            btn.disabled = true;
+            try {
+                const patch = {
+                    bidAmount,
+                    technicalNote,
+                    updatedAt: serverTimestamp()
+                };
+                if (newFile) {
+                    const existing = myProposalsCache.find(p => p.id === proposalId);
+                    patch.fileUrl = await uploadPdfFile(
+                        newFile,
+                        `REVISI_${currentVendorProfile.namaPerusahaan}_${existing?.tenderName || 'TENDER'}.pdf`
+                    );
+                }
+                await updateDoc(doc(db, 'proposals', proposalId), patch);
+                bootstrap.Modal.getInstance(document.getElementById('reviseProposalModal'))?.hide();
+                showToast('Revisi penawaran berhasil disimpan.', 'success');
+                await loadCurrentVendorAndProposals();
+            } catch (err) {
+                showToast(err.message || 'Gagal menyimpan revisi penawaran.', 'danger');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('tenderQuestionForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !currentUser.emailVerified) {
+                showToast('Masuk akun terverifikasi untuk mengirim pertanyaan.', 'warning');
+                return;
+            }
+            const tenderId = document.getElementById('questionTenderId').value;
+            const question = document.getElementById('tenderQuestionInput').value.trim();
+            if (question.length < 5) {
+                showToast('Pertanyaan minimal 5 karakter.', 'warning');
+                return;
+            }
+            const btn = document.getElementById('btnSubmitTenderQuestion');
+            btn.disabled = true;
+            const authorName = isAdminUser
+                ? 'Panitia Pengadaan'
+                : (currentVendorProfile?.namaPerusahaan || (currentUser.email || 'Rekanan').split('@')[0]);
+            try {
+                await addDoc(collection(db, 'tender_questions'), {
+                    tenderId,
+                    question,
+                    authorUid: currentUser.uid,
+                    authorName: String(authorName).slice(0, 200),
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                document.getElementById('tenderQuestionInput').value = '';
+                showToast('Pertanyaan klarifikasi berhasil dikirim.', 'success');
+                await loadTenderQuestions(tenderId);
+            } catch {
+                showToast('Gagal mengirim pertanyaan klarifikasi.', 'danger');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('addCoAdminForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isPrimaryAdmin) return;
+            const uid = document.getElementById('coAdminUid').value.trim();
+            const email = document.getElementById('coAdminEmail').value.trim().toLowerCase();
+            if (!/^[a-zA-Z0-9_\-]{1,128}$/.test(uid)) {
+                showToast('Format UID Firebase tidak valid.', 'warning');
+                return;
+            }
+            try {
+                await setDoc(doc(db, 'admins', uid), {
+                    email,
+                    addedBy: (currentUser.email || ADMIN_EMAIL).trim().toLowerCase(),
+                    createdAt: serverTimestamp()
+                });
+                await logAuditEvent('Tambah Admin Pendamping', 'admin', `${email} (${uid})`);
+                e.target.reset();
+                showToast('Admin pendamping berhasil ditambahkan.', 'success');
+                await loadCoAdmins();
+            } catch {
+                showToast('Gagal menambahkan admin pendamping.', 'danger');
+            }
+        });
+
         let resizeTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
-                renderTenderGanttChart();
+                renderTenderGanttChart(document.getElementById('searchInput')?.value || '');
                 if (isAdminUser) renderAdminDashboard();
             }, 180);
         });
@@ -4345,7 +5580,9 @@
 
             await loadTenders();
             if (isAdminUser) {
-                await Promise.all([loadVendors(), loadProposals()]);
+                const tasks = [loadVendors(), loadProposals(), loadAuditLogs()];
+                if (isPrimaryAdmin) tasks.push(loadCoAdmins());
+                await Promise.all(tasks);
                 renderAdminDashboard();
                 renderProposalAuthState();
                 renderRegisterState();
