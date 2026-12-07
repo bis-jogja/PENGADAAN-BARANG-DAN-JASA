@@ -2995,7 +2995,7 @@
 
         async function checkIsAdmin(user) {
             if (!user || !user.emailVerified) return false;
-            if (user.email === ADMIN_EMAIL) return true;
+            if ((user.email || '').trim().toLowerCase() === ADMIN_EMAIL) return true;
             try {
                 const adminSnap = await getDoc(doc(db, 'admins', user.uid));
                 return adminSnap.exists();
@@ -6806,23 +6806,47 @@
             if (!isAdminUser) return;
             const email = document.getElementById('addVendorEmail').value.trim().toLowerCase();
             const nama = document.getElementById('addVendorNama').value.trim();
+            const whatsapp = document.getElementById('addVendorWA').value.trim();
+            const bidangUsaha = document.getElementById('addVendorUsaha').value;
+            const alamat = document.getElementById('addVendorAlamat').value.trim();
+            const verifiedFlag = document.getElementById('addVendorVerified').checked;
             const docId = emailToDocId(email);
+            const vendorRef = doc(db, 'pendaftar', docId);
             try {
-                await setDoc(doc(db, 'pendaftar', docId), {
-                    ownerUid: 'admin_imported',
-                    namaPerusahaan: nama,
-                    email,
-                    whatsapp: document.getElementById('addVendorWA').value.trim(),
-                    bidangUsaha: document.getElementById('addVendorUsaha').value,
-                    alamat: document.getElementById('addVendorAlamat').value.trim(),
-                    verified: document.getElementById('addVendorVerified').checked,
-                    tanggalDaftar: serverTimestamp(),
-                    updatedAt: serverTimestamp()
-                });
+                const existingSnap = await getDoc(vendorRef);
+                if (existingSnap.exists()) {
+                    await updateDoc(vendorRef, {
+                        namaPerusahaan: nama,
+                        email,
+                        whatsapp,
+                        bidangUsaha,
+                        alamat,
+                        legalDocUrl: existingSnap.data()?.legalDocUrl || '',
+                        updatedAt: serverTimestamp()
+                    });
+                    if (existingSnap.data()?.verified !== verifiedFlag) {
+                        await updateDoc(vendorRef, {
+                            verified: verifiedFlag,
+                            updatedAt: serverTimestamp()
+                        });
+                    }
+                } else {
+                    await setDoc(vendorRef, {
+                        ownerUid: 'admin_imported',
+                        namaPerusahaan: nama,
+                        email,
+                        whatsapp,
+                        bidangUsaha,
+                        alamat,
+                        verified: verifiedFlag,
+                        tanggalDaftar: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                }
                 await logAuditEvent('Tambah Vendor', 'vendor', `${nama} (${email})`);
                 bootstrap.Modal.getInstance(document.getElementById('adminAddVendorModal'))?.hide();
                 e.target.reset();
-                showToast('Vendor berhasil ditambahkan ke database.', 'success');
+                showToast('Vendor berhasil disimpan ke database.', 'success');
                 await loadVendors();
             } catch (err) {
                 showToast('Gagal menambahkan vendor: ' + err.message, 'danger');
@@ -6837,7 +6861,12 @@
                 .map(l => l.trim())
                 .filter(Boolean);
             const verifiedFlag = document.getElementById('bulkVendorVerified').checked;
-            const validCategories = new Set(['Konstruksi', 'IT', 'ATK', 'Jasa']);
+            const categoryLookup = {
+                konstruksi: 'Konstruksi',
+                it: 'IT',
+                atk: 'ATK',
+                jasa: 'Jasa'
+            };
 
             let importedCount = 0;
             let skippedCount = 0;
@@ -6864,7 +6893,8 @@
                     nama = (emailIdx > 0 ? parts[0] : email.split('@')[0]).slice(0, 200);
                     if (nama.length < 2) nama = 'Vendor Terdaftar';
                     if (parts[2] && /^[0-9+\-\s()]{8,30}$/.test(parts[2])) whatsapp = parts[2];
-                    if (parts[3] && validCategories.has(parts[3])) bidangUsaha = parts[3];
+                    const catNorm = String(parts[3] || '').trim().toLowerCase();
+                    if (categoryLookup[catNorm]) bidangUsaha = categoryLookup[catNorm];
                     if (parts[4] && parts[4].length >= 5) alamat = parts[4].slice(0, 500);
                 } else {
                     skippedCount++;
@@ -6877,17 +6907,37 @@
                 }
 
                 try {
-                    await setDoc(doc(db, 'pendaftar', emailToDocId(email)), {
-                        ownerUid: 'admin_imported',
-                        namaPerusahaan: nama,
-                        email,
-                        whatsapp,
-                        bidangUsaha,
-                        alamat,
-                        verified: verifiedFlag,
-                        tanggalDaftar: serverTimestamp(),
-                        updatedAt: serverTimestamp()
-                    });
+                    const vendorRef = doc(db, 'pendaftar', emailToDocId(email));
+                    const existingSnap = await getDoc(vendorRef);
+                    if (existingSnap.exists()) {
+                        await updateDoc(vendorRef, {
+                            namaPerusahaan: nama,
+                            email,
+                            whatsapp,
+                            bidangUsaha,
+                            alamat,
+                            legalDocUrl: existingSnap.data()?.legalDocUrl || '',
+                            updatedAt: serverTimestamp()
+                        });
+                        if (existingSnap.data()?.verified !== verifiedFlag) {
+                            await updateDoc(vendorRef, {
+                                verified: verifiedFlag,
+                                updatedAt: serverTimestamp()
+                            });
+                        }
+                    } else {
+                        await setDoc(vendorRef, {
+                            ownerUid: 'admin_imported',
+                            namaPerusahaan: nama,
+                            email,
+                            whatsapp,
+                            bidangUsaha,
+                            alamat,
+                            verified: verifiedFlag,
+                            tanggalDaftar: serverTimestamp(),
+                            updatedAt: serverTimestamp()
+                        });
+                    }
                     importedCount++;
                 } catch {
                     skippedCount++;
