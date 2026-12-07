@@ -53,13 +53,14 @@ service cloud.firestore {
         (!('category' in data) || (data.category is string && data.category in ['Konstruksi', 'IT', 'ATK', 'Jasa', 'Umum'])) &&
         (!('hpsAmount' in data) || ((data.hpsAmount is int || data.hpsAmount is float) && data.hpsAmount >= 0 && data.hpsAmount <= 100000000000000)) &&
         (!('aanwijzingDate' in data) || (data.aanwijzingDate is string && (data.aanwijzingDate == '' || (data.aanwijzingDate.size() == 10 && data.aanwijzingDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))))) &&
+        (!('stage' in data) || (data.stage is string && data.stage in ['Publikasi', 'Aanwijzing', 'Pemasukan', 'Evaluasi', 'Penetapan'])) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
 
     function isValidTenderCreate(data) {
       return data.keys().hasAll(['name', 'desc', 'deadline', 'fileUrl', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['name', 'desc', 'deadline', 'fileUrl', 'category', 'hpsAmount', 'aanwijzingDate', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'desc', 'deadline', 'fileUrl', 'category', 'hpsAmount', 'aanwijzingDate', 'stage', 'createdAt', 'updatedAt']) &&
         isValidTenderBase(data) &&
         data.createdAt == request.time &&
         data.updatedAt == request.time;
@@ -67,7 +68,7 @@ service cloud.firestore {
 
     function isValidTenderUpdate(data, oldData) {
       return data.keys().hasAll(['name', 'desc', 'deadline', 'fileUrl', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['name', 'desc', 'deadline', 'fileUrl', 'category', 'hpsAmount', 'aanwijzingDate', 'createdAt', 'updatedAt', 'winner', 'winnerUid']) &&
+        data.keys().hasOnly(['name', 'desc', 'deadline', 'fileUrl', 'category', 'hpsAmount', 'aanwijzingDate', 'stage', 'createdAt', 'updatedAt', 'winner', 'winnerUid']) &&
         isValidTenderBase(data) &&
         data.createdAt == oldData.createdAt &&
         data.updatedAt == request.time &&
@@ -161,9 +162,9 @@ service cloud.firestore {
         data.tenderName is string && data.tenderName.size() >= 3 && data.tenderName.size() <= 200 &&
         data.tenderDesc is string && data.tenderDesc.size() >= 3 && data.tenderDesc.size() <= 1000 &&
         data.deadline is string && data.deadline.size() == 10 && data.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
-        (!('notifType' in data) || (data.notifType is string && data.notifType in ['new', 'extended', 'winner'])) &&
+        (!('notifType' in data) || (data.notifType is string && data.notifType in ['new', 'extended', 'winner', 'stage_update'])) &&
         (data.recipientCount is int || data.recipientCount is float) && data.recipientCount >= 0 && data.recipientCount <= 100000 &&
-        data.deliveryMethod in ['portal_and_apps_script', 'portal_and_mailto', 'portal_only'] &&
+        data.deliveryMethod in ['portal_and_gmail_api', 'portal_and_apps_script', 'portal_and_mailto', 'portal_only'] &&
         data.createdAt is timestamp &&
         data.createdAt == request.time;
     }
@@ -230,8 +231,9 @@ service cloud.firestore {
       allow list: if true;
       allow create: if isAdmin() && isValidId(tenderId) && isValidTenderCreate(incoming());
       allow update: if isAdmin() && isValidId(tenderId) && isValidTenderUpdate(incoming(), existing()) && (
-        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'desc', 'deadline', 'category', 'hpsAmount', 'aanwijzingDate', 'updatedAt']) ||
-        incoming().diff(existing()).affectedKeys().hasOnly(['winner', 'winnerUid', 'deadline', 'updatedAt'])
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'desc', 'deadline', 'category', 'hpsAmount', 'aanwijzingDate', 'stage', 'updatedAt']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'updatedAt']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['winner', 'winnerUid', 'stage', 'deadline', 'updatedAt'])
       );
       allow delete: if isAdmin() && isValidId(tenderId);
     }

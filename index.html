@@ -846,6 +846,160 @@
         tr.gantt-row-highlight td {
             animation: ganttRowPulse 1.8s var(--ease-out-expo);
         }
+
+        .tender-stage-item {
+            background-color: var(--input-bg);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 0.75rem;
+            padding: 1.05rem 1.2rem;
+            transition: border-color 0.25s ease;
+        }
+
+        .tender-stage-item:hover {
+            border-color: rgba(198, 164, 93, 0.42);
+        }
+
+        .tender-stage-pipeline {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(84px, 1fr));
+            gap: 0.5rem;
+            padding: 0.65rem 0 0.35rem;
+        }
+
+        .stage-step {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .stage-bar {
+            height: 4px;
+            border-radius: 2px;
+            background-color: rgba(148, 163, 184, 0.2);
+            transition: background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .stage-step.is-done .stage-bar {
+            background-color: var(--success-color);
+        }
+
+        .stage-step.is-active .stage-bar {
+            background: linear-gradient(90deg, var(--accent-color), var(--brass-bright));
+            box-shadow: 0 0 10px rgba(198, 164, 93, 0.45);
+        }
+
+        .stage-meta {
+            display: flex;
+            align-items: baseline;
+            gap: 0.32rem;
+            line-height: 1.2;
+        }
+
+        .stage-num {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            color: #64748B;
+        }
+
+        .stage-name {
+            font-size: 0.74rem;
+            color: #64748B;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .stage-step.is-done .stage-num {
+            color: var(--success-color);
+        }
+
+        .stage-step.is-done .stage-name {
+            color: #CBD5E1;
+        }
+
+        .stage-step.is-active .stage-num,
+        .stage-step.is-active .stage-name {
+            color: var(--brass-bright);
+            font-weight: 600;
+        }
+
+        .stage-inline-label {
+            display: block;
+            margin-top: 0.4rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.03em;
+            color: var(--brass-bright);
+        }
+
+        .stage-select-compact {
+            min-width: 146px;
+            font-size: 0.75rem;
+            padding: 0.24rem 1.75rem 0.24rem 0.55rem;
+            margin-top: 0.45rem;
+        }
+
+        .gsi-material-button {
+            -moz-user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            background-color: #FFFFFF;
+            border: 1px solid #747775;
+            border-radius: 4px;
+            box-sizing: border-box;
+            color: #1F1F1F;
+            cursor: pointer;
+            font-family: 'Roboto', 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            height: 40px;
+            letter-spacing: 0.25px;
+            outline: none;
+            overflow: hidden;
+            padding: 0 14px;
+            position: relative;
+            text-align: center;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+            vertical-align: middle;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gsi-material-button:hover {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            background-color: #F8FAFC;
+        }
+
+        .gsi-material-button .gsi-material-button-content-wrapper {
+            display: flex;
+            align-items: center;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            height: 100%;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .gsi-material-button .gsi-material-button-icon {
+            height: 18px;
+            width: 18px;
+            min-width: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-gmail-banner {
+            background-color: var(--input-bg);
+            border: 1px solid rgba(198, 164, 93, 0.28);
+            border-radius: 0.75rem;
+            padding: 1rem 1.2rem;
+        }
+
+        .admin-gmail-banner.is-connected {
+            border-color: rgba(74, 222, 128, 0.35);
+        }
     </style>
 </head>
 <body>
@@ -1138,6 +1292,7 @@
                         <h5 class="font-display fs-3 fw-bold mb-0">Publikasikan Pengadaan Baru</h5>
                     </div>
                 </div>
+                <div id="adminGmailBar" class="admin-gmail-banner mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"></div>
                 <form id="addTenderForm" class="row g-3">
                     <div class="col-md-5">
                         <label class="form-label">Nama Pengadaan</label>
@@ -1170,12 +1325,20 @@
                         <input type="date" id="tenderDeadline" class="form-control" required>
                     </div>
                     <div class="col-md-3">
+                        <label class="form-label">Tahap Awal Tender</label>
+                        <select id="tenderInitialStage" class="form-select">
+                            <option value="Publikasi" selected>1. Publikasi</option>
+                            <option value="Aanwijzing">2. Aanwijzing</option>
+                            <option value="Pemasukan">3. Pemasukan Penawaran</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
                         <label class="form-label">File RKS (PDF)</label>
                         <input type="file" id="tenderFile" class="form-control" accept="application/pdf" required>
                     </div>
-                    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2">
+                    <div class="col-md-7 d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-end gap-2">
                         <small class="text-muted">Maksimal ukuran file PDF 500 KB (atau 5 MB jika Google Drive Script terhubung).</small>
-                        <button type="submit" id="btnAddTender" class="btn btn-primary px-4">
+                        <button type="submit" id="btnAddTender" class="btn btn-primary px-4 flex-shrink-0">
                             Publish &amp; Broadcast
                         </button>
                     </div>
@@ -1285,7 +1448,7 @@
             <div class="mb-4">
                 <span class="section-kicker">Akun Mitra</span>
                 <h2 class="section-title mb-1">Portal Mitra Saya</h2>
-                <p class="text-muted small mb-0">Pantau status verifikasi perusahaan, notifikasi tender terbaru beserta batas waktunya, dan riwayat penawaran (hanya-baca).</p>
+                <p class="text-muted small mb-0">Pantau status verifikasi perusahaan, posisi tahapan tender terbaru, notifikasi resmi, dan riwayat penawaran Anda.</p>
             </div>
 
             <div class="row g-4">
@@ -1322,7 +1485,19 @@
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <div class="card h-100 mb-0">
+                    <div id="vendorTenderStagesCard" class="card p-4 mb-4">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3 pb-2 border-bottom">
+                            <div>
+                                <h6 class="font-display fs-5 fw-bold text-dark mb-0">Posisi &amp; Tahapan Tender Terkini</h6>
+                                <div class="small text-muted">Pantau progres setiap paket pengadaan dari publikasi hingga penetapan pemenang.</div>
+                            </div>
+                            <span id="vendorTenderStagesCount" class="font-mono-data small text-brass flex-shrink-0">0 Paket</span>
+                        </div>
+                        <div id="vendorTenderStagesList" class="d-flex flex-column gap-3">
+                            <div class="small text-muted">Memuat posisi tahapan tender...</div>
+                        </div>
+                    </div>
+                    <div class="card mb-0">
                         <div class="card-header border-bottom pt-4 pb-3 px-4">
                             <h6 class="font-display fs-5 fw-bold mb-0">Riwayat Penawaran &amp; Status Evaluasi</h6>
                         </div>
@@ -1634,9 +1809,20 @@
                         <hr class="flex-grow-1 opacity-25">
                     </div>
 
-                    <button type="button" id="googleSignInBtn" class="btn btn-outline-dark w-100 py-2 d-flex align-items-center justify-content-center gap-2">
-                        <i class="fab fa-google text-danger"></i>
-                        <span>Masuk dengan Google</span>
+                    <button type="button" id="googleSignInBtn" class="gsi-material-button w-100">
+                        <div class="gsi-material-button-state"></div>
+                        <div class="gsi-material-button-content-wrapper">
+                            <div class="gsi-material-button-icon">
+                                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display: block;">
+                                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                                    <path fill="none" d="M0 0h48v48H0z"></path>
+                                </svg>
+                            </div>
+                            <span class="gsi-material-button-contents">Sign in with Google</span>
+                        </div>
                     </button>
                 </div>
             </div>
@@ -1806,13 +1992,23 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6 mb-4">
+                            <div class="col-md-4 mb-4">
                                 <label class="form-label">Jadwal Aanwijzing (Opsional)</label>
                                 <input type="date" id="editTenderAanwijzing" class="form-control">
                             </div>
-                            <div class="col-md-6 mb-4">
+                            <div class="col-md-4 mb-4">
                                 <label class="form-label">Batas Waktu (Deadline)</label>
                                 <input type="date" id="editTenderDeadline" class="form-control" required>
+                            </div>
+                            <div class="col-md-4 mb-4">
+                                <label class="form-label">Tahap Pengadaan</label>
+                                <select id="editTenderStage" class="form-select">
+                                    <option value="Publikasi">1. Publikasi</option>
+                                    <option value="Aanwijzing">2. Aanwijzing</option>
+                                    <option value="Pemasukan">3. Pemasukan</option>
+                                    <option value="Evaluasi">4. Evaluasi</option>
+                                    <option value="Penetapan">5. Penetapan</option>
+                                </select>
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100 py-3">Simpan Perubahan</button>
@@ -1968,6 +2164,84 @@
         </div>
     </div>
 
+    <!-- Modal Broadcast Email Rekanan (Admin) -->
+    <div class="modal fade" id="broadcastEmailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <span class="section-kicker mb-1">Notifikasi Email Rekanan</span>
+                        <h5 class="modal-title-serif fs-4 fw-bold text-dark mb-0">Kirim Pemberitahuan ke Pendaftar</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="broadcastTenderId">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Paket Tender</label>
+                            <input type="text" id="broadcastTenderTitle" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Jenis Informasi</label>
+                            <select id="broadcastNotifType" class="form-select">
+                                <option value="new">Tender Baru</option>
+                                <option value="stage_update">Pembaruan Tahap</option>
+                                <option value="reminder">Pengingat Deadline</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Target Penerima</label>
+                            <select id="broadcastAudience" class="form-select">
+                                <option value="verified" selected>Mitra Terverifikasi</option>
+                                <option value="all">Semua Terdaftar</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="broadcastRecipientMeta" class="alert alert-info small mb-3"></div>
+                    <div class="mb-3">
+                        <label class="form-label">Subjek Email</label>
+                        <input type="text" id="broadcastSubject" class="form-control" maxlength="200">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Isi Pesan Broadcast</label>
+                        <textarea id="broadcastBody" class="form-control" rows="6"></textarea>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button type="button" id="btnSendBroadcastGmailApi" class="btn btn-primary btn-sm px-3">
+                            <i class="fas fa-paper-plane me-1"></i>Kirim ke Masing-Masing Inbox (Gmail)
+                        </button>
+                        <button type="button" id="btnSendBroadcastScript" class="btn btn-success btn-sm px-3 d-none">
+                            <i class="fas fa-server me-1"></i>Kirim via Server Script
+                        </button>
+                        <a id="btnOpenGmailCompose" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm px-3">
+                            <i class="fab fa-google me-1"></i>Buka Gmail Web (BCC)
+                        </a>
+                        <a id="btnOpenMailtoCompose" href="#" class="btn btn-outline-dark btn-sm px-3">
+                            <i class="fas fa-envelope me-1"></i>Aplikasi Email (mailto)
+                        </a>
+                        <button type="button" id="btnCopyBroadcastContent" class="btn btn-outline-dark btn-sm px-3">
+                            <i class="far fa-copy me-1"></i>Salin Email &amp; Pesan
+                        </button>
+                    </div>
+                    <details class="mt-3 pt-3 border-top small text-muted">
+                        <summary class="fw-semibold text-dark" style="cursor: pointer;">
+                            Panduan Aktifkan Push Email Otomatis 100% Gratis (Google Apps Script)
+                        </summary>
+                        <div class="mt-2">
+                            <p class="mb-2">Agar tombol <strong>Publish &amp; Broadcast</strong> dan panel ini mengirim email secara otomatis di latar belakang tanpa membuka Gmail manual (kuota gratis Gmail 100–1.500 email/hari):</p>
+                            <ol class="ps-3 mb-2">
+                                <li>Buka <strong>script.google.com</strong> dengan akun Gmail panitia, buat proyek baru, lalu tempel handler <code>doPost(e)</code> yang memanggil <code>GmailApp.sendEmail(Session.getActiveUser().getEmail(), data.subject, data.body, { bcc: data.emails.join(',') })</code> saat <code>data.action === 'broadcast'</code>.</li>
+                                <li>Klik <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+                                <li>Atur URL Web App tersebut sebagai environment variable server <code>GDRIVE_SCRIPT_URL</code> dan restart layanan.</li>
+                            </ol>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Container -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
         <div id="appToast" class="toast align-items-center border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
@@ -2100,6 +2374,312 @@
             const now = new Date();
             const tzOffset = now.getTimezoneOffset() * 60000;
             return new Date(now.getTime() - tzOffset).toISOString().split('T')[0];
+        }
+
+        const TENDER_STAGES = [
+            { key: 'Publikasi', short: 'Publikasi', label: '1. Publikasi' },
+            { key: 'Aanwijzing', short: 'Aanwijzing', label: '2. Aanwijzing' },
+            { key: 'Pemasukan', short: 'Pemasukan', label: '3. Pemasukan' },
+            { key: 'Evaluasi', short: 'Evaluasi', label: '4. Evaluasi' },
+            { key: 'Penetapan', short: 'Penetapan', label: '5. Penetapan' }
+        ];
+        const VALID_STAGE_KEYS = new Set(TENDER_STAGES.map(s => s.key));
+
+        function resolveTenderStage(tender) {
+            if (tender?.winner) return 'Penetapan';
+            if (tender?.stage && VALID_STAGE_KEYS.has(tender.stage)) return tender.stage;
+            const today = getTodayIsoDate();
+            if (tender?.deadline && today > tender.deadline) return 'Evaluasi';
+            if (tender?.aanwijzingDate && today === tender.aanwijzingDate) return 'Aanwijzing';
+            return 'Publikasi';
+        }
+
+        function createStagePipelineElement(currentStageKey) {
+            const activeIdx = Math.max(0, TENDER_STAGES.findIndex(s => s.key === currentStageKey));
+            const scrollWrap = document.createElement('div');
+            scrollWrap.className = 'overflow-x-auto';
+
+            const grid = document.createElement('div');
+            grid.className = 'tender-stage-pipeline';
+
+            TENDER_STAGES.forEach((step, idx) => {
+                const stepEl = document.createElement('div');
+                let stateClass = 'is-upcoming';
+                if (idx < activeIdx) stateClass = 'is-done';
+                else if (idx === activeIdx) stateClass = 'is-active';
+                stepEl.className = `stage-step ${stateClass}`;
+
+                const bar = document.createElement('div');
+                bar.className = 'stage-bar';
+
+                const meta = document.createElement('div');
+                meta.className = 'stage-meta';
+
+                const numEl = document.createElement('span');
+                numEl.className = 'stage-num';
+                numEl.textContent = `0${idx + 1}`;
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'stage-name';
+                nameEl.textContent = step.short;
+
+                meta.append(numEl, nameEl);
+                stepEl.append(bar, meta);
+                grid.appendChild(stepEl);
+            });
+
+            scrollWrap.appendChild(grid);
+            return scrollWrap;
+        }
+
+        const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.send'];
+        let gmailAccessToken = null;
+        let gmailTokenOwnerUid = null;
+        let isConnectingGmail = false;
+
+        function getVendorRecipients(audience = 'verified') {
+            const byEmail = new Map();
+            vendorsCache.forEach(v => {
+                if (audience === 'verified' && v.verified !== true) return;
+                const em = String(v.email || '').trim().toLowerCase();
+                if (em && em !== '-' && em.includes('@') && !byEmail.has(em)) {
+                    byEmail.set(em, {
+                        email: em,
+                        namaPerusahaan: String(v.namaPerusahaan || 'Mitra Rekanan').trim()
+                    });
+                }
+            });
+            return Array.from(byEmail.values());
+        }
+
+        function getVendorEmailList(audience = 'verified') {
+            return getVendorRecipients(audience).map(r => r.email);
+        }
+
+        function sanitizeHeaderValue(val) {
+            return String(val || '').replace(/[\r\n]+/g, ' ').trim();
+        }
+
+        function encodeMimeHeaderUtf8(text) {
+            const clean = sanitizeHeaderValue(text);
+            const bytes = new TextEncoder().encode(clean);
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return `=?UTF-8?B?${btoa(bin)}?=`;
+        }
+
+        function toBase64UrlUtf8(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function buildRawGmailMessage({ to, fromEmail = '', subject, body }) {
+            const safeTo = sanitizeHeaderValue(to);
+            const safeFrom = sanitizeHeaderValue(fromEmail);
+            const headers = [
+                `To: ${safeTo}`,
+                ...(safeFrom ? [`From: "PT Bidakara Indah Sejahtera" <${safeFrom}>`] : []),
+                `Subject: ${encodeMimeHeaderUtf8(subject)}`,
+                'MIME-Version: 1.0',
+                'Content-Type: text/plain; charset="UTF-8"',
+                'Content-Transfer-Encoding: 8bit',
+                '',
+                String(body || '')
+            ];
+            return toBase64UrlUtf8(headers.join('\r\n'));
+        }
+
+        function createGoogleButtonElement(labelText) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'gsi-material-button flex-shrink-0';
+            btn.innerHTML = `
+                <div class="gsi-material-button-state"></div>
+                <div class="gsi-material-button-content-wrapper">
+                    <div class="gsi-material-button-icon">
+                        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display: block;">
+                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                            <path fill="none" d="M0 0h48v48H0z"></path>
+                        </svg>
+                    </div>
+                    <span class="gsi-material-button-contents"></span>
+                </div>
+            `;
+            btn.querySelector('.gsi-material-button-contents').textContent = labelText;
+            return btn;
+        }
+
+        function hasActiveGmailToken() {
+            return Boolean(gmailAccessToken && currentUser && gmailTokenOwnerUid === currentUser.uid);
+        }
+
+        function renderAdminGmailBar() {
+            const bar = document.getElementById('adminGmailBar');
+            if (!bar) return;
+            bar.replaceChildren();
+            if (!isAdminUser || !currentUser) return;
+
+            const connected = hasActiveGmailToken();
+            bar.classList.toggle('is-connected', connected);
+
+            const info = document.createElement('div');
+            const title = document.createElement('div');
+            title.className = `fw-semibold small ${connected ? 'text-success' : 'text-brass'}`;
+            title.textContent = connected
+                ? `Gmail Pengirim Aktif (${currentUser.email}) — Kirim langsung ke inbox mitra terverifikasi`
+                : 'Hubungkan Gmail Pengirim (Gratis) untuk Kirim Email Otomatis ke Mitra Terverifikasi';
+
+            const sub = document.createElement('div');
+            sub.className = 'small text-muted mt-1';
+            sub.textContent = connected
+                ? 'Setiap kali Anda Publish & Broadcast atau Update Tender, email masuk ke masing-masing mitra terverifikasi setelah Anda konfirmasi.'
+                : 'Klik tombol di samping sekali per sesi agar setiap Publish & Update tender dapat mengirim email langsung ke masing-masing mitra terverifikasi.';
+            info.append(title, sub);
+
+            const actionWrap = document.createElement('div');
+            actionWrap.className = 'flex-shrink-0';
+            if (connected) {
+                const reconnectBtn = document.createElement('button');
+                reconnectBtn.type = 'button';
+                reconnectBtn.className = 'btn btn-outline-dark btn-sm px-3';
+                reconnectBtn.textContent = 'Segarkan Izin Gmail';
+                reconnectBtn.addEventListener('click', () => connectAdminGmail());
+                actionWrap.appendChild(reconnectBtn);
+            } else {
+                const gsiBtn = createGoogleButtonElement('Sign in with Google');
+                gsiBtn.id = 'btnConnectAdminGmail';
+                gsiBtn.title = 'Hubungkan Gmail untuk kirim email otomatis ke mitra terverifikasi';
+                gsiBtn.addEventListener('click', () => connectAdminGmail());
+                actionWrap.appendChild(gsiBtn);
+            }
+            bar.append(info, actionWrap);
+        }
+
+        async function connectAdminGmail() {
+            if (!isAdminUser || !currentUser) return null;
+            isConnectingGmail = true;
+            try {
+                const provider = new GoogleAuthProvider();
+                GMAIL_SCOPES.forEach(scope => provider.addScope(scope));
+                provider.setCustomParameters({
+                    prompt: 'consent',
+                    login_hint: currentUser.email || ADMIN_EMAIL
+                });
+                const result = await signInWithPopup(auth, provider);
+                const cred = typeof GoogleAuthProvider.credentialFromResult === 'function'
+                    ? GoogleAuthProvider.credentialFromResult(result)
+                    : null;
+                if (!cred?.accessToken) {
+                    throw new Error('Izin kirim Gmail tidak diberikan atau token tidak tersedia.');
+                }
+                gmailAccessToken = cred.accessToken;
+                gmailTokenOwnerUid = result.user?.uid || currentUser.uid;
+                renderAdminGmailBar();
+                showToast('Gmail berhasil terhubung! Siap mengirim email ke mitra terverifikasi.', 'success');
+                return gmailAccessToken;
+            } catch (err) {
+                const msg = err?.code === 'auth/popup-blocked'
+                    ? 'Jendela popup Google diblokir browser. Klik tombol "Sign in with Google" pada panel di atas.'
+                    : getAuthErrorMessage(err);
+                showToast(msg, 'warning');
+                return null;
+            } finally {
+                isConnectingGmail = false;
+            }
+        }
+
+        async function sendPersonalizedGmailToVerifiedVendors({ recipients, subject, buildBodyForVendor }) {
+            if (!hasActiveGmailToken()) {
+                return { sentCount: 0, failed: recipients.map(r => r.email), authExpired: true };
+            }
+            let sentCount = 0;
+            const failed = [];
+            let authExpired = false;
+            const fromEmail = currentUser?.email || '';
+
+            const chunkSize = 3;
+            for (let i = 0; i < recipients.length; i += chunkSize) {
+                if (authExpired) break;
+                const chunk = recipients.slice(i, i + chunkSize);
+                await Promise.all(chunk.map(async (recipient) => {
+                    try {
+                        const bodyText = buildBodyForVendor(recipient);
+                        const raw = buildRawGmailMessage({
+                            to: recipient.email,
+                            fromEmail,
+                            subject,
+                            body: bodyText
+                        });
+                        const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+                            method: 'POST',
+                            headers: {
+                                Authorization: `Bearer ${gmailAccessToken}`,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ raw })
+                        });
+                        if (res.status === 401 || res.status === 403) {
+                            authExpired = true;
+                            failed.push(recipient.email);
+                            return;
+                        }
+                        if (!res.ok) {
+                            failed.push(recipient.email);
+                            return;
+                        }
+                        sentCount += 1;
+                    } catch {
+                        failed.push(recipient.email);
+                    }
+                }));
+            }
+
+            if (authExpired) {
+                gmailAccessToken = null;
+                gmailTokenOwnerUid = null;
+                renderAdminGmailBar();
+            }
+
+            return { sentCount, failed, authExpired };
+        }
+
+        function buildGmailComposeUrl({ bccList, subject, body }) {
+            const base = 'https://mail.google.com/mail/?view=cm&fs=1';
+            const fullUrl = `${base}&bcc=${encodeURIComponent(bccList.join(','))}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            if (fullUrl.length <= 1950) {
+                return { url: fullUrl, bccTruncated: false };
+            }
+            return {
+                url: `${base}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+                bccTruncated: true
+            };
+        }
+
+        async function sendEmailViaAppsScript({ emails, subject, body, tenderId = '' }) {
+            if (!GDRIVE_SCRIPT_URL || !emails || emails.length === 0) {
+                return { ok: false, reason: 'not_configured' };
+            }
+            try {
+                const res = await fetch(GDRIVE_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'broadcast',
+                        tenderId,
+                        emails,
+                        subject,
+                        body
+                    })
+                });
+                if (!res.ok) return { ok: false, reason: 'http_error' };
+                return { ok: true };
+            } catch {
+                return { ok: false, reason: 'network_error' };
+            }
         }
 
         const runtimeConfig = await fetch('/api/config')
@@ -2559,6 +3139,8 @@
             vendorEls.forEach(el => {
                 el.style.setProperty('display', showVendorPortal ? 'block' : 'none', 'important');
             });
+
+            renderAdminGmailBar();
         }
 
         function setProposalFormEnabled(enabled) {
@@ -2743,6 +3325,140 @@
             notice.appendChild(span);
         }
 
+        function renderVendorTenderStagesTracker() {
+            const listWrap = document.getElementById('vendorTenderStagesList');
+            const countBadge = document.getElementById('vendorTenderStagesCount');
+            if (!listWrap) return;
+            listWrap.replaceChildren();
+
+            if (!currentUser || isAdminUser) {
+                if (countBadge) countBadge.textContent = '0 Paket';
+                return;
+            }
+
+            if (!currentUser.emailVerified) {
+                if (countBadge) countBadge.textContent = 'Menunggu Verifikasi';
+                const info = document.createElement('div');
+                info.className = 'small text-muted';
+                info.textContent = 'Verifikasi email Anda terlebih dahulu untuk memantau posisi tahapan tender terkini.';
+                listWrap.appendChild(info);
+                return;
+            }
+
+            if (tendersCache.length === 0) {
+                if (countBadge) countBadge.textContent = '0 Paket';
+                const empty = document.createElement('div');
+                empty.className = 'small text-muted';
+                empty.textContent = 'Belum ada pengumuman tender yang dipublikasikan.';
+                listWrap.appendChild(empty);
+                return;
+            }
+
+            const today = getTodayIsoDate();
+            const proposalByTender = new Map(myProposalsCache.map(p => [p.tenderId, p]));
+            const activeCount = tendersCache.filter(t => !t.winner && today <= t.deadline).length;
+            if (countBadge) {
+                countBadge.textContent = `${activeCount} Aktif · ${tendersCache.length} Total`;
+            }
+
+            const prioritizedTenders = [...tendersCache].sort((a, b) => {
+                const aClosed = Boolean(a.winner) || today > a.deadline;
+                const bClosed = Boolean(b.winner) || today > b.deadline;
+                if (aClosed !== bClosed) return aClosed ? 1 : -1;
+                return (a.deadline || '').localeCompare(b.deadline || '');
+            }).slice(0, 8);
+
+            prioritizedTenders.forEach(t => {
+                const stageKey = resolveTenderStage(t);
+                const isClosed = Boolean(t.winner) || today > t.deadline;
+                const myProp = proposalByTender.get(t.id);
+
+                const item = document.createElement('div');
+                item.className = 'tender-stage-item';
+
+                const topRow = document.createElement('div');
+                topRow.className = 'd-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-2 mb-2';
+
+                const titleBlock = document.createElement('div');
+                const titleEl = document.createElement('div');
+                titleEl.className = 'fw-bold text-dark';
+                titleEl.textContent = t.name || 'Pengadaan Tanpa Nama';
+                const subMeta = document.createElement('div');
+                subMeta.className = 'small text-muted font-mono-data mt-1';
+                subMeta.style.fontSize = '0.74rem';
+                const parts = [t.category || 'Umum', `Batas: ${t.deadline || '-'}`];
+                if (t.aanwijzingDate) parts.push(`Aanwijzing: ${t.aanwijzingDate}`);
+                subMeta.textContent = parts.join(' · ');
+                titleBlock.append(titleEl, subMeta);
+
+                const rightMeta = document.createElement('div');
+                rightMeta.className = 'd-flex flex-column align-items-sm-end gap-1 flex-shrink-0';
+                const statusEl = document.createElement('span');
+                statusEl.className = `status-tag ${isClosed ? 'status-tag-closed' : 'status-tag-open'}`;
+                statusEl.textContent = isClosed ? 'Closed' : 'Open';
+                const stageLabelEl = document.createElement('span');
+                stageLabelEl.className = 'font-mono-data text-brass';
+                stageLabelEl.style.fontSize = '0.73rem';
+                stageLabelEl.textContent = `Tahap: ${stageKey}`;
+                rightMeta.append(statusEl, stageLabelEl);
+
+                topRow.append(titleBlock, rightMeta);
+
+                const pipelineEl = createStagePipelineElement(stageKey);
+
+                const bottomRow = document.createElement('div');
+                bottomRow.className = 'd-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-2 pt-2 border-top';
+
+                const participationEl = document.createElement('div');
+                participationEl.className = 'small';
+                if (myProp) {
+                    participationEl.classList.add('text-success', 'fw-semibold');
+                    participationEl.textContent = `Penawaran Anda: ${myProp.status || 'Dikirim'} (${formatRupiah(myProp.bidAmount)})`;
+                } else if (t.winner) {
+                    participationEl.classList.add('text-muted');
+                    participationEl.textContent = `Pemenang ditetapkan: ${t.winner}`;
+                } else if (isClosed) {
+                    participationEl.classList.add('text-muted');
+                    participationEl.textContent = 'Batas pengajuan penawaran telah berakhir.';
+                } else if (currentVendorProfile?.verified) {
+                    participationEl.classList.add('text-brass');
+                    participationEl.textContent = 'Belum mengajukan penawaran — tersedia untuk diikuti.';
+                } else {
+                    participationEl.classList.add('text-muted');
+                    participationEl.textContent = 'Menunggu verifikasi Admin untuk mengajukan penawaran.';
+                }
+
+                const btnGroup = document.createElement('div');
+                btnGroup.className = 'd-flex flex-wrap gap-2 flex-shrink-0';
+
+                const detailBtn = document.createElement('button');
+                detailBtn.type = 'button';
+                detailBtn.className = 'btn btn-outline-dark btn-sm px-2';
+                detailBtn.textContent = 'Detail & Q&A';
+                detailBtn.addEventListener('click', () => openTenderDetail(t));
+                btnGroup.appendChild(detailBtn);
+
+                if (!isClosed && !myProp && currentVendorProfile?.verified) {
+                    const bidBtn = document.createElement('button');
+                    bidBtn.type = 'button';
+                    bidBtn.className = 'btn btn-primary btn-sm px-3';
+                    bidBtn.textContent = 'Ajukan Penawaran';
+                    bidBtn.addEventListener('click', () => {
+                        const propSelect = document.getElementById('propTenderSelect');
+                        if (propSelect && Array.from(propSelect.options).some(o => o.value === t.id)) {
+                            propSelect.value = t.id;
+                        }
+                        document.getElementById('submit-proposal')?.scrollIntoView({ behavior: 'smooth' });
+                    });
+                    btnGroup.appendChild(bidBtn);
+                }
+
+                bottomRow.append(participationEl, btnGroup);
+                item.append(topRow, pipelineEl, bottomRow);
+                listWrap.appendChild(item);
+            });
+        }
+
         function renderVendorPortal() {
             const summary = document.getElementById('vendorProfileSummary');
             const notifWrap = document.getElementById('vendorNotificationsList');
@@ -2751,6 +3467,7 @@
             summary.replaceChildren();
             notifWrap.replaceChildren();
             tbody.replaceChildren();
+            renderVendorTenderStagesTracker();
 
             if (!currentUser || isAdminUser) {
                 if (selfEditBtn) selfEditBtn.classList.add('d-none');
@@ -2867,7 +3584,8 @@
                 const notifTypeLabels = {
                     new: 'Tender Baru',
                     extended: 'Perpanjangan Batas',
-                    winner: 'Penetapan Pemenang'
+                    winner: 'Penetapan Pemenang',
+                    stage_update: 'Pembaruan Tahap'
                 };
                 notificationsCache.slice(0, 6).forEach(n => {
                     const item = document.createElement('div');
@@ -3105,7 +3823,26 @@
                 const stIcon = document.createElement('i');
                 stIcon.className = isClosed ? 'fas fa-lock' : 'fas fa-check-circle';
                 statusEl.append(stIcon, document.createTextNode(isClosed ? 'Closed' : 'Active'));
-                tdStatus.appendChild(statusEl);
+                const currentStage = resolveTenderStage(d);
+                const stageLine = document.createElement('span');
+                stageLine.className = 'stage-inline-label';
+                stageLine.textContent = `Tahap: ${currentStage}`;
+                tdStatus.append(statusEl, stageLine);
+
+                if (isAdminUser) {
+                    const stageSelect = document.createElement('select');
+                    stageSelect.className = 'form-select form-select-sm stage-select-compact';
+                    stageSelect.setAttribute('aria-label', `Tahap ${d.name}`);
+                    TENDER_STAGES.forEach(st => {
+                        const opt = document.createElement('option');
+                        opt.value = st.key;
+                        opt.textContent = st.label;
+                        if (st.key === currentStage) opt.selected = true;
+                        stageSelect.appendChild(opt);
+                    });
+                    stageSelect.addEventListener('change', (ev) => updateTenderStage(d, ev.target.value, stageSelect));
+                    tdStatus.appendChild(stageSelect);
+                }
 
                 const tdAction = document.createElement('td');
                 tdAction.className = 'text-center pe-4';
@@ -3131,6 +3868,15 @@
                 }
 
                 if (isAdminUser) {
+                    const emailBtn = document.createElement('button');
+                    emailBtn.type = 'button';
+                    emailBtn.className = 'btn btn-light btn-sm ms-1 text-brass border';
+                    emailBtn.title = 'Broadcast Email ke Pendaftar';
+                    const mailIcon = document.createElement('i');
+                    mailIcon.className = 'fas fa-envelope';
+                    emailBtn.appendChild(mailIcon);
+                    emailBtn.addEventListener('click', () => openBroadcastEmailModal(d));
+
                     const editBtn = document.createElement('button');
                     editBtn.type = 'button';
                     editBtn.className = 'btn btn-light btn-sm ms-1 text-primary border';
@@ -3158,7 +3904,7 @@
                     delBtn.appendChild(delIcon);
                     delBtn.addEventListener('click', () => deleteTender(d.id, d.name));
 
-                    tdAction.append(editBtn, extendBtn, delBtn);
+                    tdAction.append(emailBtn, editBtn, extendBtn, delBtn);
                 }
 
                 tr.append(tdNo, tdInfo, tdDeadline, tdStatus, tdAction);
@@ -4123,6 +4869,7 @@
                 });
                 renderTendersTable();
                 renderAdminDashboard();
+                renderVendorPortal();
             } catch (error) {
                 handleFirestoreError(error, OperationType.LIST, path);
             }
@@ -4385,6 +5132,7 @@
                 await updateDoc(doc(db, 'tenders', proposal.tenderId), {
                     winner: proposal.vendorName,
                     winnerUid: proposal.vendorUid,
+                    stage: 'Penetapan',
                     deadline: yesterdayString,
                     updatedAt: serverTimestamp()
                 });
@@ -4409,9 +5157,63 @@
                 await logAuditEvent('Tetapkan Pemenang', 'tender', `${proposal.tenderName} -> ${proposal.vendorName}`);
                 showToast(`Selamat! ${proposal.vendorName} telah ditetapkan sebagai pemenang.`, 'success');
                 await Promise.all([loadTenders(), loadProposals()]);
+                const updatedTender = tendersCache.find(t => t.id === proposal.tenderId) || {
+                    id: proposal.tenderId,
+                    name: proposal.tenderName,
+                    desc: `Pemenang pengadaan ditetapkan: ${proposal.vendorName}`,
+                    winner: proposal.vendorName,
+                    stage: 'Penetapan',
+                    deadline: yesterdayString
+                };
+                await promptAndSendTenderEmail({
+                    tender: updatedTender,
+                    notifType: 'winner',
+                    summaryTitle: 'Kirim Pengumuman Pemenang ke Mitra Terverifikasi'
+                });
             } catch (error) {
                 showToast('Gagal menetapkan pemenang tender.', 'danger');
                 handleFirestoreError(error, OperationType.UPDATE, `tenders/${proposal.tenderId}`);
+            }
+        }
+
+        async function updateTenderStage(tender, nextStage, selectEl = null) {
+            if (!isAdminUser || !VALID_STAGE_KEYS.has(nextStage)) return;
+            if (selectEl) selectEl.disabled = true;
+            try {
+                await updateDoc(doc(db, 'tenders', tender.id), {
+                    stage: nextStage,
+                    updatedAt: serverTimestamp()
+                });
+                const safeTitle = (tender.name || 'Pengadaan').trim();
+                const paddedTitle = (safeTitle.length >= 3 ? safeTitle : `${safeTitle} Tender`).slice(0, 200);
+                try {
+                    await addDoc(collection(db, 'tender_notifications'), {
+                        tenderId: tender.id,
+                        tenderName: paddedTitle,
+                        tenderDesc: `Posisi pengadaan kini berada pada tahap: ${nextStage}.`.slice(0, 1000),
+                        deadline: tender.deadline || getTodayIsoDate(),
+                        notifType: 'stage_update',
+                        recipientCount: vendorsCache.length || 0,
+                        deliveryMethod: 'portal_only',
+                        createdAt: serverTimestamp()
+                    });
+                } catch {
+                    // Non-blocking notification
+                }
+                await logAuditEvent('Ubah Tahap Tender', 'tender', `${paddedTitle} -> ${nextStage}`);
+                showToast(`Tahap tender diperbarui ke "${nextStage}" dan disiarkan ke Portal Mitra.`, 'success');
+                await loadTenders();
+                await promptAndSendTenderEmail({
+                    tender: { ...tender, stage: nextStage },
+                    notifType: 'stage_update',
+                    summaryTitle: 'Kirim Pembaruan Tahap ke Mitra Terverifikasi'
+                });
+            } catch (error) {
+                showToast('Gagal memperbarui tahap tender.', 'danger');
+                if (selectEl) selectEl.value = resolveTenderStage(tender);
+                handleFirestoreError(error, OperationType.UPDATE, `tenders/${tender.id}`);
+            } finally {
+                if (selectEl) selectEl.disabled = false;
             }
         }
 
@@ -4423,6 +5225,8 @@
             document.getElementById('editTenderHps').value = Number(tender.hpsAmount) > 0 ? String(tender.hpsAmount) : '';
             document.getElementById('editTenderAanwijzing').value = tender.aanwijzingDate || '';
             document.getElementById('editTenderDeadline').value = tender.deadline || '';
+            const stageSelect = document.getElementById('editTenderStage');
+            if (stageSelect) stageSelect.value = resolveTenderStage(tender);
             bootstrap.Modal.getOrCreateInstance(document.getElementById('editTenderModal')).show();
         }
 
@@ -4653,11 +5457,13 @@
 
             const metaEl = document.getElementById('detailTenderMeta');
             metaEl.replaceChildren();
+            const currentStage = resolveTenderStage(tender);
             const metaItems = [
                 ['Kategori Bidang', tender.category || 'Umum'],
                 ['Estimasi HPS', Number(tender.hpsAmount) > 0 ? formatRupiah(tender.hpsAmount) : 'Tidak dicantumkan'],
                 ['Jadwal Aanwijzing', tender.aanwijzingDate || 'Sesuai dokumen RKS'],
                 ['Batas Waktu', tender.deadline || '-'],
+                ['Tahap Saat Ini', currentStage],
                 ['Status', isClosed ? 'Closed' : 'Active']
             ];
             metaItems.forEach(([lbl, val]) => {
@@ -4673,6 +5479,10 @@
                 col.append(k, v);
                 metaEl.appendChild(col);
             });
+            const stageWrapCol = document.createElement('div');
+            stageWrapCol.className = 'col-12 mt-2 pt-2 border-top';
+            stageWrapCol.appendChild(createStagePipelineElement(currentStage));
+            metaEl.appendChild(stageWrapCol);
 
             const winnerWrap = document.getElementById('detailTenderWinnerWrap');
             if (tender.winner) {
@@ -5045,7 +5855,19 @@
             try {
                 setLoginModalAlert('');
                 const provider = new GoogleAuthProvider();
-                await signInWithPopup(auth, provider);
+                const emailHint = (document.getElementById('loginEmail')?.value || '').trim().toLowerCase();
+                if (emailHint === ADMIN_EMAIL) {
+                    GMAIL_SCOPES.forEach(s => provider.addScope(s));
+                    provider.setCustomParameters({ login_hint: ADMIN_EMAIL });
+                }
+                const res = await signInWithPopup(auth, provider);
+                const cred = typeof GoogleAuthProvider.credentialFromResult === 'function'
+                    ? GoogleAuthProvider.credentialFromResult(res)
+                    : null;
+                if (cred?.accessToken && (res.user?.email || '').toLowerCase() === ADMIN_EMAIL) {
+                    gmailAccessToken = cred.accessToken;
+                    gmailTokenOwnerUid = res.user.uid;
+                }
                 bootstrap.Modal.getInstance(document.getElementById('loginModal'))?.hide();
                 showToast('Berhasil masuk dengan akun Google.', 'success');
             } catch (err) {
@@ -5055,6 +5877,8 @@
 
         document.getElementById('logoutBtn').addEventListener('click', async () => {
             try {
+                gmailAccessToken = null;
+                gmailTokenOwnerUid = null;
                 clearPendingVendorDraft();
                 await signOut(auth);
                 showToast('Anda telah keluar dari sistem.', 'dark');
@@ -5067,50 +5891,509 @@
             bootstrap.Modal.getOrCreateInstance(document.getElementById('adminAddVendorModal')).show();
         });
 
-        function renderBroadcastSummary({ tenderName, tenderDesc, deadline, emailList, sentViaScript }) {
+        function composeBroadcastTemplate(tender, notifType = 'new', recipientName = 'Bapak/Ibu Mitra') {
+            const stage = resolveTenderStage(tender);
+            const tName = tender.name || 'Pengadaan Baru';
+            const tDesc = tender.desc || '-';
+            const tDeadline = tender.deadline || '-';
+            const portalUrl = window.location.origin;
+            const greeting = `Yth. ${recipientName || 'Bapak/Ibu Mitra PT Bidakara Indah Sejahtera'},`;
+
+            if (notifType === 'winner') {
+                return {
+                    subject: `PENETAPAN PEMENANG TENDER: ${tName}`,
+                    body: [
+                        greeting,
+                        '',
+                        'Panitia Pengadaan PT Bidakara Indah Sejahtera telah menetapkan hasil pengadaan untuk paket berikut:',
+                        `- Nama Pengadaan: ${tName}`,
+                        `- Tahap Saat Ini: ${stage}`,
+                        `- Pemenang Ditetapkan: ${tender.winner || '-'}`,
+                        '',
+                        `Detail pengumuman resmi dapat dilihat pada Portal E-Procurement di ${portalUrl}.`,
+                        '',
+                        'Terima kasih atas partisipasi Anda.',
+                        'Tim Pengadaan PT Bidakara Indah Sejahtera'
+                    ].join('\n')
+                };
+            }
+            if (notifType === 'extended') {
+                return {
+                    subject: `PERPANJANGAN BATAS WAKTU (${tDeadline}): ${tName}`,
+                    body: [
+                        greeting,
+                        '',
+                        'Kami informasikan bahwa batas waktu pengajuan penawaran pada paket tender berikut telah diperpanjang:',
+                        `- Nama Pengadaan: ${tName}`,
+                        `- Tahap Saat Ini: ${stage}`,
+                        `- Batas Waktu Baru: ${tDeadline}`,
+                        '',
+                        `Silakan akses Portal E-Procurement di ${portalUrl} untuk melengkapi atau memperbarui dokumen penawaran Anda sebelum ${tDeadline}.`,
+                        '',
+                        'Hormat kami,',
+                        'Tim Pengadaan PT Bidakara Indah Sejahtera'
+                    ].join('\n')
+                };
+            }
+            if (notifType === 'stage_update') {
+                return {
+                    subject: `PEMBARUAN TENDER (${stage.toUpperCase()}): ${tName}`,
+                    body: [
+                        greeting,
+                        '',
+                        'Terdapat pembaruan informasi / tahapan pengadaan dari Panitia PT Bidakara Indah Sejahtera:',
+                        `- Nama Pengadaan: ${tName}`,
+                        `- Kategori Bidang: ${tender.category || 'Umum'}`,
+                        `- Tahap Saat Ini: ${stage}`,
+                        `- Keterangan: ${tDesc}`,
+                        `- Batas Waktu: ${tDeadline}`,
+                        '',
+                        `Silakan buka Portal E-Procurement (${portalUrl}) untuk meninjau pembaruan dan dokumen RKS terbaru.`,
+                        '',
+                        'Hormat kami,',
+                        'Tim Pengadaan PT Bidakara Indah Sejahtera'
+                    ].join('\n')
+                };
+            }
+            if (notifType === 'reminder') {
+                return {
+                    subject: `PENGINGAT BATAS WAKTU (${tDeadline}): ${tName}`,
+                    body: [
+                        greeting,
+                        '',
+                        `Mengingatkan bahwa pengajuan penawaran untuk tender "${tName}" (Tahap: ${stage}) akan berakhir pada ${tDeadline}.`,
+                        '',
+                        `Silakan unggah dokumen penawaran Anda sebelum batas waktu berakhir melalui ${portalUrl}.`,
+                        '',
+                        'Hormat kami,',
+                        'Tim Pengadaan PT Bidakara Indah Sejahtera'
+                    ].join('\n')
+                };
+            }
+            return {
+                subject: `TENDER BARU: ${tName} (Batas Waktu: ${tDeadline})`,
+                body: [
+                    greeting,
+                    '',
+                    'Pengumuman tender baru telah dibuka oleh PT Bidakara Indah Sejahtera:',
+                    `- Nama Pengadaan: ${tName}`,
+                    `- Kategori Bidang: ${tender.category || 'Umum'}`,
+                    `- Tahap Saat Ini: ${stage}`,
+                    `- Deskripsi: ${tDesc}`,
+                    `- Batas Waktu (Deadline): ${tDeadline}`,
+                    '',
+                    `Silakan buka Portal E-Procurement (${portalUrl}) dan masuk dengan akun mitra Anda untuk mengunduh RKS serta mengirim penawaran sebelum ${tDeadline}.`,
+                    '',
+                    'Hormat kami,',
+                    'Tim Pengadaan PT Bidakara Indah Sejahtera'
+                ].join('\n')
+            };
+        }
+
+        async function promptAndSendTenderEmail({ tender, notifType = 'new', summaryTitle = 'Kirim Email ke Mitra Terverifikasi' }) {
+            if (!isAdminUser || !currentUser || !tender) {
+                return { sentCount: 0, totalVerified: 0, skipped: true };
+            }
+            if (vendorsCache.length === 0) {
+                await loadVendors();
+            }
+            const verifiedRecipients = getVendorRecipients('verified');
+            if (verifiedRecipients.length === 0) {
+                showToast('Belum ada mitra berstatus Verified dengan email valid untuk dikirimi email.', 'warning');
+                return { sentCount: 0, totalVerified: 0, skipped: true };
+            }
+
+            const sampleList = verifiedRecipients.slice(0, 4).map(r => r.email).join(', ');
+            const extraCount = verifiedRecipients.length > 4 ? ` (+${verifiedRecipients.length - 4} lainnya)` : '';
+            const tplPreview = composeBroadcastTemplate(tender, notifType);
+            const gmailReady = hasActiveGmailToken();
+
+            const confirmMessage = gmailReady
+                ? `Kirim email "${tplPreview.subject}" langsung ke masing-masing kotak masuk ${verifiedRecipients.length} mitra terverifikasi melalui Gmail (${currentUser.email})?\n\nPenerima: ${sampleList}${extraCount}`
+                : `Pembaruan untuk "${tender.name}" telah disimpan.\n\nHubungkan Gmail (${currentUser.email}) dan kirim email pemberitahuan langsung ke ${verifiedRecipients.length} mitra terverifikasi sekarang?\n\nPenerima: ${sampleList}${extraCount}`;
+
+            const confirmed = await showConfirmModal({
+                title: summaryTitle,
+                message: confirmMessage,
+                confirmText: gmailReady ? `Kirim ke ${verifiedRecipients.length} Mitra` : `Hubungkan & Kirim (${verifiedRecipients.length})`,
+                variant: 'primary'
+            });
+            if (!confirmed) {
+                return { sentCount: 0, totalVerified: verifiedRecipients.length, cancelled: true };
+            }
+
+            if (!hasActiveGmailToken()) {
+                const token = await connectAdminGmail();
+                if (!token) {
+                    return { sentCount: 0, totalVerified: verifiedRecipients.length, needsConnect: true };
+                }
+            }
+
+            showToast(`Mengirim email ke ${verifiedRecipients.length} mitra terverifikasi...`, 'primary');
+            const sendResult = await sendPersonalizedGmailToVerifiedVendors({
+                recipients: verifiedRecipients,
+                subject: tplPreview.subject,
+                buildBodyForVendor: (v) => composeBroadcastTemplate(tender, notifType, v.namaPerusahaan).body
+            });
+
+            if (sendResult.authExpired) {
+                showToast('Sesi izin Gmail berakhir. Silakan klik "Sign in with Google" pada panel Admin lalu kirim ulang.', 'warning');
+                return { sentCount: sendResult.sentCount, totalVerified: verifiedRecipients.length, authExpired: true };
+            }
+
+            if (sendResult.sentCount > 0) {
+                const rawTitle = (tender.name || 'Pengadaan').trim();
+                const safeTitle = (rawTitle.length >= 3 ? rawTitle : `${rawTitle} Tender`).slice(0, 200);
+                const mappedNotifType = ['new', 'extended', 'winner', 'stage_update'].includes(notifType) ? notifType : 'stage_update';
+                try {
+                    await addDoc(collection(db, 'tender_notifications'), {
+                        tenderId: tender.id || 'manual',
+                        tenderName: safeTitle,
+                        tenderDesc: (tplPreview.subject || tender.desc || 'Pemberitahuan pengadaan').slice(0, 1000),
+                        deadline: /^\d{4}-\d{2}-\d{2}$/.test(tender.deadline || '') ? tender.deadline : getTodayIsoDate(),
+                        notifType: mappedNotifType,
+                        recipientCount: sendResult.sentCount,
+                        deliveryMethod: 'portal_and_gmail_api',
+                        createdAt: serverTimestamp()
+                    });
+                } catch {
+                    // Non-blocking portal log
+                }
+                await logAuditEvent('Kirim Email Gmail API', 'tender', `${safeTitle} -> ${sendResult.sentCount} mitra terverifikasi`);
+                if (sendResult.failed.length > 0) {
+                    showToast(`Email terkirim ke ${sendResult.sentCount} mitra terverifikasi (${sendResult.failed.length} gagal).`, 'warning');
+                } else {
+                    showToast(`Berhasil! Email masuk ke ${sendResult.sentCount} mitra terverifikasi.`, 'success');
+                }
+            } else {
+                showToast('Gagal mengirim email via Gmail API. Gunakan Gmail Web (BCC) sebagai cadangan.', 'danger');
+            }
+
+            return {
+                sentCount: sendResult.sentCount,
+                totalVerified: verifiedRecipients.length,
+                failed: sendResult.failed
+            };
+        }
+
+        function syncBroadcastModalLinks() {
+            const audience = document.getElementById('broadcastAudience')?.value || 'verified';
+            const emails = getVendorEmailList(audience);
+            const subject = document.getElementById('broadcastSubject')?.value || '';
+            const body = document.getElementById('broadcastBody')?.value || '';
+            const metaBox = document.getElementById('broadcastRecipientMeta');
+            const gmailApiBtn = document.getElementById('btnSendBroadcastGmailApi');
+            const scriptBtn = document.getElementById('btnSendBroadcastScript');
+            const gmailLink = document.getElementById('btnOpenGmailCompose');
+            const mailtoLink = document.getElementById('btnOpenMailtoCompose');
+
+            if (metaBox) {
+                const modeLabel = hasActiveGmailToken()
+                    ? `Gmail API Aktif (${currentUser.email}) — siap kirim langsung ke inbox masing-masing.`
+                    : 'Klik "Kirim ke Masing-Masing Inbox (Gmail)" untuk menghubungkan Gmail & kirim langsung (100% gratis).';
+                metaBox.textContent = `${emails.length} penerima dipilih. ${modeLabel}`;
+            }
+
+            if (gmailApiBtn) {
+                gmailApiBtn.disabled = emails.length === 0;
+            }
+
+            if (scriptBtn) {
+                if (GDRIVE_SCRIPT_URL && emails.length > 0) {
+                    scriptBtn.classList.remove('d-none');
+                } else {
+                    scriptBtn.classList.add('d-none');
+                }
+            }
+
+            if (gmailLink) {
+                const gmailRes = buildGmailComposeUrl({ bccList: emails, subject, body });
+                gmailLink.href = gmailRes.url;
+                gmailLink.dataset.bccTruncated = gmailRes.bccTruncated ? '1' : '0';
+                gmailLink.classList.toggle('disabled', emails.length === 0);
+            }
+
+            if (mailtoLink) {
+                mailtoLink.href = emails.length > 0
+                    ? `mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+                    : '#';
+                mailtoLink.classList.toggle('disabled', emails.length === 0);
+            }
+        }
+
+        async function openBroadcastEmailModal(tender) {
+            if (!isAdminUser) return;
+            if (vendorsCache.length === 0) {
+                await loadVendors();
+            }
+            document.getElementById('broadcastTenderId').value = tender.id;
+            document.getElementById('broadcastTenderTitle').value = tender.name || '';
+            const stage = resolveTenderStage(tender);
+            const defaultType = stage === 'Publikasi' ? 'new' : 'stage_update';
+            const typeSel = document.getElementById('broadcastNotifType');
+            typeSel.value = defaultType;
+
+            const tpl = composeBroadcastTemplate(tender, defaultType);
+            document.getElementById('broadcastSubject').value = tpl.subject;
+            document.getElementById('broadcastBody').value = tpl.body;
+            syncBroadcastModalLinks();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('broadcastEmailModal')).show();
+        }
+
+        document.getElementById('broadcastNotifType')?.addEventListener('change', (ev) => {
+            const tenderId = document.getElementById('broadcastTenderId').value;
+            const tender = tendersCache.find(t => t.id === tenderId);
+            if (!tender) return;
+            const tpl = composeBroadcastTemplate(tender, ev.target.value);
+            document.getElementById('broadcastSubject').value = tpl.subject;
+            document.getElementById('broadcastBody').value = tpl.body;
+            syncBroadcastModalLinks();
+        });
+
+        document.getElementById('broadcastAudience')?.addEventListener('change', syncBroadcastModalLinks);
+        document.getElementById('broadcastSubject')?.addEventListener('input', syncBroadcastModalLinks);
+        document.getElementById('broadcastBody')?.addEventListener('input', syncBroadcastModalLinks);
+
+        document.getElementById('btnSendBroadcastGmailApi')?.addEventListener('click', async () => {
+            if (!isAdminUser || !currentUser) return;
+            const tenderId = document.getElementById('broadcastTenderId').value;
+            const tender = tendersCache.find(t => t.id === tenderId);
+            const audience = document.getElementById('broadcastAudience')?.value || 'verified';
+            const recipients = getVendorRecipients(audience);
+            const subject = document.getElementById('broadcastSubject')?.value.trim() || '';
+            const bodyTemplate = document.getElementById('broadcastBody')?.value.trim() || '';
+            const notifType = document.getElementById('broadcastNotifType')?.value || 'new';
+
+            if (recipients.length === 0) {
+                showToast('Belum ada email mitra yang sesuai filter penerima.', 'warning');
+                return;
+            }
+            if (!subject || !bodyTemplate) {
+                showToast('Subjek dan isi pesan email tidak boleh kosong.', 'warning');
+                return;
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('broadcastEmailModal'))?.hide();
+
+            const previewEmails = recipients.slice(0, 4).map(r => r.email).join(', ');
+            const extra = recipients.length > 4 ? ` (+${recipients.length - 4} lainnya)` : '';
+            const confirmed = await showConfirmModal({
+                title: 'Konfirmasi Kirim Email Gmail',
+                message: `Kirim email "${subject}" secara individual ke masing-masing kotak masuk ${recipients.length} mitra (${previewEmails}${extra}) melalui ${currentUser.email}?`,
+                confirmText: `Kirim ke ${recipients.length} Mitra`,
+                variant: 'primary'
+            });
+            if (!confirmed) return;
+
+            if (!hasActiveGmailToken()) {
+                const token = await connectAdminGmail();
+                if (!token) return;
+            }
+
+            showToast(`Mengirim email ke ${recipients.length} mitra...`, 'primary');
+            const sendResult = await sendPersonalizedGmailToVerifiedVendors({
+                recipients,
+                subject,
+                buildBodyForVendor: (v) => bodyTemplate.replace(/^Yth\.[^\n]*/m, `Yth. ${v.namaPerusahaan},`)
+            });
+
+            if (sendResult.authExpired) {
+                showToast('Sesi izin Gmail berakhir. Hubungkan kembali Gmail pada panel Admin.', 'warning');
+                return;
+            }
+
+            if (sendResult.sentCount > 0) {
+                if (tender) {
+                    const validNotifType = notifType === 'stage_update' ? 'stage_update' : 'new';
+                    try {
+                        const rawTitle = (tender.name || 'Pengadaan').trim();
+                        const safeTitle = (rawTitle.length >= 3 ? rawTitle : `${rawTitle} Tender`).slice(0, 200);
+                        const safeDesc = (subject.length >= 3 ? subject : (tender.desc || 'Pemberitahuan pengadaan resmi.')).slice(0, 1000);
+                        await addDoc(collection(db, 'tender_notifications'), {
+                            tenderId: tender.id,
+                            tenderName: safeTitle,
+                            tenderDesc: safeDesc,
+                            deadline: /^\d{4}-\d{2}-\d{2}$/.test(tender.deadline || '') ? tender.deadline : getTodayIsoDate(),
+                            notifType: validNotifType,
+                            recipientCount: sendResult.sentCount,
+                            deliveryMethod: 'portal_and_gmail_api',
+                            createdAt: serverTimestamp()
+                        });
+                    } catch {
+                        // Non-blocking notification log
+                    }
+                }
+                await logAuditEvent('Kirim Email Gmail API', 'tender', `${tender?.name || tenderId} -> ${sendResult.sentCount} mitra`);
+                showToast(`Email berhasil dikirim langsung ke ${sendResult.sentCount} kotak masuk mitra!`, 'success');
+            } else {
+                showToast('Pengiriman Gmail API gagal. Gunakan tombol Gmail Web (BCC).', 'danger');
+            }
+        });
+
+        document.getElementById('btnOpenGmailCompose')?.addEventListener('click', async (ev) => {
+            const audience = document.getElementById('broadcastAudience')?.value || 'verified';
+            const emails = getVendorEmailList(audience);
+            if (emails.length === 0) {
+                ev.preventDefault();
+                showToast('Belum ada email vendor terdaftar untuk target ini.', 'warning');
+                return;
+            }
+            if (ev.currentTarget.dataset.bccTruncated === '1') {
+                try {
+                    await navigator.clipboard.writeText(emails.join(', '));
+                    showToast('Daftar email BCC panjang disalin otomatis ke clipboard. Tempel (Ctrl+V) di kolom BCC Gmail.', 'info');
+                } catch {
+                    showToast('Daftar penerima panjang — gunakan tombol Salin Email jika BCC tidak terisi otomatis.', 'warning');
+                }
+            }
+        });
+
+        document.getElementById('btnCopyBroadcastContent')?.addEventListener('click', async () => {
+            const audience = document.getElementById('broadcastAudience')?.value || 'verified';
+            const emails = getVendorEmailList(audience);
+            const subject = document.getElementById('broadcastSubject')?.value || '';
+            const body = document.getElementById('broadcastBody')?.value || '';
+            try {
+                await navigator.clipboard.writeText(`BCC: ${emails.join(', ')}\nSubjek: ${subject}\n\n${body}`);
+                showToast(`Daftar ${emails.length} email dan isi pesan berhasil disalin.`, 'success');
+            } catch {
+                showToast('Tidak dapat mengakses clipboard browser.', 'warning');
+            }
+        });
+
+        document.getElementById('btnSendBroadcastScript')?.addEventListener('click', async () => {
+            if (!isAdminUser || !GDRIVE_SCRIPT_URL) return;
+            const btn = document.getElementById('btnSendBroadcastScript');
+            const tenderId = document.getElementById('broadcastTenderId').value;
+            const tender = tendersCache.find(t => t.id === tenderId);
+            const audience = document.getElementById('broadcastAudience')?.value || 'verified';
+            const emails = getVendorEmailList(audience);
+            const subject = document.getElementById('broadcastSubject')?.value.trim() || '';
+            const body = document.getElementById('broadcastBody')?.value.trim() || '';
+            const notifType = document.getElementById('broadcastNotifType')?.value || 'new';
+
+            if (emails.length === 0) {
+                showToast('Belum ada email vendor terdaftar.', 'warning');
+                return;
+            }
+            btn.disabled = true;
+            const origHtml = btn.innerHTML;
+            btn.textContent = 'Mengirim...';
+            try {
+                const res = await sendEmailViaAppsScript({ emails, subject, body, tenderId });
+                if (!res.ok) {
+                    showToast('Pengiriman otomatis via Apps Script gagal. Gunakan Gmail API atau Gmail Web (BCC).', 'warning');
+                    return;
+                }
+                if (tender) {
+                    const validNotifType = notifType === 'stage_update' ? 'stage_update' : 'new';
+                    try {
+                        const rawTitle = (tender.name || 'Pengadaan').trim();
+                        const safeTitle = (rawTitle.length >= 3 ? rawTitle : `${rawTitle} Tender`).slice(0, 200);
+                        const safeDesc = (subject.length >= 3 ? subject : (tender.desc || 'Pemberitahuan pengadaan resmi.')).slice(0, 1000);
+                        await addDoc(collection(db, 'tender_notifications'), {
+                            tenderId: tender.id,
+                            tenderName: safeTitle,
+                            tenderDesc: safeDesc,
+                            deadline: tender.deadline || getTodayIsoDate(),
+                            notifType: validNotifType,
+                            recipientCount: emails.length,
+                            deliveryMethod: 'portal_and_apps_script',
+                            createdAt: serverTimestamp()
+                        });
+                    } catch {
+                        // Non-blocking log
+                    }
+                }
+                await logAuditEvent('Broadcast Email Rekanan', 'tender', `${tender?.name || tenderId} (${emails.length} email)`);
+                bootstrap.Modal.getInstance(document.getElementById('broadcastEmailModal'))?.hide();
+                showToast(`Email berhasil dikirim ke ${emails.length} pendaftar via Apps Script!`, 'success');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        });
+
+        function renderBroadcastSummary({ tender, tenderName, tenderDesc, deadline, stage = 'Publikasi', category = 'Umum', emailList, gmailSentCount = 0, sentViaScript = false }) {
             const box = document.getElementById('broadcastResultBox');
             box.replaceChildren();
             box.classList.remove('d-none');
 
             const title = document.createElement('div');
             title.className = 'fw-bold mb-1';
-            title.textContent = sentViaScript
-                ? `Notifikasi tender "${tenderName}" (Batas Waktu: ${deadline}) otomatis terkirim ke ${emailList.length} email terdaftar!`
-                : `Tender "${tenderName}" (Batas Waktu: ${deadline}) dipublikasikan & notifikasi portal aktif untuk ${emailList.length} email terdaftar.`;
+            if (gmailSentCount > 0) {
+                title.textContent = `Tender "${tenderName}" (Tahap: ${stage}, Batas: ${deadline}) dipublikasikan & email masuk ke ${gmailSentCount} mitra terverifikasi!`;
+            } else if (sentViaScript) {
+                title.textContent = `Notifikasi tender "${tenderName}" (Tahap: ${stage}, Batas: ${deadline}) otomatis terkirim ke ${emailList.length} mitra terverifikasi!`;
+            } else {
+                title.textContent = `Tender "${tenderName}" (Tahap: ${stage}, Batas: ${deadline}) dipublikasikan & notifikasi portal aktif (${emailList.length} mitra terverifikasi).`;
+            }
 
             const sub = document.createElement('div');
             sub.className = 'small mb-3';
             sub.textContent = emailList.length > 0
-                ? (sentViaScript
-                    ? 'Email broadcast beserta batas waktu telah dikirim via Google Apps Script.'
-                    : 'Gunakan tombol di bawah untuk langsung mengirim email BCC ke semua rekanan terdaftar melalui Gmail/Email Client Anda:')
-                : 'Belum ada email vendor terdaftar di database untuk dikirimi email.';
+                ? (gmailSentCount > 0 || sentViaScript
+                    ? 'Email resmi beserta ringkasan dan batas waktu telah dikirimkan langsung ke kotak masuk masing-masing mitra terverifikasi.'
+                    : 'Notifikasi sudah aktif di Portal Mitra. Klik tombol di bawah untuk mengirim langsung ke kotak masuk masing-masing mitra terverifikasi:')
+                : 'Belum ada mitra berstatus Verified dengan email valid untuk dikirimi email.';
 
             box.append(title, sub);
 
             if (emailList.length > 0) {
-                const subject = `TENDER BARU: ${tenderName} (Batas Waktu: ${deadline})`;
-                const bodyText = [
-                    'Yth. Bapak/Ibu Mitra PT Bidakara Indah Sejahtera,',
-                    '',
-                    'Pengumuman tender baru telah dibuka:',
-                    `- Nama Pengadaan: ${tenderName}`,
-                    `- Deskripsi: ${tenderDesc}`,
-                    `- Batas Waktu (Deadline): ${deadline}`,
-                    '',
-                    `Silakan buka portal E-Procurement (${window.location.origin}) dan masuk dengan email Anda untuk melihat dokumen RKS dan mengirim penawaran sebelum ${deadline}.`,
-                    '',
-                    'Hormat kami,',
-                    'Tim Pengadaan PT Bidakara Indah Sejahtera'
-                ].join('\n');
-
+                const tenderObj = tender || { id: '', name: tenderName, desc: tenderDesc, deadline, stage, category };
+                const tpl = composeBroadcastTemplate(tenderObj, 'new');
                 const actions = document.createElement('div');
                 actions.className = 'd-flex flex-wrap gap-2';
 
+                if (gmailSentCount === 0 && !sentViaScript) {
+                    const directBtn = document.createElement('button');
+                    directBtn.type = 'button';
+                    directBtn.className = 'btn btn-sm btn-primary px-3';
+                    directBtn.textContent = `Kirim ke ${emailList.length} Inbox Mitra Terverifikasi`;
+                    directBtn.addEventListener('click', async () => {
+                        const res = await promptAndSendTenderEmail({
+                            tender: tenderObj,
+                            notifType: 'new',
+                            summaryTitle: 'Kirim Email Tender Baru ke Mitra Terverifikasi'
+                        });
+                        if (res.sentCount > 0) {
+                            renderBroadcastSummary({
+                                tender: tenderObj,
+                                tenderName,
+                                tenderDesc,
+                                deadline,
+                                stage,
+                                category,
+                                emailList,
+                                gmailSentCount: res.sentCount
+                            });
+                        }
+                    });
+                    actions.appendChild(directBtn);
+                }
+
+                const gmailRes = buildGmailComposeUrl({ bccList: emailList, subject: tpl.subject, body: tpl.body });
+                const gmailLink = document.createElement('a');
+                gmailLink.href = gmailRes.url;
+                gmailLink.target = '_blank';
+                gmailLink.rel = 'noopener noreferrer';
+                gmailLink.className = 'btn btn-sm btn-outline-dark px-3';
+                gmailLink.textContent = `Buka Gmail Web (${emailList.length} BCC)`;
+                if (gmailRes.bccTruncated) {
+                    gmailLink.addEventListener('click', async () => {
+                        try {
+                            await navigator.clipboard.writeText(emailList.join(', '));
+                            showToast('Daftar email BCC disalin otomatis — tempel (Ctrl+V) di kolom BCC Gmail.', 'info');
+                        } catch {
+                            // Clipboard unavailable
+                        }
+                    });
+                }
+
                 const mailtoLink = document.createElement('a');
-                mailtoLink.href = `mailto:?bcc=${encodeURIComponent(emailList.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
-                mailtoLink.className = 'btn btn-sm btn-primary px-3';
-                mailtoLink.textContent = `Kirim Email ke ${emailList.length} Vendor (BCC)`;
+                mailtoLink.href = `mailto:?bcc=${encodeURIComponent(emailList.join(','))}&subject=${encodeURIComponent(tpl.subject)}&body=${encodeURIComponent(tpl.body)}`;
+                mailtoLink.className = 'btn btn-sm btn-outline-dark px-3';
+                mailtoLink.textContent = 'Aplikasi Email (mailto)';
 
                 const copyBtn = document.createElement('button');
                 copyBtn.type = 'button';
@@ -5118,14 +6401,14 @@
                 copyBtn.textContent = 'Salin Daftar Email & Isi Notif';
                 copyBtn.addEventListener('click', async () => {
                     try {
-                        await navigator.clipboard.writeText(`BCC: ${emailList.join(', ')}\nSubjek: ${subject}\n\n${bodyText}`);
+                        await navigator.clipboard.writeText(`BCC: ${emailList.join(', ')}\nSubjek: ${tpl.subject}\n\n${tpl.body}`);
                         showToast('Daftar email dan pesan notifikasi berhasil disalin.', 'success');
                     } catch {
                         showToast('Tidak dapat mengakses clipboard browser.', 'warning');
                     }
                 });
 
-                actions.append(mailtoLink, copyBtn);
+                actions.append(gmailLink, mailtoLink, copyBtn);
                 box.appendChild(actions);
             }
         }
@@ -5142,6 +6425,7 @@
             const tenderDescVal = document.getElementById('tenderDesc').value.trim();
             const tenderDeadlineVal = document.getElementById('tenderDeadline').value;
             const tenderCategoryVal = document.getElementById('tenderCategory')?.value || 'Umum';
+            const tenderStageVal = document.getElementById('tenderInitialStage')?.value || 'Publikasi';
             const tenderHpsRaw = (document.getElementById('tenderHps')?.value || '').trim();
             const tenderAanwijzingVal = (document.getElementById('tenderAanwijzing')?.value || '').trim();
             const originalText = btn.textContent;
@@ -5156,6 +6440,7 @@
                     desc: tenderDescVal,
                     deadline: tenderDeadlineVal,
                     category: tenderCategoryVal,
+                    stage: VALID_STAGE_KEYS.has(tenderStageVal) ? tenderStageVal : 'Publikasi',
                     fileUrl,
                     createdAt: serverTimestamp(),
                     updatedAt: serverTimestamp()
@@ -5167,39 +6452,30 @@
                     tenderPayload.aanwijzingDate = tenderAanwijzingVal;
                 }
                 const tenderRef = await addDoc(collection(db, 'tenders'), tenderPayload);
+                const createdTenderObj = {
+                    id: tenderRef.id,
+                    name: tenderNameVal,
+                    desc: tenderDescVal,
+                    deadline: tenderDeadlineVal,
+                    category: tenderCategoryVal,
+                    stage: tenderPayload.stage
+                };
 
-                const vendorSnap = await getDocs(collection(db, 'pendaftar'));
-                const emailSet = new Set();
-                vendorSnap.forEach(d => {
-                    const em = String(d.data().email || '').trim().toLowerCase();
-                    if (em && em !== '-' && em.includes('@')) emailSet.add(em);
-                });
-                const emailList = Array.from(emailSet);
+                if (vendorsCache.length === 0) {
+                    await loadVendors();
+                }
+                const verifiedEmailList = getVendorEmailList('verified');
 
                 let sentViaScript = false;
-                if (emailList.length > 0 && GDRIVE_SCRIPT_URL) {
-                    const emailBody = [
-                        'Yth. Bapak/Ibu Mitra PT Bidakara Indah Sejahtera,',
-                        '',
-                        'Tender baru telah dibuka:',
-                        `- Nama Pengadaan: ${tenderNameVal}`,
-                        `- Kategori Bidang: ${tenderCategoryVal}`,
-                        `- Deskripsi: ${tenderDescVal}`,
-                        `- Batas Waktu (Deadline): ${tenderDeadlineVal}`,
-                        '',
-                        'Silakan cek portal E-Procurement dan kirim penawaran sebelum batas waktu berakhir.'
-                    ].join('\n');
-
-                    await fetch(GDRIVE_SCRIPT_URL, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            action: 'broadcast',
-                            emails: emailList,
-                            subject: `TENDER BARU: ${tenderNameVal} (Batas Waktu: ${tenderDeadlineVal})`,
-                            body: emailBody
-                        })
+                if (GDRIVE_SCRIPT_URL && verifiedEmailList.length > 0 && !hasActiveGmailToken()) {
+                    const tpl = composeBroadcastTemplate(createdTenderObj, 'new');
+                    const scriptRes = await sendEmailViaAppsScript({
+                        emails: verifiedEmailList,
+                        subject: tpl.subject,
+                        body: tpl.body,
+                        tenderId: tenderRef.id
                     });
-                    sentViaScript = true;
+                    sentViaScript = Boolean(scriptRes.ok);
                 }
 
                 await addDoc(collection(db, 'tender_notifications'), {
@@ -5208,23 +6484,43 @@
                     tenderDesc: tenderDescVal,
                     deadline: tenderDeadlineVal,
                     notifType: 'new',
-                    recipientCount: emailList.length,
+                    recipientCount: verifiedEmailList.length,
                     deliveryMethod: sentViaScript ? 'portal_and_apps_script' : 'portal_and_mailto',
                     createdAt: serverTimestamp()
                 });
 
+                await logAuditEvent('Publikasikan Tender', 'tender', tenderNameVal);
+                e.target.reset();
+                await loadTenders();
+
+                let gmailSentCount = 0;
+                if (!sentViaScript && verifiedEmailList.length > 0) {
+                    const gmailRes = await promptAndSendTenderEmail({
+                        tender: createdTenderObj,
+                        notifType: 'new',
+                        summaryTitle: 'Publish & Broadcast ke Mitra Terverifikasi'
+                    });
+                    gmailSentCount = gmailRes.sentCount || 0;
+                } else {
+                    showToast(
+                        sentViaScript
+                            ? `Tender dipublikasikan & email terkirim otomatis ke ${verifiedEmailList.length} mitra terverifikasi!`
+                            : 'Tender dipublikasikan! Notifikasi portal aktif.',
+                        'success'
+                    );
+                }
+
                 renderBroadcastSummary({
+                    tender: createdTenderObj,
                     tenderName: tenderNameVal,
                     tenderDesc: tenderDescVal,
                     deadline: tenderDeadlineVal,
-                    emailList,
+                    stage: tenderPayload.stage,
+                    category: tenderCategoryVal,
+                    emailList: verifiedEmailList,
+                    gmailSentCount,
                     sentViaScript
                 });
-
-                await logAuditEvent('Publikasikan Tender', 'tender', tenderNameVal);
-                showToast(`Tender dipublikasikan & notifikasi disiapkan untuk ${emailList.length} email terdaftar!`, 'success');
-                e.target.reset();
-                await loadTenders();
             } catch (err) {
                 showToast(err.message || 'Gagal mempublikasikan tender.', 'danger');
             } finally {
@@ -5237,23 +6533,56 @@
             e.preventDefault();
             const id = document.getElementById('editTenderId').value;
             const updatedName = document.getElementById('editTenderName').value.trim();
+            const updatedDesc = document.getElementById('editTenderDesc').value.trim();
+            const updatedCategory = document.getElementById('editTenderCategory')?.value || 'Umum';
+            const updatedDeadline = document.getElementById('editTenderDeadline').value;
             const hpsRaw = (document.getElementById('editTenderHps')?.value || '').trim();
             const hpsAmount = hpsRaw === '' ? 0 : Math.max(0, Number(hpsRaw) || 0);
             const aanwijzingDate = (document.getElementById('editTenderAanwijzing')?.value || '').trim();
+            const stageVal = document.getElementById('editTenderStage')?.value || 'Publikasi';
+            const safeStage = VALID_STAGE_KEYS.has(stageVal) ? stageVal : 'Publikasi';
             try {
                 await updateDoc(doc(db, 'tenders', id), {
                     name: updatedName,
-                    desc: document.getElementById('editTenderDesc').value.trim(),
-                    category: document.getElementById('editTenderCategory')?.value || 'Umum',
+                    desc: updatedDesc,
+                    category: updatedCategory,
                     hpsAmount,
                     aanwijzingDate,
-                    deadline: document.getElementById('editTenderDeadline').value,
+                    stage: safeStage,
+                    deadline: updatedDeadline,
                     updatedAt: serverTimestamp()
                 });
+                const safeTitle = (updatedName.length >= 3 ? updatedName : `${updatedName} Tender`).slice(0, 200);
+                try {
+                    await addDoc(collection(db, 'tender_notifications'), {
+                        tenderId: id,
+                        tenderName: safeTitle,
+                        tenderDesc: `Pembaruan tender (Tahap: ${safeStage}, Batas: ${updatedDeadline}): ${updatedDesc}`.slice(0, 1000),
+                        deadline: updatedDeadline,
+                        notifType: 'stage_update',
+                        recipientCount: getVendorEmailList('verified').length,
+                        deliveryMethod: 'portal_only',
+                        createdAt: serverTimestamp()
+                    });
+                } catch {
+                    // Non-blocking notification
+                }
                 await logAuditEvent('Edit Tender', 'tender', updatedName);
                 bootstrap.Modal.getInstance(document.getElementById('editTenderModal'))?.hide();
                 showToast('Pengumuman tender berhasil diperbarui.', 'success');
                 await loadTenders();
+                await promptAndSendTenderEmail({
+                    tender: {
+                        id,
+                        name: updatedName,
+                        desc: updatedDesc,
+                        category: updatedCategory,
+                        stage: safeStage,
+                        deadline: updatedDeadline
+                    },
+                    notifType: 'stage_update',
+                    summaryTitle: 'Kirim Pembaruan Tender ke Mitra Terverifikasi'
+                });
             } catch (err) {
                 showToast('Gagal memperbarui tender.', 'danger');
                 handleFirestoreError(err, OperationType.UPDATE, `tenders/${id}`);
@@ -5278,7 +6607,7 @@
                             tenderDesc: `Batas waktu pengajuan diperpanjang hingga ${newDate}.`.slice(0, 1000),
                             deadline: newDate,
                             notifType: 'extended',
-                            recipientCount: vendorsCache.length || 0,
+                            recipientCount: getVendorEmailList('verified').length,
                             deliveryMethod: 'portal_only',
                             createdAt: serverTimestamp()
                         });
@@ -5290,6 +6619,13 @@
                 bootstrap.Modal.getInstance(document.getElementById('extendTenderModal'))?.hide();
                 showToast('Masa tender berhasil diperpanjang.', 'success');
                 await loadTenders();
+                if (targetTender) {
+                    await promptAndSendTenderEmail({
+                        tender: { ...targetTender, deadline: newDate },
+                        notifType: 'extended',
+                        summaryTitle: 'Kirim Info Perpanjangan Batas ke Mitra Terverifikasi'
+                    });
+                }
             } catch (err) {
                 showToast('Gagal memperpanjang tender.', 'danger');
                 handleFirestoreError(err, OperationType.UPDATE, `tenders/${id}`);
@@ -5741,6 +7077,10 @@
         });
 
         onAuthStateChanged(auth, async (user) => {
+            if (!user || (!isConnectingGmail && gmailTokenOwnerUid && user.uid !== gmailTokenOwnerUid)) {
+                gmailAccessToken = null;
+                gmailTokenOwnerUid = null;
+            }
             currentUser = user;
             isAdminUser = await checkIsAdmin(user);
             updateAuthUI();

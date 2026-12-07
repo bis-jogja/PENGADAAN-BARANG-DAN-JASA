@@ -46,6 +46,11 @@
           "pattern": "^(https?://|data:application/pdf;base64,).+",
           "description": "Tautan atau data PDF RKS"
         },
+        "stage": {
+          "type": "string",
+          "enum": ["Publikasi", "Aanwijzing", "Pemasukan", "Evaluasi", "Penetapan"],
+          "description": "Tahap proses pengadaan saat ini"
+        },
         "winner": {
           "type": "string",
           "maxLength": 200,
@@ -243,14 +248,14 @@
         },
         "notifType": {
           "type": "string",
-          "enum": ["new", "extended", "winner"]
+          "enum": ["new", "extended", "winner", "stage_update"]
         },
         "recipientCount": {
           "type": "number"
         },
         "deliveryMethod": {
           "type": "string",
-          "enum": ["portal_and_apps_script", "portal_and_mailto", "portal_only"]
+          "enum": ["portal_and_gmail_api", "portal_and_apps_script", "portal_and_mailto", "portal_only"]
         },
         "createdAt": {
           "type": "string",
