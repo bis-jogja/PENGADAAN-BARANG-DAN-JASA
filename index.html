@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,25 +20,41 @@
 
     <style>
         :root {
-            --obsidian: #0B1120;
-            --primary-color: #111C33;
-            --accent-color: #9A7B3E;
-            --accent-hover: #7E632F;
-            --brass-bright: #C6A45D;
-            --brass-soft: rgba(154, 123, 62, 0.10);
-            --success-color: #15803D;
-            --warning-color: #B45309;
-            --danger-color: #B91C1C;
-            --bg-light: #F7F6F2;
-            --bg-surface-alt: #EFECE6;
-            --surface-card: #FFFFFF;
-            --ink-primary: #111827;
-            --ink-secondary: #4B5563;
-            --ink-muted: #6B7280;
-            --border-hairline: rgba(17, 28, 51, 0.10);
-            --border-strong: rgba(17, 28, 51, 0.18);
-            --glass: rgba(247, 246, 242, 0.94);
+            --obsidian: #070B14;
+            --obsidian-soft: #0B1120;
+            --primary-color: #C6A45D;
+            --accent-color: #C6A45D;
+            --accent-hover: #D9B974;
+            --brass-bright: #E5C787;
+            --brass-ink: #070B14;
+            --brass-soft: rgba(198, 164, 93, 0.12);
+            --success-color: #4ADE80;
+            --warning-color: #FBBF24;
+            --danger-color: #F87171;
+            --info-color: #60A5FA;
+            --bg-light: #070B14;
+            --bg-surface-alt: #0B1120;
+            --bg-surface-base: #0E1629;
+            --surface-card: #111A2E;
+            --surface-elevated: #16223C;
+            --input-bg: #0A101E;
+            --ink-primary: #F1F5F9;
+            --ink-secondary: #CBD5E1;
+            --ink-muted: #94A3B8;
+            --border-hairline: rgba(226, 232, 240, 0.09);
+            --border-strong: rgba(226, 232, 240, 0.16);
+            --glass: rgba(7, 11, 20, 0.88);
             --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+            /* Bootstrap 5.3 dark variable alignment */
+            --bs-body-bg: #070B14;
+            --bs-body-color: #F1F5F9;
+            --bs-emphasis-color: #F8FAFC;
+            --bs-secondary-color: #94A3B8;
+            --bs-tertiary-bg: #0B1120;
+            --bs-border-color: rgba(226, 232, 240, 0.11);
+            --bs-link-color: #DFC280;
+            --bs-link-hover-color: #F1D99E;
         }
 
         body {
@@ -48,13 +64,15 @@
             scroll-behavior: smooth;
             line-height: 1.65;
             font-size: 0.96rem;
+            letter-spacing: 0.01em;
             -webkit-font-smoothing: antialiased;
         }
 
         h1, h2, h3, .font-display, .section-title, .modal-title-serif {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.015em;
             text-wrap: balance;
+            color: #F8FAFC;
         }
 
         .font-mono-data,
@@ -64,6 +82,33 @@
 
         .font-mono-data {
             font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Dark-theme utility safeguards */
+        .text-dark {
+            color: var(--ink-primary) !important;
+        }
+
+        .text-secondary {
+            color: var(--ink-secondary) !important;
+        }
+
+        .text-muted {
+            color: var(--ink-muted) !important;
+        }
+
+        .bg-white {
+            background-color: var(--surface-card) !important;
+            color: var(--ink-primary) !important;
+        }
+
+        .bg-light {
+            background-color: var(--input-bg) !important;
+            color: var(--ink-primary) !important;
+        }
+
+        .border, .border-top, .border-bottom {
+            border-color: var(--border-hairline) !important;
         }
 
         a:focus-visible,
@@ -87,19 +132,19 @@
         /* Executive Top Bar */
         .navbar {
             background: var(--glass) !important;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border-hairline);
-            padding: 12px 0;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(198, 164, 93, 0.16);
+            padding: 13px 0;
             transition: background-color 180ms var(--ease-out-expo);
         }
 
         .navbar-brand {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-weight: 700;
-            font-size: 1.38rem;
-            color: var(--obsidian) !important;
-            letter-spacing: -0.01em;
+            font-size: 1.4rem;
+            color: #F8FAFC !important;
+            letter-spacing: -0.005em;
             white-space: nowrap;
             flex-shrink: 0;
         }
@@ -107,6 +152,10 @@
         .navbar-brand .brand-mark {
             color: var(--accent-color);
             font-size: 1rem;
+        }
+
+        .navbar-toggler {
+            border-color: var(--border-strong);
         }
 
         .nav-link {
@@ -134,7 +183,7 @@
         }
 
         .nav-link:hover {
-            color: var(--obsidian) !important;
+            color: #FFFFFF !important;
         }
 
         .nav-link:hover::after {
@@ -144,12 +193,15 @@
         /* Hero Showcase */
         .hero {
             background:
-                radial-gradient(circle at 82% 18%, rgba(198, 164, 93, 0.14), transparent 48%),
-                radial-gradient(circle at 12% 85%, rgba(30, 41, 59, 0.7), transparent 52%),
+                radial-gradient(circle at 82% 18%, rgba(198, 164, 93, 0.14), transparent 46%),
+                radial-gradient(circle at 12% 88%, rgba(30, 58, 138, 0.18), transparent 52%),
+                linear-gradient(rgba(226, 232, 240, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(226, 232, 240, 0.025) 1px, transparent 1px),
                 var(--obsidian);
+            background-size: auto, auto, 64px 64px, 64px 64px, auto;
             color: #F8FAFC;
-            padding: 124px 0 84px;
-            border-bottom: 1px solid rgba(198, 164, 93, 0.25);
+            padding: 126px 0 88px;
+            border-bottom: 1px solid rgba(198, 164, 93, 0.22);
             position: relative;
             overflow: hidden;
         }
@@ -174,18 +226,19 @@
         }
 
         .hero-lead {
-            color: rgba(226, 232, 240, 0.82);
+            color: rgba(226, 232, 240, 0.84);
             font-size: 1.04rem;
-            line-height: 1.7;
+            line-height: 1.72;
             max-width: 52ch;
         }
 
         .hero-media-frame {
             position: relative;
-            border-radius: 10px;
+            border-radius: 12px;
             overflow: hidden;
-            border: 1px solid rgba(198, 164, 93, 0.28);
-            background: linear-gradient(145deg, #131E36 0%, #0B1120 100%);
+            border: 1px solid rgba(198, 164, 93, 0.34);
+            background: linear-gradient(145deg, #131E36 0%, #070B14 100%);
+            box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.7);
             min-height: 380px;
             width: 100%;
         }
@@ -202,7 +255,7 @@
             pointer-events: none;
             background:
                 radial-gradient(circle at 70% 25%, rgba(198, 164, 93, 0.18), transparent 55%),
-                linear-gradient(145deg, #16223C 0%, #0B1120 100%);
+                linear-gradient(145deg, #16223C 0%, #070B14 100%);
         }
 
         .hero-media-frame img {
@@ -218,7 +271,7 @@
         .hero-media-scrim {
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top, rgba(11, 17, 32, 0.72) 0%, rgba(11, 17, 32, 0.12) 48%, transparent 100%);
+            background: linear-gradient(to top, rgba(7, 11, 20, 0.82) 0%, rgba(7, 11, 20, 0.18) 48%, transparent 100%);
             pointer-events: none;
             z-index: 2;
         }
@@ -228,10 +281,10 @@
             left: 24px;
             right: 24px;
             bottom: 20px;
-            color: rgba(248, 250, 252, 0.92);
+            color: rgba(248, 250, 252, 0.94);
             font-size: 0.82rem;
             letter-spacing: 0.04em;
-            border-top: 1px solid rgba(198, 164, 93, 0.35);
+            border-top: 1px solid rgba(198, 164, 93, 0.38);
             padding-top: 12px;
             z-index: 3;
         }
@@ -259,7 +312,7 @@
 
         .pillar-desc {
             font-size: 0.86rem;
-            color: rgba(203, 213, 225, 0.78);
+            color: rgba(203, 213, 225, 0.80);
             margin-bottom: 0;
         }
 
@@ -267,14 +320,21 @@
         .card {
             border: 1px solid var(--border-hairline);
             border-radius: 10px;
-            box-shadow: 0 2px 12px rgba(11, 17, 32, 0.035);
+            box-shadow: 0 12px 32px -8px rgba(2, 6, 17, 0.45);
             overflow: hidden;
             background: var(--surface-card);
+            color: var(--ink-primary);
             margin-bottom: 24px;
+        }
+
+        .card-header {
+            background-color: var(--surface-elevated);
+            border-bottom: 1px solid var(--border-hairline);
         }
 
         .section-shell {
             padding: 88px 0;
+            background-color: var(--bg-light);
         }
 
         .section-shell-alt {
@@ -284,7 +344,7 @@
         }
 
         .section-shell-white {
-            background-color: var(--surface-card);
+            background-color: var(--bg-surface-base);
             border-top: 1px solid var(--border-hairline);
             border-bottom: 1px solid var(--border-hairline);
         }
@@ -294,7 +354,7 @@
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.16em;
-            color: var(--accent-color);
+            color: var(--brass-bright);
             margin-bottom: 8px;
             display: block;
         }
@@ -302,7 +362,7 @@
         .section-title {
             font-size: clamp(1.85rem, 2.8vw, 2.55rem);
             font-weight: 700;
-            color: var(--obsidian);
+            color: #F8FAFC;
             margin-bottom: 10px;
             line-height: 1.15;
         }
@@ -318,63 +378,89 @@
         }
 
         .btn-primary {
-            background-color: var(--primary-color);
-            border: 1px solid var(--primary-color);
-            color: #FFFFFF;
+            background-color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            color: var(--brass-ink);
             padding: 11px 24px;
         }
 
         .btn-primary:hover, .btn-primary:focus {
-            background-color: #1D2C4D;
-            border-color: #1D2C4D;
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: var(--brass-ink);
             transform: translateY(-1px);
         }
 
         .btn-primary:disabled {
-            background-color: #94A3B8;
-            border-color: #94A3B8;
+            background-color: #475569;
+            border-color: #475569;
+            color: #CBD5E1;
             transform: none;
         }
 
         .btn-brass {
             background-color: var(--accent-color);
             border: 1px solid var(--accent-color);
-            color: #FFFFFF;
+            color: var(--brass-ink);
             padding: 12px 28px;
         }
 
         .btn-brass:hover, .btn-brass:focus {
-            background-color: var(--accent-hover);
-            border-color: var(--accent-hover);
-            color: #FFFFFF;
+            background-color: var(--brass-bright);
+            border-color: var(--brass-bright);
+            color: var(--brass-ink);
             transform: translateY(-1px);
         }
 
         .btn-outline-primary {
-            color: var(--primary-color);
-            border-color: var(--border-strong);
+            color: var(--brass-bright);
+            border-color: rgba(198, 164, 93, 0.45);
             background: transparent;
         }
 
         .btn-outline-primary:hover {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #FFFFFF;
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: var(--brass-ink);
         }
 
         .btn-outline-dark {
-            color: var(--obsidian);
+            color: var(--ink-primary);
             border-color: var(--border-strong);
+            background: transparent;
         }
 
         .btn-outline-dark:hover {
-            background-color: var(--obsidian);
-            border-color: var(--obsidian);
+            background-color: rgba(241, 245, 249, 0.12);
+            border-color: rgba(241, 245, 249, 0.42);
+            color: #FFFFFF;
+        }
+
+        .btn-light {
+            background-color: var(--surface-elevated);
+            border-color: var(--border-strong);
+            color: var(--ink-primary);
+        }
+
+        .btn-light:hover {
+            background-color: #203052;
+            border-color: rgba(226, 232, 240, 0.28);
+            color: #FFFFFF;
+        }
+
+        .btn-outline-secondary {
+            color: var(--ink-secondary);
+            border-color: var(--border-strong);
+        }
+
+        .btn-outline-secondary:hover {
+            background-color: rgba(241, 245, 249, 0.1);
+            border-color: rgba(241, 245, 249, 0.35);
             color: #FFFFFF;
         }
 
         .btn-outline-light {
-            border-color: rgba(248, 250, 252, 0.35);
+            border-color: rgba(248, 250, 252, 0.32);
             color: #F8FAFC;
         }
 
@@ -408,7 +494,7 @@
         }
 
         .status-tag-info {
-            color: var(--primary-color);
+            color: var(--info-color);
         }
 
         .cat-text {
@@ -418,7 +504,7 @@
         }
 
         .verified-badge {
-            color: var(--accent-color);
+            color: var(--brass-bright);
             font-size: 0.92rem;
             margin-left: 6px;
         }
@@ -436,35 +522,65 @@
             margin-bottom: 6px;
         }
 
-        .form-control, .form-select {
+        .form-control, .form-select, .input-group-text {
             padding: 11px 14px;
             border-radius: 6px;
             border: 1px solid var(--border-strong);
             font-size: 0.92rem;
-            background-color: #FFFFFF;
+            background-color: var(--input-bg);
             color: var(--ink-primary);
             transition: border-color 160ms var(--ease-out-expo), box-shadow 160ms var(--ease-out-expo);
         }
 
-        .form-control:focus, .form-select:focus {
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 3px rgba(154, 123, 62, 0.14);
+        .form-control::placeholder {
+            color: #64748B;
         }
 
-        .form-control:disabled, .form-select:disabled {
-            background-color: #F3F4F6;
-            color: #9CA3AF;
+        .form-control:focus, .form-select:focus {
+            background-color: #0E172A;
+            color: #FFFFFF;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(198, 164, 93, 0.18);
+        }
+
+        .form-control:disabled, .form-select:disabled, .form-control[readonly] {
+            background-color: #080D18;
+            color: #64748B;
+            border-color: var(--border-hairline);
+        }
+
+        .form-text {
+            color: var(--ink-muted);
+        }
+
+        .search-group-dark {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .search-group-dark .input-group-text,
+        .search-group-dark .form-control {
+            background-color: transparent !important;
+            border: 0 !important;
+            color: var(--ink-primary);
         }
 
         /* Executive Ledger Tables */
         .table {
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--ink-primary);
+            --bs-table-hover-bg: rgba(198, 164, 93, 0.07);
+            --bs-table-hover-color: #FFFFFF;
+            --bs-table-border-color: var(--border-hairline);
             font-size: 0.9rem;
             color: var(--ink-primary);
         }
 
         .table thead th {
-            background-color: var(--bg-surface-alt) !important;
-            color: var(--ink-secondary) !important;
+            background-color: #0C1426 !important;
+            color: var(--ink-muted) !important;
             font-size: 0.74rem;
             font-weight: 700;
             text-transform: uppercase;
@@ -479,6 +595,7 @@
             border-bottom: 1px solid var(--border-hairline);
             vertical-align: middle;
             font-variant-numeric: tabular-nums;
+            color: var(--ink-primary);
         }
 
         .table tbody tr:last-child td {
@@ -486,12 +603,12 @@
         }
 
         .table-hover tbody tr:hover {
-            background-color: rgba(154, 123, 62, 0.035);
+            background-color: rgba(198, 164, 93, 0.07);
         }
 
         .table-admin-proposals thead th {
             background-color: var(--obsidian) !important;
-            color: #E2E8F0 !important;
+            color: var(--brass-bright) !important;
             border-bottom-color: rgba(198, 164, 93, 0.35);
         }
 
@@ -499,12 +616,13 @@
         .kpi-card {
             border-radius: 10px;
             border: 1px solid var(--border-hairline);
+            background: linear-gradient(160deg, #131D34 0%, #0F172A 100%);
             transition: transform 180ms var(--ease-out-expo), border-color 180ms var(--ease-out-expo);
         }
 
         .kpi-card:hover {
             transform: translateY(-2px);
-            border-color: rgba(154, 123, 62, 0.35);
+            border-color: rgba(198, 164, 93, 0.42);
         }
 
         .kpi-number {
@@ -513,7 +631,7 @@
             font-size: 2rem;
             font-weight: 600;
             line-height: 1.15;
-            color: var(--obsidian);
+            color: #F8FAFC;
         }
 
         .kpi-icon-box {
@@ -523,25 +641,28 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background-color: var(--bg-surface-alt);
-            color: var(--accent-color);
-            border: 1px solid var(--border-hairline);
+            background-color: rgba(198, 164, 93, 0.12);
+            color: var(--brass-bright);
+            border: 1px solid rgba(198, 164, 93, 0.24);
         }
 
         /* Modals */
         .modal-content {
-            border: 1px solid var(--border-hairline);
+            background-color: var(--surface-card);
+            color: var(--ink-primary);
+            border: 1px solid var(--border-strong);
             border-radius: 10px;
-            box-shadow: 0 24px 48px -12px rgba(11, 17, 32, 0.24);
+            box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.72);
         }
 
         .modal-header {
             border-bottom: 1px solid var(--border-hairline);
+            background-color: var(--obsidian-soft);
             padding: 20px 24px;
         }
 
         .winner-badge {
-            color: var(--accent-color);
+            color: var(--success-color);
             font-size: 0.84rem;
             font-weight: 600;
             margin-top: 6px;
@@ -555,16 +676,16 @@
 
         .d3-tooltip {
             position: fixed;
-            background: rgba(11, 17, 32, 0.96);
+            background: rgba(7, 11, 20, 0.97);
             color: #F8FAFC;
             padding: 10px 14px;
             border-radius: 8px;
-            border: 1px solid rgba(198, 164, 93, 0.35);
+            border: 1px solid rgba(198, 164, 93, 0.42);
             font-size: 0.8rem;
             line-height: 1.45;
             pointer-events: none;
             z-index: 1085;
-            box-shadow: 0 12px 28px rgba(11, 17, 32, 0.28);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
             opacity: 0;
             transition: opacity 140ms ease;
             max-width: 280px;
@@ -579,10 +700,10 @@
         }
 
         footer {
-            background: var(--obsidian);
+            background: #04070D;
             color: #94A3B8;
             padding-top: 72px;
-            border-top: 1px solid rgba(198, 164, 93, 0.25);
+            border-top: 1px solid rgba(198, 164, 93, 0.24);
         }
 
         footer h5, footer h6 {
@@ -591,7 +712,7 @@
         }
 
         footer a {
-            color: rgba(226, 232, 240, 0.72);
+            color: rgba(226, 232, 240, 0.76);
             transition: color 160ms ease;
         }
 
@@ -600,7 +721,11 @@
         }
 
         .text-brass {
-            color: var(--accent-color) !important;
+            color: var(--brass-bright) !important;
+        }
+
+        .nav-tabs {
+            border-bottom-color: var(--border-hairline);
         }
 
         .nav-tabs .nav-link {
@@ -609,8 +734,9 @@
         }
 
         .nav-tabs .nav-link.active {
-            color: var(--obsidian) !important;
-            border-color: var(--border-hairline) var(--border-hairline) #FFFFFF;
+            background-color: var(--surface-elevated);
+            color: var(--brass-bright) !important;
+            border-color: var(--border-strong) var(--border-strong) transparent;
             font-weight: 700;
         }
 
@@ -623,6 +749,43 @@
             border-width: 1px;
         }
 
+        .alert-light {
+            background-color: var(--input-bg);
+            border-color: var(--border-strong) !important;
+            color: var(--ink-secondary);
+        }
+
+        .alert-warning {
+            background-color: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.34);
+            color: #FDE68A;
+        }
+
+        .alert-success {
+            background-color: rgba(34, 197, 94, 0.12);
+            border-color: rgba(34, 197, 94, 0.34);
+            color: #BBF7D0;
+        }
+
+        .alert-info {
+            background-color: rgba(59, 130, 246, 0.12);
+            border-color: rgba(59, 130, 246, 0.34);
+            color: #BFDBFE;
+        }
+
+        .alert-danger {
+            background-color: rgba(239, 68, 68, 0.14);
+            border-color: rgba(239, 68, 68, 0.36);
+            color: #FECACA;
+        }
+
+        .question-card-dark {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 14px 16px;
+        }
+
         /* Active Tenders Gantt Timeline */
         .gantt-scroll-wrap {
             overflow-x: auto;
@@ -630,8 +793,8 @@
         }
 
         .gantt-sort-group {
-            background-color: var(--bg-surface-alt);
-            border: 1px solid var(--border-hairline);
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-strong);
             border-radius: 6px;
             padding: 3px;
             gap: 2px;
@@ -644,19 +807,19 @@
             border-radius: 4px;
             border: 0;
             background: transparent;
-            color: var(--ink-secondary);
+            color: var(--ink-muted);
             white-space: nowrap;
             transition: background-color 150ms var(--ease-out-expo), color 150ms var(--ease-out-expo);
         }
 
         .gantt-sort-btn:hover {
-            color: var(--obsidian);
+            color: #F8FAFC;
         }
 
         .gantt-sort-btn.active {
-            background-color: #FFFFFF;
-            color: var(--obsidian);
-            box-shadow: 0 1px 3px rgba(11, 17, 32, 0.08);
+            background-color: var(--surface-elevated);
+            color: var(--brass-bright);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
         }
 
         .legend-swatch {
@@ -670,13 +833,13 @@
         .legend-today-line {
             width: 2px;
             height: 12px;
-            background-color: var(--accent-color);
+            background-color: var(--brass-bright);
             display: inline-block;
             flex-shrink: 0;
         }
 
         @keyframes ganttRowPulse {
-            0% { background-color: rgba(154, 123, 62, 0.24); }
+            0% { background-color: rgba(198, 164, 93, 0.28); }
             100% { background-color: transparent; }
         }
 
@@ -958,11 +1121,11 @@
                         <option value="closed">Status: Closed</option>
                     </select>
                     <div class="search-box" style="min-width: 250px;">
-                        <div class="input-group bg-white" style="border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden;">
-                            <span class="input-group-text bg-white border-0 ps-3 text-muted">
+                        <div class="input-group search-group-dark">
+                            <span class="input-group-text ps-3 text-muted">
                                 <i class="fas fa-search"></i>
                             </span>
-                            <input type="text" id="searchInput" class="form-control border-0 ps-2 shadow-none" placeholder="Cari nama proyek...">
+                            <input type="text" id="searchInput" class="form-control ps-2 shadow-none" placeholder="Cari nama proyek...">
                         </div>
                     </div>
                 </div>
@@ -1028,10 +1191,10 @@
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-3">
                         <div class="d-flex flex-wrap align-items-center gap-3 small text-muted" aria-label="Legenda Linimasa">
-                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: rgba(17, 28, 51, 0.24);"></span>Waktu Berjalan</span>
-                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: #15803D;"></span>Sisa &gt; 3 hr</span>
-                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: #B45309;"></span>Mendekati (&le; 3 hr)</span>
-                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: #B91C1C;"></span>Hari Ini</span>
+                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: rgba(148, 163, 184, 0.34);"></span>Waktu Berjalan</span>
+                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: #22C55E;"></span>Sisa &gt; 3 hr</span>
+                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: #F59E0B;"></span>Mendekati (&le; 3 hr)</span>
+                            <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background: #F87171;"></span>Hari Ini</span>
                             <span class="d-inline-flex align-items-center gap-1"><span class="legend-today-line"></span>Hari Ini</span>
                         </div>
                         <div class="gantt-sort-group d-inline-flex align-items-center" role="group" aria-label="Urutan Linimasa">
@@ -1084,7 +1247,7 @@
                         <form id="submitProposalForm">
                             <div class="mb-4">
                                 <label class="form-label">Email Perusahaan (Akun Terdaftar)</label>
-                                <input type="email" id="propEmail" class="form-control bg-light" placeholder="Silakan masuk akun terlebih dahulu" readonly required>
+                                <input type="email" id="propEmail" class="form-control" placeholder="Silakan masuk akun terlebih dahulu" readonly required>
                             </div>
                             <div class="row">
                                 <div class="col-md-7 mb-4">
@@ -1160,8 +1323,8 @@
                 </div>
                 <div class="col-lg-8">
                     <div class="card h-100 mb-0">
-                        <div class="card-header bg-white border-bottom pt-4 pb-3 px-4">
-                            <h6 class="font-display fs-5 fw-bold text-dark mb-0">Riwayat Penawaran &amp; Status Evaluasi</h6>
+                        <div class="card-header border-bottom pt-4 pb-3 px-4">
+                            <h6 class="font-display fs-5 fw-bold mb-0">Riwayat Penawaran &amp; Status Evaluasi</h6>
                         </div>
                         <div class="table-responsive">
                             <table id="myProposalsTable" class="table table-hover align-middle mb-0">
@@ -1202,11 +1365,11 @@
                 </div>
             </div>
             <div class="d-flex flex-column flex-md-row gap-2 mb-3">
-                <div class="input-group bg-white flex-grow-1" style="border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden;">
-                    <span class="input-group-text bg-white border-0 ps-3 text-muted">
+                <div class="input-group search-group-dark flex-grow-1">
+                    <span class="input-group-text ps-3 text-muted">
                         <i class="fas fa-search"></i>
                     </span>
-                    <input type="text" id="vendorSearchInput" class="form-control border-0 ps-2 shadow-none" placeholder="Cari nama perusahaan, email, atau nomor WA...">
+                    <input type="text" id="vendorSearchInput" class="form-control ps-2 shadow-none" placeholder="Cari nama perusahaan, email, atau nomor WA...">
                 </div>
                 <select id="vendorCategoryFilter" class="form-select" style="max-width: 210px;">
                     <option value="all">Semua Bidang Usaha</option>
@@ -1783,7 +1946,7 @@
                         <input type="hidden" id="reviseProposalId">
                         <div class="mb-3">
                             <label class="form-label">Tender Tujuan</label>
-                            <input type="text" id="reviseTenderName" class="form-control bg-light" readonly>
+                            <input type="text" id="reviseTenderName" class="form-control" readonly>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Nilai Penawaran Baru (Rp)</label>
@@ -3325,6 +3488,8 @@
                 .join('path')
                 .attr('d', arc)
                 .attr('fill', d => d.data.color)
+                .attr('stroke', '#111A2E')
+                .attr('stroke-width', 2)
                 .style('cursor', 'pointer')
                 .style('transition', 'opacity 0.15s ease')
                 .on('mouseenter', function(event, d) {
@@ -3355,7 +3520,7 @@
                 .style('font-family', "'IBM Plex Mono', monospace")
                 .style('font-size', '1.65rem')
                 .style('font-weight', '600')
-                .style('fill', '#0B1120')
+                .style('fill', '#F8FAFC')
                 .text(String(total));
 
             svg.append('text')
@@ -3363,7 +3528,7 @@
                 .attr('dy', '1.35em')
                 .style('font-size', '0.75rem')
                 .style('font-weight', '600')
-                .style('fill', '#6B7280')
+                .style('fill', '#94A3B8')
                 .text('Total Vendor');
 
             categoryData.forEach(item => {
@@ -3440,13 +3605,14 @@
                 .attr('transform', `translate(0, ${innerH})`)
                 .call(d3.axisBottom(x).ticks(tickCount).tickSize(-innerH).tickFormat(''))
                 .call(sel => sel.select('.domain').remove())
-                .call(sel => sel.selectAll('line').attr('stroke', '#E5E7EB').attr('stroke-dasharray', '3,3'));
+                .call(sel => sel.selectAll('line').attr('stroke', 'rgba(148, 163, 184, 0.14)').attr('stroke-dasharray', '3,3'));
 
             g.append('g')
                 .attr('transform', `translate(0, ${innerH})`)
                 .call(d3.axisBottom(x).ticks(tickCount).tickFormat(d3.format('d')))
-                .call(sel => sel.select('.domain').attr('stroke', '#CBD5E1'))
-                .call(sel => sel.selectAll('text').style('font-family', "'IBM Plex Mono', monospace").style('font-size', '11px').style('fill', '#6B7280'));
+                .call(sel => sel.select('.domain').attr('stroke', 'rgba(148, 163, 184, 0.28)'))
+                .call(sel => sel.selectAll('.tick line').attr('stroke', 'rgba(148, 163, 184, 0.24)'))
+                .call(sel => sel.selectAll('text').style('font-family', "'IBM Plex Mono', monospace").style('font-size', '11px').style('fill', '#94A3B8'));
 
             const nameMap = new Map(activeTenderStats.map(d => [d.id, d.name]));
             g.append('g')
@@ -3454,8 +3620,9 @@
                     const full = nameMap.get(id) || '';
                     return full.length > 24 ? `${full.slice(0, 22)}...` : full;
                 }))
-                .call(sel => sel.select('.domain').attr('stroke', '#CBD5E1'))
-                .call(sel => sel.selectAll('text').style('font-size', '11.5px').style('font-weight', '600').style('fill', '#111C33'));
+                .call(sel => sel.select('.domain').attr('stroke', 'rgba(148, 163, 184, 0.28)'))
+                .call(sel => sel.selectAll('.tick line').attr('stroke', 'rgba(148, 163, 184, 0.24)'))
+                .call(sel => sel.selectAll('text').style('font-size', '11.5px').style('font-weight', '600').style('fill', '#E2E8F0'));
 
             g.selectAll('.bar')
                 .data(activeTenderStats)
@@ -3465,11 +3632,11 @@
                 .attr('y', d => y(d.id))
                 .attr('height', y.bandwidth())
                 .attr('rx', 4)
-                .attr('fill', d => (d.count > 0 ? '#111C33' : '#CBD5E1'))
+                .attr('fill', d => (d.count > 0 ? '#C6A45D' : '#334155'))
                 .style('cursor', 'pointer')
                 .attr('width', 0)
                 .on('mouseenter', function(event, d) {
-                    d3.select(this).attr('fill', d.count > 0 ? '#9A7B3E' : '#94A3B8');
+                    d3.select(this).attr('fill', d.count > 0 ? '#E5C787' : '#475569');
                     const avgBidText = d.count > 0 ? formatRupiah(d.totalBid / d.count) : '-';
                     showD3Tooltip(event, [
                         d.name,
@@ -3488,7 +3655,7 @@
                     ]);
                 })
                 .on('mouseleave', function(_event, d) {
-                    d3.select(this).attr('fill', d.count > 0 ? '#111C33' : '#CBD5E1');
+                    d3.select(this).attr('fill', d.count > 0 ? '#C6A45D' : '#334155');
                     hideD3Tooltip();
                 })
                 .transition()
@@ -3505,7 +3672,7 @@
                 .style('font-family', "'IBM Plex Mono', monospace")
                 .style('font-size', '12px')
                 .style('font-weight', '600')
-                .style('fill', '#0B1120')
+                .style('fill', '#F8FAFC')
                 .text(d => String(d.count));
         }
 
@@ -3599,13 +3766,13 @@
                     const elapsedDays = Math.max(0, diffLocalDays(startDate, todayDate));
                     const progressPct = Math.min(100, Math.round((elapsedDays / totalDays) * 100));
 
-                    let remainingColor = '#15803D';
+                    let remainingColor = '#22C55E';
                     let remainingLabel = `${remainingDays} hari lagi`;
                     if (remainingDays === 0) {
-                        remainingColor = '#B91C1C';
+                        remainingColor = '#F87171';
                         remainingLabel = 'Berakhir hari ini';
                     } else if (remainingDays <= 3) {
-                        remainingColor = '#B45309';
+                        remainingColor = '#F59E0B';
                     }
 
                     const matchesSearch = !normalizedHighlight ||
@@ -3716,14 +3883,14 @@
                 .attr('width', width)
                 .attr('height', y.step())
                 .attr('rx', 4)
-                .attr('fill', (_d, i) => (i % 2 === 0 ? 'rgba(17, 28, 51, 0.02)' : 'transparent'));
+                .attr('fill', (_d, i) => (i % 2 === 0 ? 'rgba(255, 255, 255, 0.025)' : 'transparent'));
 
             rowGroups.append('line')
                 .attr('x1', -margin.left)
                 .attr('x2', innerW + margin.right)
                 .attr('y1', d => y(d.id) + y.step() * 0.9)
                 .attr('y2', d => y(d.id) + y.step() * 0.9)
-                .attr('stroke', 'rgba(17, 28, 51, 0.06)')
+                .attr('stroke', 'rgba(226, 232, 240, 0.07)')
                 .attr('stroke-width', 1);
 
             const totalSpanDays = Math.max(1, diffLocalDays(domainStart, domainEnd));
@@ -3735,17 +3902,17 @@
                 .attr('class', 'gantt-grid')
                 .call(d3.axisTop(x).ticks(xTicks).tickSize(-innerH).tickFormat(''))
                 .call(sel => sel.select('.domain').remove())
-                .call(sel => sel.selectAll('line').attr('stroke', 'rgba(17, 28, 51, 0.08)').attr('stroke-dasharray', '3,3'));
+                .call(sel => sel.selectAll('line').attr('stroke', 'rgba(148, 163, 184, 0.14)').attr('stroke-dasharray', '3,3'));
 
             g.append('g')
                 .attr('class', 'gantt-x-axis')
                 .call(d3.axisTop(x).ticks(xTicks).tickFormat(d => formatShortIdDate(d)))
-                .call(sel => sel.select('.domain').attr('stroke', 'rgba(17, 28, 51, 0.16)'))
-                .call(sel => sel.selectAll('.tick line').attr('stroke', 'rgba(17, 28, 51, 0.16)'))
+                .call(sel => sel.select('.domain').attr('stroke', 'rgba(148, 163, 184, 0.28)'))
+                .call(sel => sel.selectAll('.tick line').attr('stroke', 'rgba(148, 163, 184, 0.24)'))
                 .call(sel => sel.selectAll('text')
                     .style('font-family', "'IBM Plex Mono', monospace")
                     .style('font-size', '11px')
-                    .style('fill', '#6B7280'));
+                    .style('fill', '#94A3B8'));
 
             const xToday = x(todayDate);
             const barHeight = Math.min(22, Math.max(16, y.bandwidth() * 0.56));
@@ -3765,14 +3932,14 @@
                     .attr('y', -4)
                     .style('font-size', '12.5px')
                     .style('font-weight', '600')
-                    .style('fill', '#111C33')
+                    .style('fill', '#F1F5F9')
                     .text(shortName);
 
                 labelGroup.append('text')
                     .attr('y', 12)
                     .style('font-family', "'IBM Plex Mono', monospace")
                     .style('font-size', '10.5px')
-                    .style('fill', '#6B7280')
+                    .style('fill', '#94A3B8')
                     .text(`${formatShortIdDate(d.startDate)} – ${formatShortIdDate(d.deadlineDate)} · ${d.totalDays} hr`);
 
                 rowG.append('rect')
@@ -3781,8 +3948,8 @@
                     .attr('width', xEnd - xStart)
                     .attr('height', barHeight)
                     .attr('rx', 4)
-                    .attr('fill', '#F3F4F6')
-                    .attr('stroke', 'rgba(17, 28, 51, 0.12)')
+                    .attr('fill', '#0B1120')
+                    .attr('stroke', 'rgba(226, 232, 240, 0.14)')
                     .attr('stroke-width', 1);
 
                 const elapsedEnd = Math.min(xEnd, xToday);
@@ -3793,7 +3960,7 @@
                         .attr('width', elapsedEnd - xStart)
                         .attr('height', barHeight)
                         .attr('rx', 3)
-                        .attr('fill', 'rgba(17, 28, 51, 0.24)');
+                        .attr('fill', 'rgba(148, 163, 184, 0.34)');
                 }
 
                 const remStart = Math.max(xStart, xToday);
@@ -3821,7 +3988,7 @@
 
             rowGroups
                 .on('mouseenter', function(event, d) {
-                    d3.select(this).select('.gantt-row-bg').attr('fill', 'rgba(154, 123, 62, 0.08)');
+                    d3.select(this).select('.gantt-row-bg').attr('fill', 'rgba(198, 164, 93, 0.11)');
                     showD3Tooltip(event, [
                         d.name,
                         `Periode: ${formatShortIdDate(d.startDate)} – ${formatShortIdDate(d.deadlineDate)}`,
@@ -3842,7 +4009,7 @@
                 .on('mouseleave', function(_event, d) {
                     const idx = activeItems.indexOf(d);
                     d3.select(this).select('.gantt-row-bg')
-                        .attr('fill', idx % 2 === 0 ? 'rgba(17, 28, 51, 0.02)' : 'transparent');
+                        .attr('fill', idx % 2 === 0 ? 'rgba(255, 255, 255, 0.025)' : 'transparent');
                     hideD3Tooltip();
                 })
                 .on('click', (_event, d) => {
@@ -3859,7 +4026,7 @@
                 .attr('x2', xToday)
                 .attr('y1', -24)
                 .attr('y2', innerH)
-                .attr('stroke', '#9A7B3E')
+                .attr('stroke', '#E5C787')
                 .attr('stroke-width', 1.75)
                 .attr('stroke-dasharray', '4,3');
 
@@ -3871,7 +4038,7 @@
                 .style('font-family', "'IBM Plex Mono', monospace")
                 .style('font-size', '10.5px')
                 .style('font-weight', '600')
-                .style('fill', '#9A7B3E')
+                .style('fill', '#E5C787')
                 .text('HARI INI');
         }
 
@@ -3896,10 +4063,10 @@
             document.getElementById('kpiAvgProposals').textContent = String(avgPerActive);
 
             const categoryMeta = [
-                { key: 'Konstruksi', label: 'Konstruksi & Sipil', color: '#111C33' },
-                { key: 'IT', label: 'Teknologi Informasi', color: '#9A7B3E' },
-                { key: 'ATK', label: 'Furniture & ATK', color: '#335C67' },
-                { key: 'Jasa', label: 'Jasa Konsultasi', color: '#64748B' }
+                { key: 'Konstruksi', label: 'Konstruksi & Sipil', color: '#5B8DEF' },
+                { key: 'IT', label: 'Teknologi Informasi', color: '#C6A45D' },
+                { key: 'ATK', label: 'Furniture & ATK', color: '#34A0A4' },
+                { key: 'Jasa', label: 'Jasa Konsultasi', color: '#94A3B8' }
             ];
             const countsMap = new Map(categoryMeta.map(c => [c.key, { ...c, count: 0, verified: 0 }]));
             let otherBucket = null;
@@ -4371,7 +4538,7 @@
 
                 items.forEach(item => {
                     const card = document.createElement('div');
-                    card.className = 'border rounded p-3 bg-light';
+                    card.className = 'question-card-dark';
 
                     const head = document.createElement('div');
                     head.className = 'd-flex justify-content-between align-items-baseline gap-2 mb-1';
