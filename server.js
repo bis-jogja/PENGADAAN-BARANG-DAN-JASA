@@ -83,9 +83,12 @@ app.get('/firebase-applet-config.json', (_req, res) => {
   res.json(getFirebaseConfig());
 });
 
-app.get('/', serveIndexHtml);
-
-app.get('/index.html', serveIndexHtml);
+app.get(['/', '/index.html', '/PT-BIDAKARA-INDAH-SEJAHTERA', '/pt-bidakara-indah-sejahtera'], (req, res) => {
+  if (req.path.length > 1 && req.path.endsWith('/')) {
+    return res.redirect(301, req.path.slice(0, -1));
+  }
+  return serveIndexHtml(req, res);
+});
 
 app.listen(PORT, HOST, () => {
   console.log(`Server running at http://${HOST}:${PORT}`);

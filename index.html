@@ -1000,6 +1000,91 @@
         .admin-gmail-banner.is-connected {
             border-color: rgba(74, 222, 128, 0.35);
         }
+
+        .notif-bell-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 0.6rem;
+            background: rgba(17, 26, 46, 0.9);
+            border: 1px solid rgba(198, 164, 93, 0.32);
+            color: var(--brass-bright);
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .notif-bell-btn:hover {
+            background: rgba(198, 164, 93, 0.14);
+            border-color: var(--brass-bright);
+            color: #F8FAFC;
+        }
+
+        .notif-bell-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background-color: #DC2626;
+            color: #FFFFFF;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 19px;
+            text-align: center;
+            border: 2px solid var(--obsidian);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        @keyframes notifBellPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.08) rotate(-10deg); }
+            50% { transform: scale(1.08) rotate(10deg); }
+            75% { transform: scale(1.04) rotate(-6deg); }
+        }
+
+        .notif-bell-pulse {
+            animation: notifBellPulse 0.65s ease;
+        }
+
+        .notif-dropdown-menu {
+            width: min(370px, 92vw);
+            max-height: 430px;
+            overflow-y: auto;
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 0.75rem;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+            padding: 0;
+        }
+
+        .notif-feed-item {
+            padding: 0.78rem 1rem;
+            border-bottom: 1px solid var(--border-hairline);
+            cursor: pointer;
+            transition: background-color 0.16s ease;
+        }
+
+        .notif-feed-item:hover {
+            background-color: rgba(198, 164, 93, 0.09);
+        }
+
+        .notif-feed-item.is-unread {
+            background-color: rgba(198, 164, 93, 0.06);
+        }
+
+        .notif-unread-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--brass-bright);
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
@@ -1008,7 +1093,7 @@
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
                 <i class="fas fa-landmark brand-mark" aria-hidden="true"></i>
-                <span>Bidakara E-Procurement</span>
+                <span>PT Bidakara Indah Sejahtera</span>
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Buka navigasi">
@@ -1039,6 +1124,23 @@
                     </li>
                     <li class="nav-item admin-only">
                         <a class="nav-link fw-semibold" href="#adminProposals">Evaluasi</a>
+                    </li>
+                    <li class="nav-item dropdown vendor-only ms-lg-2" id="navBellWrapper">
+                        <button class="notif-bell-btn dropdown-toggle-no-caret" type="button" id="navNotifBellBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi Portal Mitra" title="Notifikasi Tender &amp; Klarifikasi">
+                            <i class="fas fa-bell" aria-hidden="true"></i>
+                            <span id="navNotifBadge" class="notif-bell-badge d-none">0</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end notif-dropdown-menu mt-2" aria-labelledby="navNotifBellBtn">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                <span class="font-mono-data small text-brass fw-semibold">Notifikasi Mitra Real-Time</span>
+                                <button type="button" id="btnMarkAllNotifReadNav" class="btn btn-link btn-sm p-0 text-decoration-none small text-muted">
+                                    Tandai dibaca
+                                </button>
+                            </div>
+                            <div id="navNotifDropdownList">
+                                <div class="p-3 small text-muted">Belum ada notifikasi baru.</div>
+                            </div>
+                        </div>
                     </li>
                     <li class="nav-item ms-lg-3 d-flex align-items-center gap-2 pt-2 pt-lg-0">
                         <span id="navUserEmail" class="small text-muted d-none d-xl-inline text-truncate" style="max-width: 190px;"></span>
@@ -1091,7 +1193,7 @@
                         <div class="hero-media-scrim"></div>
                         <div class="hero-media-caption d-flex justify-content-between align-items-center gap-3">
                             <span>Kantor Pusat · Yogyakarta</span>
-                            <span class="font-mono-data" style="color: var(--brass-bright);">E-Procurement Portal</span>
+                            <span class="font-mono-data" style="color: var(--brass-bright);">PT Bidakara Indah Sejahtera</span>
                         </div>
                     </div>
                 </div>
@@ -1445,10 +1547,21 @@
 
     <section id="vendorPortalSection" class="section-shell section-shell-white vendor-only">
         <div class="container">
-            <div class="mb-4">
-                <span class="section-kicker">Akun Mitra</span>
-                <h2 class="section-title mb-1">Portal Mitra Saya</h2>
-                <p class="text-muted small mb-0">Pantau status verifikasi perusahaan, posisi tahapan tender terbaru, notifikasi resmi, dan riwayat penawaran Anda.</p>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
+                <div>
+                    <span class="section-kicker">Akun Mitra</span>
+                    <h2 class="section-title mb-1">Portal Mitra Saya</h2>
+                    <p class="text-muted small mb-0">Pantau status verifikasi perusahaan, posisi tahapan tender terbaru, notifikasi resmi, dan riwayat penawaran Anda.</p>
+                </div>
+                <div class="d-flex align-items-center gap-2 align-self-start align-self-sm-end">
+                    <button type="button" id="portalNotifBellBtn" class="notif-bell-btn" title="Lihat Notifikasi Terbaru">
+                        <i class="fas fa-bell" aria-hidden="true"></i>
+                        <span id="portalNotifBadge" class="notif-bell-badge d-none">0</span>
+                    </button>
+                    <button type="button" id="btnMarkAllNotifReadPortal" class="btn btn-outline-dark btn-sm px-3 d-none">
+                        Tandai Dibaca
+                    </button>
+                </div>
             </div>
 
             <div class="row g-4">
@@ -1475,10 +1588,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card p-4 mb-0">
-                        <h6 class="font-display fs-5 fw-bold text-dark mb-3 pb-2 border-bottom">
-                            Notifikasi Tender Terbaru
-                        </h6>
+                    <div id="vendorNotifCard" class="card p-4 mb-0">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <h6 class="font-display fs-5 fw-bold text-dark mb-0">
+                                Notifikasi &amp; Klarifikasi Terbaru
+                            </h6>
+                            <span id="vendorNotifUnreadLabel" class="font-mono-data small text-brass d-none">0 Baru</span>
+                        </div>
                         <div id="vendorNotificationsList" class="small text-muted">
                             Belum ada notifikasi tender baru.
                         </div>
@@ -2738,7 +2854,7 @@
 
         let auth, db;
         let GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, onAuthStateChanged;
-        let collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, getDocFromServer;
+        let collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, orderBy, where, limit, onSnapshot, serverTimestamp, getDocFromServer;
 
         if (firebaseConfig.apiKey) {
             const appMod = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js");
@@ -2759,7 +2875,7 @@
                 signOut,
                 onAuthStateChanged
             } = authMod);
-            ({ collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, getDocFromServer } = fsMod);
+            ({ collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, orderBy, where, limit, onSnapshot, serverTimestamp, getDocFromServer } = fsMod);
 
             async function testConnection() {
                 try {
@@ -2833,7 +2949,20 @@
             doc = (_db, name, id) => ({ type: 'doc', name, id });
             orderBy = (field, dir = 'asc') => ({ type: 'orderBy', field, dir });
             where = (field, op, value) => ({ type: 'where', field, op, value });
+            limit = (count) => ({ type: 'limit', count });
             query = (colRef, ...constraints) => ({ type: 'query', name: colRef.name, constraints });
+            onSnapshot = (ref, onNext) => {
+                queueMicrotask(async () => {
+                    const snap = await getDocs(ref);
+                    onNext({
+                        empty: snap.empty,
+                        docs: snap.docs,
+                        forEach: (cb) => snap.forEach(cb),
+                        docChanges: () => []
+                    });
+                });
+                return () => {};
+            };
 
             getDoc = async (docRef) => {
                 const map = memoryStore[docRef.name] || new Map();
@@ -2865,6 +2994,8 @@
                                 if (va === vb) return 0;
                                 return c.dir === 'desc' ? (va < vb ? 1 : -1) : (va > vb ? 1 : -1);
                             });
+                        } else if (c.type === 'limit') {
+                            entries = entries.slice(0, c.count);
                         }
                     }
                 }
@@ -2910,6 +3041,9 @@
         let proposalsCache = [];
         let myProposalsCache = [];
         let notificationsCache = [];
+        let clarificationNotifsCache = [];
+        let liveEventsCache = [];
+        let vendorRealtimeUnsubscribers = [];
         let auditLogsCache = [];
         let coAdminsCache = [];
         let tendersPage = 1;
@@ -3626,38 +3760,7 @@
                 summary.appendChild(readonlyNote);
             }
 
-            if (notificationsCache.length === 0) {
-                const emptyN = document.createElement('div');
-                emptyN.className = 'text-muted small';
-                emptyN.textContent = 'Belum ada notifikasi tender baru.';
-                notifWrap.appendChild(emptyN);
-            } else {
-                const notifTypeLabels = {
-                    new: 'Tender Baru',
-                    extended: 'Perpanjangan Batas',
-                    winner: 'Penetapan Pemenang',
-                    stage_update: 'Pembaruan Tahap'
-                };
-                notificationsCache.slice(0, 6).forEach(n => {
-                    const item = document.createElement('div');
-                    item.className = 'py-3 border-bottom';
-                    const typeLine = document.createElement('div');
-                    typeLine.className = 'font-mono-data text-brass mb-1';
-                    typeLine.style.fontSize = '0.72rem';
-                    typeLine.textContent = notifTypeLabels[n.notifType] || 'Pemberitahuan Tender';
-                    const nTitle = document.createElement('div');
-                    nTitle.className = 'fw-bold text-dark';
-                    nTitle.textContent = n.tenderName;
-                    const nDesc = document.createElement('div');
-                    nDesc.className = 'small text-muted mb-1';
-                    nDesc.textContent = n.tenderDesc;
-                    const nDeadline = document.createElement('div');
-                    nDeadline.className = 'small fw-semibold text-danger font-mono-data';
-                    nDeadline.textContent = `Batas Waktu: ${n.deadline}`;
-                    item.append(typeLine, nTitle, nDesc, nDeadline);
-                    notifWrap.appendChild(item);
-                });
-            }
+            renderVendorNotificationsUI();
 
             if (myProposalsCache.length === 0) {
                 tbody.appendChild(createEmptyRow(6, 'fas fa-folder-open', 'Belum ada dokumen penawaran yang Anda kirimkan.'));
@@ -4928,9 +5031,12 @@
 
         async function loadCurrentVendorAndProposals() {
             if (!currentUser || isAdminUser || !currentUser.emailVerified) {
+                cleanupVendorRealtimeListeners();
                 currentVendorProfile = null;
                 myProposalsCache = [];
                 notificationsCache = [];
+                clarificationNotifsCache = [];
+                liveEventsCache = [];
                 renderProposalAuthState();
                 renderRegisterState();
                 renderVendorPortal();
@@ -5011,7 +5117,450 @@
             renderRegisterState();
             renderVendorPortal();
             renderTendersTable();
+            subscribeVendorRealtimeNotifications();
         }
+
+        function getVendorNotifSeenKey() {
+            return currentUser?.uid ? `bis_vendor_notif_last_seen_${currentUser.uid}` : '';
+        }
+
+        function getVendorNotifLastSeenMs() {
+            const key = getVendorNotifSeenKey();
+            if (!key) return 0;
+            try {
+                const raw = localStorage.getItem(key);
+                const parsed = Number(raw);
+                return Number.isFinite(parsed) ? parsed : 0;
+            } catch {
+                return 0;
+            }
+        }
+
+        function toTimestampMs(val) {
+            if (!val) return 0;
+            if (typeof val.toMillis === 'function') return val.toMillis();
+            if (val instanceof Date) return val.getTime();
+            const parsed = Date.parse(String(val));
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function getUnifiedVendorNotifications() {
+            const notifTypeLabels = {
+                new: 'Tender Baru',
+                extended: 'Perpanjangan Batas',
+                winner: 'Penetapan Pemenang',
+                stage_update: 'Pembaruan Status Tender'
+            };
+            const tenderById = new Map(tendersCache.map(t => [t.id, t]));
+            const items = [];
+
+            notificationsCache.forEach(n => {
+                items.push({
+                    id: `tn_${n.id}`,
+                    category: 'tender',
+                    badgeLabel: notifTypeLabels[n.notifType] || 'Pemberitahuan Tender',
+                    title: n.tenderName || 'Paket Pengadaan',
+                    message: n.tenderDesc || '-',
+                    metaText: n.deadline ? `Batas Waktu: ${n.deadline}` : '',
+                    timestampMs: toTimestampMs(n.createdAt),
+                    tenderId: n.tenderId || ''
+                });
+            });
+
+            clarificationNotifsCache.forEach(qItem => {
+                const tender = tenderById.get(qItem.tenderId);
+                const isMine = Boolean(currentUser && qItem.authorUid === currentUser.uid);
+                items.push({
+                    id: `tq_${qItem.id}`,
+                    category: 'clarification',
+                    badgeLabel: isMine ? 'Jawaban Klarifikasi Anda' : 'Jawaban Klarifikasi Admin',
+                    title: tender?.name || 'Forum Klarifikasi Aanwijzing',
+                    message: `Tanya: "${String(qItem.question || '').slice(0, 75)}" — Jawab: ${String(qItem.answer || '').slice(0, 110)}`,
+                    metaText: `Dijawab ${qItem.answeredBy || 'Panitia Pengadaan'}`,
+                    timestampMs: toTimestampMs(qItem.answeredAt || qItem.updatedAt || qItem.createdAt),
+                    tenderId: qItem.tenderId || ''
+                });
+            });
+
+            liveEventsCache.forEach(ev => {
+                items.push(ev);
+            });
+
+            const dedup = new Map();
+            items.forEach(item => {
+                const existing = dedup.get(item.id);
+                if (!existing || item.timestampMs >= existing.timestampMs) {
+                    dedup.set(item.id, item);
+                }
+            });
+
+            return Array.from(dedup.values()).sort((a, b) => b.timestampMs - a.timestampMs);
+        }
+
+        function pulseBellIcons() {
+            ['navNotifBellBtn', 'portalNotifBellBtn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.classList.remove('notif-bell-pulse');
+                void btn.offsetWidth;
+                btn.classList.add('notif-bell-pulse');
+            });
+        }
+
+        function handleNotificationClick(item) {
+            markAllVendorNotificationsRead();
+            const navBtn = document.getElementById('navNotifBellBtn');
+            if (navBtn) {
+                bootstrap.Dropdown.getInstance(navBtn)?.hide();
+            }
+            if (item.tenderId && tendersCache.some(t => t.id === item.tenderId)) {
+                openTenderDetailModal(item.tenderId);
+                return;
+            }
+            document.getElementById('vendorPortalSection')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function buildNotifFeedElement(item, isUnread) {
+            const row = document.createElement('div');
+            row.className = `notif-feed-item ${isUnread ? 'is-unread' : ''}`;
+
+            const top = document.createElement('div');
+            top.className = 'd-flex justify-content-between align-items-center gap-2 mb-1';
+            const badgeWrap = document.createElement('div');
+            badgeWrap.className = 'd-flex align-items-center gap-2';
+            if (isUnread) {
+                const dot = document.createElement('span');
+                dot.className = 'notif-unread-dot';
+                badgeWrap.appendChild(dot);
+            }
+            const typeEl = document.createElement('span');
+            typeEl.className = `font-mono-data ${item.category === 'clarification' ? 'text-info' : 'text-brass'}`;
+            typeEl.style.fontSize = '0.72rem';
+            typeEl.textContent = item.badgeLabel;
+            badgeWrap.appendChild(typeEl);
+
+            const timeEl = document.createElement('span');
+            timeEl.className = 'font-mono-data text-muted';
+            timeEl.style.fontSize = '0.68rem';
+            timeEl.textContent = item.timestampMs ? new Date(item.timestampMs).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+            top.append(badgeWrap, timeEl);
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'fw-bold text-dark small';
+            titleEl.textContent = item.title;
+
+            const msgEl = document.createElement('div');
+            msgEl.className = 'small text-muted mb-1';
+            msgEl.textContent = item.message;
+
+            row.append(top, titleEl, msgEl);
+            if (item.metaText) {
+                const metaEl = document.createElement('div');
+                metaEl.className = `small font-mono-data ${item.category === 'clarification' ? 'text-success' : 'text-danger'}`;
+                metaEl.style.fontSize = '0.72rem';
+                metaEl.textContent = item.metaText;
+                row.appendChild(metaEl);
+            }
+            row.addEventListener('click', () => handleNotificationClick(item));
+            return row;
+        }
+
+        function renderVendorNotificationsUI() {
+            const notifWrap = document.getElementById('vendorNotificationsList');
+            const navList = document.getElementById('navNotifDropdownList');
+            const navBadge = document.getElementById('navNotifBadge');
+            const portalBadge = document.getElementById('portalNotifBadge');
+            const unreadLabel = document.getElementById('vendorNotifUnreadLabel');
+            const markPortalBtn = document.getElementById('btnMarkAllNotifReadPortal');
+
+            if (!currentUser || isAdminUser || !currentUser.emailVerified) {
+                [navBadge, portalBadge].forEach(b => {
+                    if (b) { b.textContent = '0'; b.classList.add('d-none'); }
+                });
+                unreadLabel?.classList.add('d-none');
+                markPortalBtn?.classList.add('d-none');
+                return;
+            }
+
+            const feed = getUnifiedVendorNotifications();
+            const lastSeenMs = getVendorNotifLastSeenMs();
+            const unreadCount = feed.filter(item => item.timestampMs > lastSeenMs).length;
+
+            [navBadge, portalBadge].forEach(badgeEl => {
+                if (!badgeEl) return;
+                if (unreadCount > 0) {
+                    badgeEl.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+                    badgeEl.classList.remove('d-none');
+                } else {
+                    badgeEl.textContent = '0';
+                    badgeEl.classList.add('d-none');
+                }
+            });
+
+            if (unreadLabel) {
+                if (unreadCount > 0) {
+                    unreadLabel.textContent = `${unreadCount} Baru`;
+                    unreadLabel.classList.remove('d-none');
+                } else {
+                    unreadLabel.classList.add('d-none');
+                }
+            }
+            if (markPortalBtn) {
+                markPortalBtn.classList.toggle('d-none', unreadCount === 0);
+            }
+
+            if (notifWrap) {
+                notifWrap.replaceChildren();
+                if (feed.length === 0) {
+                    const emptyN = document.createElement('div');
+                    emptyN.className = 'text-muted small';
+                    emptyN.textContent = 'Belum ada notifikasi tender atau jawaban klarifikasi.';
+                    notifWrap.appendChild(emptyN);
+                } else {
+                    feed.slice(0, 8).forEach(item => {
+                        notifWrap.appendChild(buildNotifFeedElement(item, item.timestampMs > lastSeenMs));
+                    });
+                }
+            }
+
+            if (navList) {
+                navList.replaceChildren();
+                if (feed.length === 0) {
+                    const emptyNav = document.createElement('div');
+                    emptyNav.className = 'p-3 small text-muted';
+                    emptyNav.textContent = 'Belum ada pembaruan tender atau klarifikasi.';
+                    navList.appendChild(emptyNav);
+                } else {
+                    feed.slice(0, 8).forEach(item => {
+                        navList.appendChild(buildNotifFeedElement(item, item.timestampMs > lastSeenMs));
+                    });
+                }
+            }
+        }
+
+        function markAllVendorNotificationsRead() {
+            const key = getVendorNotifSeenKey();
+            if (!key) return;
+            const feed = getUnifiedVendorNotifications();
+            const latestMs = feed.reduce((max, item) => Math.max(max, item.timestampMs || 0), Date.now());
+            try {
+                localStorage.setItem(key, String(Math.max(Date.now(), latestMs)));
+            } catch {
+                // Ignore storage errors
+            }
+            renderVendorNotificationsUI();
+        }
+
+        function cleanupVendorRealtimeListeners() {
+            while (vendorRealtimeUnsubscribers.length > 0) {
+                const unsub = vendorRealtimeUnsubscribers.pop();
+                try {
+                    if (typeof unsub === 'function') unsub();
+                } catch {
+                    // Ignore listener cleanup errors
+                }
+            }
+        }
+
+        function subscribeVendorRealtimeNotifications() {
+            cleanupVendorRealtimeListeners();
+            if (!currentUser || isAdminUser || !currentUser.emailVerified || typeof onSnapshot !== 'function') {
+                return;
+            }
+
+            const normalizedEmail = (currentUser.email || '').trim().toLowerCase();
+            let lastTenderToastAt = 0;
+
+            // 1. Real-time Tender Notifications feed
+            let isFirstNotifSnap = true;
+            const notifQ = query(collection(db, 'tender_notifications'), orderBy('createdAt', 'desc'), limit(30));
+            const unsubNotifs = onSnapshot(notifQ, (snap) => {
+                const nextList = [];
+                snap.forEach(d => nextList.push({ id: d.id, ...d.data() }));
+                notificationsCache = nextList;
+
+                if (!isFirstNotifSnap) {
+                    const labelMap = {
+                        new: 'Tender Baru',
+                        extended: 'Perpanjangan Batas',
+                        winner: 'Penetapan Pemenang',
+                        stage_update: 'Pembaruan Status Tender'
+                    };
+                    snap.docChanges().forEach(change => {
+                        if (change.type === 'added') {
+                            const d = change.doc.data();
+                            lastTenderToastAt = Date.now();
+                            pulseBellIcons();
+                            showToast(`${labelMap[d.notifType] || 'Pembaruan Tender'}: ${d.tenderName || 'Paket Pengadaan'}`, 'info');
+                        }
+                    });
+                }
+                isFirstNotifSnap = false;
+                renderVendorNotificationsUI();
+            }, (error) => {
+                handleFirestoreError(error, OperationType.LIST, 'tender_notifications');
+            });
+            vendorRealtimeUnsubscribers.push(unsubNotifs);
+
+            // 2. Real-time Tender stage / deadline / winner updates
+            let isFirstTenderSnap = true;
+            const prevTenderState = new Map();
+            const tenderQ = query(collection(db, 'tenders'), orderBy('createdAt', 'desc'), limit(40));
+            const unsubTenders = onSnapshot(tenderQ, (snap) => {
+                const nextTenders = [];
+                snap.forEach(d => nextTenders.push({ id: d.id, ...d.data() }));
+
+                if (!isFirstTenderSnap) {
+                    snap.docChanges().forEach(change => {
+                        const data = change.doc.data();
+                        const tid = change.doc.id;
+                        const prev = prevTenderState.get(tid);
+                        if (change.type === 'modified' && prev) {
+                            const nextStage = resolveTenderStage(data);
+                            const stageChanged = prev.stage !== nextStage;
+                            const deadlineChanged = prev.deadline !== (data.deadline || '');
+                            const winnerChanged = prev.winner !== (data.winner || '');
+                            if (stageChanged || deadlineChanged || winnerChanged) {
+                                const msg = winnerChanged && data.winner
+                                    ? `Pemenang ditetapkan: ${data.winner}`
+                                    : stageChanged
+                                        ? `Tahap berubah: ${prev.stage} → ${nextStage}`
+                                        : `Batas waktu diperbarui menjadi ${data.deadline}`;
+                                liveEventsCache.unshift({
+                                    id: `live_tender_${tid}_${Date.now()}`,
+                                    category: 'tender',
+                                    badgeLabel: 'Pembaruan Status Tender',
+                                    title: data.name || 'Paket Pengadaan',
+                                    message: msg,
+                                    metaText: data.deadline ? `Batas Waktu: ${data.deadline}` : '',
+                                    timestampMs: Date.now(),
+                                    tenderId: tid
+                                });
+                                liveEventsCache = liveEventsCache.slice(0, 20);
+                                if (Date.now() - lastTenderToastAt > 2500) {
+                                    pulseBellIcons();
+                                    showToast(`Status Tender Diperbarui: ${data.name || ''} (${msg})`, 'info');
+                                }
+                            }
+                        }
+                    });
+                }
+
+                prevTenderState.clear();
+                nextTenders.forEach(t => {
+                    prevTenderState.set(t.id, {
+                        stage: resolveTenderStage(t),
+                        deadline: t.deadline || '',
+                        winner: t.winner || ''
+                    });
+                });
+                isFirstTenderSnap = false;
+                tendersCache = nextTenders;
+                renderTendersTable();
+                renderVendorPortal();
+            }, (error) => {
+                handleFirestoreError(error, OperationType.LIST, 'tenders');
+            });
+            vendorRealtimeUnsubscribers.push(unsubTenders);
+
+            // 3. Real-time Admin Clarification Answers
+            let isFirstQuestionSnap = true;
+            const prevAnsweredMap = new Map();
+            const questionQ = query(collection(db, 'tender_questions'), limit(40));
+            const unsubQuestions = onSnapshot(questionQ, (snap) => {
+                const answered = [];
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.answer) answered.push({ id: d.id, ...data });
+                });
+
+                if (!isFirstQuestionSnap) {
+                    snap.docChanges().forEach(change => {
+                        const qid = change.doc.id;
+                        const data = change.doc.data();
+                        const prevAns = prevAnsweredMap.get(qid) || '';
+                        if (data.answer && data.answer !== prevAns && (change.type === 'added' || change.type === 'modified')) {
+                            const tender = tendersCache.find(t => t.id === data.tenderId);
+                            const isMine = data.authorUid === currentUser.uid;
+                            pulseBellIcons();
+                            showToast(
+                                `${isMine ? 'Pertanyaan Anda Dijawab Admin' : 'Jawaban Klarifikasi Baru'}: ${tender?.name || 'Forum Aanwijzing'}`,
+                                'success'
+                            );
+                            if (activeDetailTenderId && activeDetailTenderId === data.tenderId) {
+                                loadTenderQuestions(data.tenderId);
+                            }
+                        }
+                    });
+                }
+
+                prevAnsweredMap.clear();
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.answer) prevAnsweredMap.set(d.id, data.answer);
+                });
+                isFirstQuestionSnap = false;
+                clarificationNotifsCache = answered;
+                renderVendorNotificationsUI();
+            }, (error) => {
+                handleFirestoreError(error, OperationType.LIST, 'tender_questions');
+            });
+            vendorRealtimeUnsubscribers.push(unsubQuestions);
+
+            // 4. Real-time Vendor's Own Proposal Evaluation Status
+            let isFirstProposalSnap = true;
+            const prevProposalStatus = new Map();
+            const propQ = query(collection(db, 'proposals'), where('vendorEmail', '==', normalizedEmail), limit(30));
+            const unsubProps = onSnapshot(propQ, (snap) => {
+                const nextProps = [];
+                snap.forEach(d => nextProps.push({ id: d.id, ...d.data() }));
+                nextProps.sort((a, b) => toTimestampMs(b.submittedAt) - toTimestampMs(a.submittedAt));
+
+                if (!isFirstProposalSnap) {
+                    snap.docChanges().forEach(change => {
+                        const pid = change.doc.id;
+                        const data = change.doc.data();
+                        const oldStatus = prevProposalStatus.get(pid);
+                        if (change.type === 'modified' && oldStatus && data.status && data.status !== oldStatus) {
+                            liveEventsCache.unshift({
+                                id: `live_prop_${pid}_${Date.now()}`,
+                                category: 'proposal',
+                                badgeLabel: 'Status Evaluasi Penawaran',
+                                title: data.tenderName || 'Penawaran Anda',
+                                message: `Status penawaran berubah: ${oldStatus} → ${data.status}`,
+                                metaText: `Diperbarui oleh Panitia Pengadaan`,
+                                timestampMs: Date.now(),
+                                tenderId: data.tenderId || ''
+                            });
+                            liveEventsCache = liveEventsCache.slice(0, 20);
+                            pulseBellIcons();
+                            showToast(`Status Penawaran "${data.tenderName || ''}": ${data.status}`, data.status === 'Pemenang' ? 'success' : 'info');
+                        }
+                    });
+                }
+
+                prevProposalStatus.clear();
+                nextProps.forEach(p => prevProposalStatus.set(p.id, p.status || 'Dikirim'));
+                isFirstProposalSnap = false;
+                myProposalsCache = nextProps;
+                renderVendorPortal();
+            }, (error) => {
+                handleFirestoreError(error, OperationType.LIST, 'proposals');
+            });
+            vendorRealtimeUnsubscribers.push(unsubProps);
+        }
+
+        document.getElementById('btnMarkAllNotifReadNav')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            markAllVendorNotificationsRead();
+        });
+        document.getElementById('btnMarkAllNotifReadPortal')?.addEventListener('click', () => {
+            markAllVendorNotificationsRead();
+        });
+        document.getElementById('portalNotifBellBtn')?.addEventListener('click', () => {
+            document.getElementById('vendorNotifCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            markAllVendorNotificationsRead();
+        });
 
         async function loadVendors() {
             if (!isAdminUser) return;
@@ -5020,9 +5569,16 @@
                 const snap = await getDocs(collection(db, path));
                 vendorsCache = [];
                 snap.forEach(d => vendorsCache.push({ id: d.id, ...d.data() }));
+                vendorsCache.sort((a, b) => {
+                    const ta = a.updatedAt?.toMillis?.() || a.tanggalDaftar?.toMillis?.() || new Date(a.updatedAt || a.tanggalDaftar || 0).getTime() || 0;
+                    const tb = b.updatedAt?.toMillis?.() || b.tanggalDaftar?.toMillis?.() || new Date(b.updatedAt || b.tanggalDaftar || 0).getTime() || 0;
+                    if (tb !== ta) return tb - ta;
+                    return String(a.namaPerusahaan || '').localeCompare(String(b.namaPerusahaan || ''), 'id');
+                });
                 renderVendorsTable();
                 renderAdminDashboard();
             } catch (error) {
+                showToast(`Gagal memuat daftar vendor dari Firestore: ${error?.message || 'Akses ditolak'}`, 'danger');
                 handleFirestoreError(error, OperationType.LIST, path);
             }
         }
@@ -5946,6 +6502,7 @@
 
         document.getElementById('logoutBtn').addEventListener('click', async () => {
             try {
+                cleanupVendorRealtimeListeners();
                 gmailAccessToken = null;
                 gmailTokenOwnerUid = null;
                 clearPendingVendorDraft();
@@ -6846,7 +7403,11 @@
                 await logAuditEvent('Tambah Vendor', 'vendor', `${nama} (${email})`);
                 bootstrap.Modal.getInstance(document.getElementById('adminAddVendorModal'))?.hide();
                 e.target.reset();
-                showToast('Vendor berhasil disimpan ke database.', 'success');
+                if (db?.mock) {
+                    showToast('Peringatan: Database Firestore belum terhubung, data vendor tidak akan tersimpan setelah refresh.', 'danger');
+                } else {
+                    showToast('Vendor berhasil disimpan permanen ke database.', 'success');
+                }
                 await loadVendors();
             } catch (err) {
                 showToast('Gagal menambahkan vendor: ' + err.message, 'danger');
@@ -6949,7 +7510,11 @@
             }
             bootstrap.Modal.getInstance(document.getElementById('adminAddVendorModal'))?.hide();
             e.target.reset();
-            showToast(`Impor selesai: ${importedCount} vendor berhasil disimpan${skippedCount > 0 ? `, ${skippedCount} baris dilewati` : ''}.`, importedCount > 0 ? 'success' : 'warning');
+            if (db?.mock) {
+                showToast('Peringatan: Database Firestore belum terhubung, hasil impor tidak akan tersimpan setelah refresh.', 'danger');
+            } else {
+                showToast(`Impor selesai: ${importedCount} vendor berhasil disimpan${skippedCount > 0 ? `, ${skippedCount} baris dilewati` : ''}.`, importedCount > 0 ? 'success' : 'warning');
+            }
             await loadVendors();
         });
 
@@ -7204,16 +7769,29 @@
             isAdminUser = await checkIsAdmin(user);
             updateAuthUI();
 
-            await loadTenders();
+            if (db?.mock && user) {
+                showToast('Peringatan: Aplikasi berjalan tanpa koneksi Firestore. Muat ulang halaman atau publikasikan ulang aplikasi agar data tersimpan permanen.', 'danger');
+            }
+
+            try {
+                await loadTenders();
+            } catch (err) {
+                console.error('loadTenders error:', err);
+            }
             if (isAdminUser) {
+                cleanupVendorRealtimeListeners();
                 const tasks = [loadVendors(), loadProposals(), loadAuditLogs()];
                 if (isPrimaryAdmin) tasks.push(loadCoAdmins());
-                await Promise.all(tasks);
+                await Promise.allSettled(tasks);
                 renderAdminDashboard();
                 renderProposalAuthState();
                 renderRegisterState();
             } else {
-                await loadCurrentVendorAndProposals();
+                try {
+                    await loadCurrentVendorAndProposals();
+                } catch (err) {
+                    console.error('loadCurrentVendorAndProposals error:', err);
+                }
             }
         });
     </script>
