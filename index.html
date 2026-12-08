@@ -3540,6 +3540,21 @@
                 return;
             }
 
+            if (isAdminUser) {
+                nonEmailInputs.forEach(el => { el.disabled = true; });
+                submitBtn.disabled = true;
+                notice.className = 'alert alert-info mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2';
+                const span = document.createElement('span');
+                span.className = 'small fw-semibold';
+                span.textContent = 'Anda masuk sebagai Admin. Gunakan tombol "Tambah / Impor Vendor" pada bagian Manajemen Rekanan untuk mendaftarkan mitra.';
+                const link = document.createElement('a');
+                link.href = '#vendorListSection';
+                link.className = 'btn btn-sm btn-outline-primary px-3 flex-shrink-0';
+                link.textContent = 'Kelola Rekanan';
+                notice.append(span, link);
+                return;
+            }
+
             if (currentVendorProfile) {
                 nonEmailInputs.forEach(el => { el.disabled = true; });
                 submitBtn.disabled = true;
@@ -4202,12 +4217,17 @@
             pageItems.forEach(v => {
                 const tr = document.createElement('tr');
                 const isVerified = v.verified === true;
+                const displayName = v.namaPerusahaan || v.nama || v.companyName || v.email || v.id || 'Vendor';
+                const displayAlamat = v.alamat || '-';
+                const displayWhatsapp = v.whatsapp || v.telepon || v.noHp || '-';
+                const displayEmail = v.email || '-';
+                const displayBidang = v.bidangUsaha || v.kategori || '-';
 
                 const tdName = document.createElement('td');
                 tdName.className = 'ps-4';
                 const nameWrap = document.createElement('div');
                 nameWrap.className = 'fw-bold text-dark';
-                nameWrap.textContent = v.namaPerusahaan;
+                nameWrap.textContent = displayName;
                 if (isVerified) {
                     const check = document.createElement('i');
                     check.className = 'fas fa-check-circle verified-badge';
@@ -4216,7 +4236,7 @@
                 const addr = document.createElement('div');
                 addr.className = 'small text-muted';
                 addr.style.maxWidth = '240px';
-                addr.textContent = v.alamat;
+                addr.textContent = displayAlamat;
                 tdName.append(nameWrap, addr);
                 if (isSafeFileUrl(v.legalDocUrl)) {
                     const legalLink = document.createElement('a');
@@ -4233,16 +4253,16 @@
                 waDiv.className = 'small fw-semibold font-mono-data';
                 const waIcon = document.createElement('i');
                 waIcon.className = 'fab fa-whatsapp text-success me-1';
-                waDiv.append(waIcon, document.createTextNode(v.whatsapp));
+                waDiv.append(waIcon, document.createTextNode(displayWhatsapp));
                 const emailDiv = document.createElement('div');
                 emailDiv.className = 'small text-muted';
-                emailDiv.textContent = v.email;
+                emailDiv.textContent = displayEmail;
                 tdContact.append(waDiv, emailDiv);
 
                 const tdCat = document.createElement('td');
                 const catLabel = document.createElement('span');
                 catLabel.className = 'cat-text';
-                catLabel.textContent = v.bidangUsaha;
+                catLabel.textContent = displayBidang;
                 tdCat.appendChild(catLabel);
 
                 const tdVerify = document.createElement('td');
@@ -4250,7 +4270,7 @@
                 verifyBtn.type = 'button';
                 verifyBtn.className = `btn btn-sm ${isVerified ? 'btn-success' : 'btn-outline-dark'} px-3`;
                 verifyBtn.textContent = isVerified ? 'Verified' : 'Verify Now';
-                verifyBtn.addEventListener('click', () => toggleVerify(v.id, isVerified, v.namaPerusahaan));
+                verifyBtn.addEventListener('click', () => toggleVerify(v.id, isVerified, displayName));
                 tdVerify.appendChild(verifyBtn);
 
                 const tdRating = document.createElement('td');
@@ -5768,7 +5788,12 @@
                 renderVendorsTable();
                 renderAdminDashboard();
             } catch (error) {
-                showToast(`Gagal memuat daftar vendor dari Firestore: ${error?.message || 'Akses ditolak'}`, 'danger');
+                const errMsg = error?.message || 'Akses ditolak';
+                const tbody = document.querySelector('#vendorsTable tbody');
+                if (tbody) {
+                    tbody.replaceChildren(createEmptyRow(6, 'fas fa-exclamation-triangle', `Gagal memuat daftar vendor: ${errMsg}`));
+                }
+                showToast(`Gagal memuat daftar vendor dari Firestore: ${errMsg}`, 'danger');
                 handleFirestoreError(error, OperationType.LIST, path);
             }
         }
@@ -6399,17 +6424,25 @@
             const docPdf = new jsPDF('l', 'mm', 'a4');
             docPdf.setFontSize(16);
             docPdf.text('DATA REKANAN TERDAFTAR - PT BIDAKARA INDAH SEJAHTERA', 14, 18);
-            const rows = vendorsCache.map((v, i) => [
-                String(i + 1),
-                v.namaPerusahaan || '-',
-                v.email || '-',
-                v.whatsapp || '-',
-                v.bidangUsaha || '-',
-                v.alamat || '-',
-                v.verified ? 'Verified' : 'Pending'
-            ]);
+            const ratingMap = buildVendorRatingMap();
+            const rows = vendorsCache.map((v, i) => {
+                const stats = ratingMap.get(v.id);
+                const ratingText = stats && stats.count > 0
+                    ? `${stats.average.toFixed(1)}/5 (${stats.count})`
+                    : 'Belum dinilai';
+                return [
+                    String(i + 1),
+                    v.namaPerusahaan || v.nama || v.companyName || '-',
+                    v.email || '-',
+                    v.whatsapp || v.telepon || v.noHp || '-',
+                    v.bidangUsaha || v.kategori || '-',
+                    v.alamat || '-',
+                    v.verified ? 'Verified' : 'Pending',
+                    ratingText
+                ];
+            });
             docPdf.autoTable({
-                head: [['No', 'Nama Perusahaan', 'Email', 'WhatsApp', 'Bidang Usaha', 'Alamat', 'Status']],
+                head: [['No', 'Nama Perusahaan', 'Email', 'WhatsApp', 'Bidang Usaha', 'Alamat', 'Status', 'Rating']],
                 body: rows,
                 startY: 26,
                 theme: 'grid',
@@ -6431,10 +6464,11 @@
                 p.vendorName || '-',
                 p.vendorEmail || '-',
                 formatRupiah(p.bidAmount),
-                p.status || 'Dikirim'
+                p.status || 'Dikirim',
+                Number.isInteger(Number(p.performanceRating)) ? `${p.performanceRating}/5` : '-'
             ]);
             docPdf.autoTable({
-                head: [['No', 'Waktu Submit', 'Tender Tujuan', 'Nama Vendor', 'Email', 'Harga Penawaran', 'Status']],
+                head: [['No', 'Waktu Submit', 'Tender Tujuan', 'Nama Vendor', 'Email', 'Harga Penawaran', 'Status', 'Rating']],
                 body: rows,
                 startY: 26,
                 theme: 'grid',
@@ -6446,7 +6480,7 @@
         function exportProposalsCSV() {
             const list = getFilteredSortedProposals();
             const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-            const headers = ['No', 'Waktu Submit', 'Tender Tujuan', 'Nama Vendor', 'Email', 'Harga Penawaran (IDR)', 'Ringkasan Teknis', 'Status'];
+            const headers = ['No', 'Waktu Submit', 'Tender Tujuan', 'Nama Vendor', 'Email', 'Harga Penawaran (IDR)', 'Ringkasan Teknis', 'Status', 'Rating Kinerja'];
             const rows = list.map((p, i) => [
                 i + 1,
                 formatTimestamp(p.submittedAt),
@@ -6455,7 +6489,8 @@
                 p.vendorEmail || '-',
                 Number(p.bidAmount) || 0,
                 p.technicalNote || '',
-                p.status || 'Dikirim'
+                p.status || 'Dikirim',
+                Number.isInteger(Number(p.performanceRating)) ? `${p.performanceRating}/5` : '-'
             ]);
             const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.map(escapeCsv).join(',')).join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -7994,6 +8029,9 @@
 
             if (db?.mock && user) {
                 showToast('Peringatan: Aplikasi berjalan tanpa koneksi Firestore. Muat ulang halaman atau publikasikan ulang aplikasi agar data tersimpan permanen.', 'danger');
+            }
+            if (user && !user.emailVerified && (user.email || '').trim().toLowerCase() === ADMIN_EMAIL) {
+                showToast('Email Admin belum terverifikasi. Gunakan tombol "Masuk dengan Google" agar Dashboard Admin & Manajemen Rekanan aktif.', 'warning');
             }
 
             try {
