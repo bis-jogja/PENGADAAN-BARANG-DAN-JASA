@@ -1186,7 +1186,7 @@
                         </div>
                         <img
                             id="heroBuildingImg"
-                            src="assets/images/hero_corporate_atrium_1796374415104.jpg"
+                            src="public/assets/images/hero_corporate_atrium_1796374415104.jpg"
                             alt="Atrium arsitektural gedung perkantoran PT Bidakara Indah Sejahtera pada senja hari"
                             referrerPolicy="no-referrer"
                         >
@@ -2388,8 +2388,9 @@
             const heroImg = document.getElementById('heroBuildingImg');
             if (!heroImg) return;
             const candidates = [
-                'assets/images/hero_corporate_atrium_1796374415104.jpg',
+                'public/assets/images/hero_corporate_atrium_1796374415104.jpg',
                 'src/assets/images/hero_corporate_atrium_1796374415104.jpg',
+                'assets/images/hero_corporate_atrium_1796374415104.jpg',
                 '/assets/images/hero_corporate_atrium_1796374415104.jpg',
                 '/src/assets/images/hero_corporate_atrium_1796374415104.jpg'
             ];
@@ -2817,28 +2818,29 @@
             if (injected && injected.firebase && injected.firebase.apiKey) {
                 return injected;
             }
+            const isStaticSubpathHost = typeof window !== 'undefined' && (
+                window.location.hostname.endsWith('.github.io') ||
+                window.location.pathname.split('/').filter(Boolean).length >= 1
+            );
+            const configUrls = isStaticSubpathHost
+                ? ['./firebase-applet-config.json', '/firebase-applet-config.json', './api/config', '/api/config']
+                : ['/api/config', './firebase-applet-config.json', '/firebase-applet-config.json'];
+
             for (let i = 0; i < retries; i++) {
-                try {
-                    const res = await fetch('/api/config', { cache: 'no-store', credentials: 'include' });
-                    if (res.ok) {
+                for (const url of configUrls) {
+                    try {
+                        const res = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+                        if (!res.ok) continue;
                         const data = await res.json();
                         if (data && data.firebase && data.firebase.apiKey) {
                             return data;
                         }
-                    }
-                } catch {
-                    // Retry transiently
-                }
-                try {
-                    const fbRes = await fetch('/firebase-applet-config.json', { cache: 'no-store', credentials: 'include' });
-                    if (fbRes.ok) {
-                        const fbData = await fbRes.json();
-                        if (fbData && fbData.apiKey) {
-                            return { firebase: fbData, gdriveScriptUrl: '' };
+                        if (data && data.apiKey && data.projectId) {
+                            return { firebase: data, gdriveScriptUrl: '' };
                         }
+                    } catch {
+                        // Try next source or retry transiently
                     }
-                } catch {
-                    // Retry transiently
                 }
                 if (i < retries - 1) {
                     await new Promise(r => setTimeout(r, 250));
@@ -3270,7 +3272,13 @@
                 return 'Terlalu banyak percobaan. Silakan tunggu beberapa menit lalu coba lagi.';
             }
             if (code === 'auth/operation-not-allowed') {
-                return 'Login Email/Password belum diaktifkan di Firebase Console proyek ini.';
+                return 'Metode login ini (Email/Password atau Google) belum diaktifkan di Firebase Console proyek ini.';
+            }
+            if (code === 'auth/unauthorized-domain') {
+                return `Domain "${window.location.hostname}" belum diotorisasi di Firebase Console (Authentication → Settings → Authorized domains).`;
+            }
+            if (code === 'auth/popup-blocked') {
+                return 'Jendela login Google diblokir oleh browser. Izinkan pop-up untuk situs ini lalu coba lagi.';
             }
             if (code === 'auth/popup-closed-by-user') {
                 return 'Jendela login Google ditutup sebelum selesai.';
