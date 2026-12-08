@@ -509,6 +509,50 @@
             margin-left: 6px;
         }
 
+        .rating-stars-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .rating-star-btn {
+            background: transparent;
+            border: 0;
+            padding: 2px;
+            line-height: 1;
+            color: rgba(148, 163, 184, 0.42);
+            cursor: pointer;
+            font-size: 0.92rem;
+            transition: color 0.14s ease, transform 0.12s ease;
+        }
+
+        .rating-star-btn.is-filled,
+        .rating-star-btn.is-preview {
+            color: var(--brass-bright);
+        }
+
+        .rating-star-btn:hover {
+            transform: scale(1.14);
+        }
+
+        .rating-star-btn:disabled {
+            opacity: 0.55;
+            cursor: wait;
+            transform: none;
+        }
+
+        .vendor-rating-stars {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            color: var(--brass-bright);
+            font-size: 0.8rem;
+        }
+
+        .vendor-rating-stars .is-empty {
+            color: rgba(148, 163, 184, 0.35);
+        }
+
         .admin-only, .vendor-only, .primary-admin-only {
             display: none !important;
         }
@@ -1684,6 +1728,7 @@
                                 <th>Informasi Kontak</th>
                                 <th>Bidang Usaha</th>
                                 <th>Verifikasi</th>
+                                <th>Rating Kinerja</th>
                                 <th class="text-end pe-4">Opsi Admin</th>
                             </tr>
                         </thead>
@@ -1739,7 +1784,8 @@
                                 <th>Penawaran Harga</th>
                                 <th>Status Evaluasi</th>
                                 <th class="text-center">Dokumen</th>
-                                <th class="text-center pe-4">Penetapan</th>
+                                <th class="text-center">Penetapan</th>
+                                <th class="text-center pe-4">Rating Kinerja</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -4080,6 +4126,44 @@
             renderTenderGanttChart(searchTerm);
         }
 
+        function buildVendorRatingMap() {
+            const statsByVendorId = new Map();
+            const ratedProposals = proposalsCache.filter(p => {
+                const r = Number(p.performanceRating);
+                return Number.isInteger(r) && r >= 1 && r <= 5;
+            });
+            if (ratedProposals.length === 0) return statsByVendorId;
+
+            vendorsCache.forEach(v => {
+                const vEmail = (v.email || '').trim().toLowerCase();
+                let sum = 0;
+                let count = 0;
+                const seenProposalIds = new Set();
+                ratedProposals.forEach(p => {
+                    if (seenProposalIds.has(p.id)) return;
+                    const pEmail = (p.vendorEmail || '').trim().toLowerCase();
+                    const matches = (
+                        (p.vendorDocId && p.vendorDocId === v.id) ||
+                        (v.ownerUid && p.vendorUid && v.ownerUid === p.vendorUid) ||
+                        (vEmail && pEmail && vEmail === pEmail)
+                    );
+                    if (matches) {
+                        seenProposalIds.add(p.id);
+                        sum += Number(p.performanceRating);
+                        count += 1;
+                    }
+                });
+                if (count > 0) {
+                    statsByVendorId.set(v.id, {
+                        sum,
+                        count,
+                        average: sum / count
+                    });
+                }
+            });
+            return statsByVendorId;
+        }
+
         function renderVendorsTable() {
             const tbody = document.querySelector('#vendorsTable tbody');
             const searchTerm = (document.getElementById('vendorSearchInput')?.value || '').trim().toLowerCase();
@@ -4103,11 +4187,12 @@
                 const msg = vendorsCache.length === 0
                     ? 'Belum ada vendor yang mendaftar.'
                     : 'Tidak ada rekanan yang sesuai dengan filter.';
-                tbody.appendChild(createEmptyRow(5, 'fas fa-building', msg));
+                tbody.appendChild(createEmptyRow(6, 'fas fa-building', msg));
                 renderPaginationBar('vendorsPagination', 0, 1, () => {});
                 return;
             }
 
+            const ratingMap = buildVendorRatingMap();
             const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
             if (vendorsPage > totalPages) vendorsPage = totalPages;
             if (vendorsPage < 1) vendorsPage = 1;
@@ -4168,6 +4253,41 @@
                 verifyBtn.addEventListener('click', () => toggleVerify(v.id, isVerified, v.namaPerusahaan));
                 tdVerify.appendChild(verifyBtn);
 
+                const tdRating = document.createElement('td');
+                const ratingStats = ratingMap.get(v.id);
+                if (ratingStats && ratingStats.count > 0) {
+                    const topWrap = document.createElement('div');
+                    topWrap.className = 'd-flex align-items-center gap-2';
+                    const starsEl = document.createElement('span');
+                    starsEl.className = 'vendor-rating-stars';
+                    starsEl.setAttribute('aria-label', `Rata-rata ${ratingStats.average.toFixed(1)} dari 5 bintang`);
+                    for (let i = 1; i <= 5; i++) {
+                        const starIcon = document.createElement('i');
+                        if (ratingStats.average >= i - 0.25) {
+                            starIcon.className = 'fas fa-star';
+                        } else if (ratingStats.average >= i - 0.75) {
+                            starIcon.className = 'fas fa-star-half-alt';
+                        } else {
+                            starIcon.className = 'far fa-star is-empty';
+                        }
+                        starsEl.appendChild(starIcon);
+                    }
+                    const scoreEl = document.createElement('span');
+                    scoreEl.className = 'fw-bold font-mono-data small text-dark';
+                    scoreEl.textContent = ratingStats.average.toFixed(1);
+                    topWrap.append(starsEl, scoreEl);
+
+                    const countEl = document.createElement('div');
+                    countEl.className = 'small text-muted';
+                    countEl.textContent = `${ratingStats.count} proyek dinilai`;
+                    tdRating.append(topWrap, countEl);
+                } else {
+                    const emptyRating = document.createElement('span');
+                    emptyRating.className = 'small text-muted';
+                    emptyRating.textContent = 'Belum dinilai';
+                    tdRating.appendChild(emptyRating);
+                }
+
                 const tdOpts = document.createElement('td');
                 tdOpts.className = 'text-end pe-4';
                 const editBtn = document.createElement('button');
@@ -4189,7 +4309,7 @@
                 delBtn.addEventListener('click', () => deleteVendor(v.id, v.namaPerusahaan));
 
                 tdOpts.append(editBtn, delBtn);
-                tr.append(tdName, tdContact, tdCat, tdVerify, tdOpts);
+                tr.append(tdName, tdContact, tdCat, tdVerify, tdRating, tdOpts);
                 tbody.appendChild(tr);
             });
 
@@ -4226,7 +4346,7 @@
             const list = getFilteredSortedProposals();
 
             if (list.length === 0) {
-                tbody.appendChild(createEmptyRow(7, 'fas fa-inbox', 'Belum ada dokumen penawaran masuk yang sesuai filter.'));
+                tbody.appendChild(createEmptyRow(8, 'fas fa-inbox', 'Belum ada dokumen penawaran masuk yang sesuai filter.'));
                 renderPaginationBar('proposalsPagination', 0, 1, () => {});
                 return;
             }
@@ -4236,6 +4356,7 @@
             if (proposalsPage < 1) proposalsPage = 1;
             const startOffset = (proposalsPage - 1) * PAGE_SIZE;
             const pageItems = list.slice(startOffset, startOffset + PAGE_SIZE);
+            const todayStr = getTodayIsoDate();
 
             pageItems.forEach(p => {
                 const tr = document.createElement('tr');
@@ -4300,7 +4421,7 @@
                 }
 
                 const tdWin = document.createElement('td');
-                tdWin.className = 'text-center pe-4';
+                tdWin.className = 'text-center';
                 const winBtn = document.createElement('button');
                 winBtn.type = 'button';
                 winBtn.className = `btn btn-sm px-3 ${p.status === 'Pemenang' ? 'btn-brass fw-bold' : 'btn-outline-primary'}`;
@@ -4310,7 +4431,68 @@
                 winBtn.addEventListener('click', () => setWinner(p));
                 tdWin.appendChild(winBtn);
 
-                tr.append(tdTime, tdTender, tdVendor, tdBid, tdStatus, tdFile, tdWin);
+                const tdRating = document.createElement('td');
+                tdRating.className = 'text-center pe-4';
+                const linkedTender = tendersCache.find(t => t.id === p.tenderId);
+                const isProjectFinished = Boolean(
+                    p.status === 'Pemenang' ||
+                    linkedTender?.winner ||
+                    linkedTender?.stage === 'Penetapan' ||
+                    (linkedTender?.deadline && linkedTender.deadline < todayStr)
+                );
+                const canRateProposal = isProjectFinished && p.status !== 'Tidak Terpilih';
+
+                if (canRateProposal) {
+                    const currentRating = Number.isInteger(Number(p.performanceRating)) ? Number(p.performanceRating) : 0;
+                    const starGroup = document.createElement('div');
+                    starGroup.className = 'rating-stars-group';
+                    starGroup.setAttribute('role', 'group');
+                    starGroup.setAttribute('aria-label', `Rating kinerja ${p.vendorName}`);
+
+                    const starButtons = [];
+                    const applyPreview = (hoverVal) => {
+                        starButtons.forEach((btn, idx) => {
+                            btn.classList.toggle('is-preview', hoverVal > 0 && idx < hoverVal);
+                        });
+                    };
+
+                    for (let star = 1; star <= 5; star++) {
+                        const sBtn = document.createElement('button');
+                        sBtn.type = 'button';
+                        sBtn.className = `rating-star-btn${star <= currentRating ? ' is-filled' : ''}`;
+                        sBtn.title = `Beri ${star} bintang`;
+                        sBtn.setAttribute('aria-label', `Beri ${star} dari 5 bintang`);
+                        const sIcon = document.createElement('i');
+                        sIcon.className = star <= currentRating ? 'fas fa-star' : 'far fa-star';
+                        sBtn.appendChild(sIcon);
+                        sBtn.addEventListener('mouseenter', () => applyPreview(star));
+                        sBtn.addEventListener('focus', () => applyPreview(star));
+                        sBtn.addEventListener('click', () => rateProposalPerformance(p, star, starGroup));
+                        starButtons.push(sBtn);
+                        starGroup.appendChild(sBtn);
+                    }
+                    starGroup.addEventListener('mouseleave', () => applyPreview(0));
+                    starGroup.addEventListener('blur', () => applyPreview(0), true);
+
+                    const scoreLabel = document.createElement('div');
+                    scoreLabel.className = currentRating > 0 ? 'font-mono-data small text-brass mt-1' : 'small text-muted mt-1';
+                    scoreLabel.textContent = currentRating > 0 ? `${currentRating}/5` : 'Beri nilai';
+                    tdRating.append(starGroup, scoreLabel);
+                } else if (p.status === 'Tidak Terpilih') {
+                    const naLabel = document.createElement('span');
+                    naLabel.className = 'small text-muted';
+                    naLabel.title = 'Penilaian kinerja diberikan untuk vendor pelaksana/pemenang';
+                    naLabel.textContent = '—';
+                    tdRating.appendChild(naLabel);
+                } else {
+                    const waitLabel = document.createElement('span');
+                    waitLabel.className = 'small text-muted';
+                    waitLabel.title = 'Rating tersedia setelah pemenang ditetapkan atau proyek selesai';
+                    waitLabel.textContent = 'Menunggu selesai';
+                    tdRating.appendChild(waitLabel);
+                }
+
+                tr.append(tdTime, tdTender, tdVendor, tdBid, tdStatus, tdFile, tdWin, tdRating);
                 tbody.appendChild(tr);
             });
 
@@ -5600,6 +5782,7 @@
                 proposalsCache = [];
                 snap.forEach(docSnap => proposalsCache.push({ id: docSnap.id, ...docSnap.data() }));
                 renderProposalsTable();
+                renderVendorsTable();
                 renderAdminDashboard();
             } catch (error) {
                 handleFirestoreError(error, OperationType.LIST, path);
@@ -5727,6 +5910,38 @@
             } catch (error) {
                 showToast('Gagal memperbarui status penawaran.', 'danger');
                 handleFirestoreError(error, OperationType.UPDATE, path);
+            }
+        }
+
+        async function rateProposalPerformance(proposal, rating, groupEl = null) {
+            if (!isAdminUser || !proposal?.id) return;
+            const score = Number(rating);
+            if (!Number.isInteger(score) || score < 1 || score > 5) return;
+
+            const buttons = groupEl ? Array.from(groupEl.querySelectorAll('button')) : [];
+            buttons.forEach(b => { b.disabled = true; });
+
+            const path = `proposals/${proposal.id}`;
+            try {
+                await updateDoc(doc(db, 'proposals', proposal.id), {
+                    performanceRating: score,
+                    ratedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                const cached = proposalsCache.find(item => item.id === proposal.id);
+                if (cached) {
+                    cached.performanceRating = score;
+                }
+                renderProposalsTable();
+                renderVendorsTable();
+                await logAuditEvent('Beri Rating Vendor', 'proposal', `${proposal.vendorName || proposal.id} (${proposal.tenderName || ''}) -> ${score}/5 bintang`);
+                showToast(`Rating kinerja ${proposal.vendorName || 'vendor'} (${score}/5 bintang) berhasil disimpan.`, 'success');
+                await loadProposals();
+            } catch (error) {
+                showToast('Gagal menyimpan rating kinerja vendor.', 'danger');
+                handleFirestoreError(error, OperationType.UPDATE, path);
+            } finally {
+                buttons.forEach(b => { b.disabled = false; });
             }
         }
 

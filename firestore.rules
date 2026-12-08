@@ -128,6 +128,8 @@ service cloud.firestore {
         data.technicalNote is string && data.technicalNote.size() <= 1000 &&
         isValidUrl(data.fileUrl) &&
         data.status in ['Dikirim', 'Ditinjau', 'Lolos Administrasi', 'Tidak Terpilih', 'Pemenang'] &&
+        (!('performanceRating' in data) || (data.performanceRating is int && data.performanceRating >= 1 && data.performanceRating <= 5)) &&
+        (!('ratedAt' in data) || data.ratedAt is timestamp) &&
         data.submittedAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -145,7 +147,7 @@ service cloud.firestore {
 
     function isValidProposalUpdate(data, oldData) {
       return data.keys().hasAll(['tenderId', 'tenderName', 'vendorDocId', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
-        data.keys().hasOnly(['tenderId', 'tenderName', 'vendorDocId', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'submittedAt', 'updatedAt']) &&
+        data.keys().hasOnly(['tenderId', 'tenderName', 'vendorDocId', 'vendorUid', 'vendorEmail', 'vendorName', 'bidAmount', 'technicalNote', 'fileUrl', 'status', 'performanceRating', 'ratedAt', 'submittedAt', 'updatedAt']) &&
         isValidProposalBase(data) &&
         data.tenderId == oldData.tenderId &&
         data.vendorDocId == oldData.vendorDocId &&
@@ -281,7 +283,13 @@ service cloud.firestore {
         get(/databases/$(database)/documents/pendaftar/$(incoming().vendorDocId)).data.verified == true;
       allow update: if isValidId(proposalId) &&
         isValidProposalUpdate(incoming(), existing()) && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (isAdmin() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+            (incoming().diff(existing()).affectedKeys().hasOnly(['performanceRating', 'ratedAt', 'updatedAt']) &&
+              'performanceRating' in incoming() &&
+              'ratedAt' in incoming() &&
+              incoming().ratedAt == request.time)
+          )) ||
           (isVerifiedUser() &&
             existing().vendorUid == request.auth.uid &&
             existing().vendorEmail == request.auth.token.email.lower() &&

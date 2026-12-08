@@ -206,6 +206,15 @@
           "enum": ["Dikirim", "Ditinjau", "Lolos Administrasi", "Tidak Terpilih", "Pemenang"],
           "description": "Status evaluasi penawaran"
         },
+        "performanceRating": {
+          "type": "integer",
+          "description": "Penilaian kinerja vendor oleh admin setelah proyek selesai (1 sampai 5 bintang)"
+        },
+        "ratedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pemberian rating kinerja (serverTimestamp)"
+        },
         "submittedAt": {
           "type": "string",
           "format": "date-time",
