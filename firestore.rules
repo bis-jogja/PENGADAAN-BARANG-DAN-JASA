@@ -9,6 +9,10 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidDocId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_.\\-@]+$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -54,7 +58,6 @@ service cloud.firestore {
         (!('hpsAmount' in data) || ((data.hpsAmount is int || data.hpsAmount is float) && data.hpsAmount >= 0 && data.hpsAmount <= 100000000000000)) &&
         (!('aanwijzingDate' in data) || (data.aanwijzingDate is string && (data.aanwijzingDate == '' || (data.aanwijzingDate.size() == 10 && data.aanwijzingDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))))) &&
         (!('stage' in data) || (data.stage is string && data.stage in ['Publikasi', 'Aanwijzing', 'Pemasukan', 'Evaluasi', 'Penetapan'])) &&
-        data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
 
@@ -62,6 +65,7 @@ service cloud.firestore {
       return data.keys().hasAll(['name', 'desc', 'deadline', 'fileUrl', 'createdAt', 'updatedAt']) &&
         data.keys().hasOnly(['name', 'desc', 'deadline', 'fileUrl', 'category', 'hpsAmount', 'aanwijzingDate', 'stage', 'createdAt', 'updatedAt']) &&
         isValidTenderBase(data) &&
+        data.createdAt is timestamp &&
         data.createdAt == request.time &&
         data.updatedAt == request.time;
     }
@@ -70,6 +74,7 @@ service cloud.firestore {
       return data.keys().hasAll(['name', 'desc', 'deadline', 'fileUrl', 'createdAt', 'updatedAt']) &&
         data.keys().hasOnly(['name', 'desc', 'deadline', 'fileUrl', 'category', 'hpsAmount', 'aanwijzingDate', 'stage', 'createdAt', 'updatedAt', 'winner', 'winnerUid']) &&
         isValidTenderBase(data) &&
+        (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 40)) &&
         data.createdAt == oldData.createdAt &&
         data.updatedAt == request.time &&
         (!('winner' in data) || (data.winner is string && data.winner.size() >= 1 && data.winner.size() <= 200)) &&
@@ -85,7 +90,6 @@ service cloud.firestore {
         data.alamat is string && data.alamat.size() >= 5 && data.alamat.size() <= 500 &&
         (!('legalDocUrl' in data) || isValidOptionalHttpUrl(data.legalDocUrl)) &&
         data.verified is bool &&
-        data.tanggalDaftar is timestamp &&
         data.updatedAt is timestamp;
     }
 
@@ -96,6 +100,7 @@ service cloud.firestore {
         data.ownerUid == request.auth.uid &&
         data.email == request.auth.token.email.lower() &&
         data.verified == false &&
+        data.tanggalDaftar is timestamp &&
         data.tanggalDaftar == request.time &&
         data.updatedAt == request.time;
     }
@@ -104,6 +109,7 @@ service cloud.firestore {
       return data.keys().hasAll(['ownerUid', 'namaPerusahaan', 'email', 'whatsapp', 'bidangUsaha', 'alamat', 'verified', 'tanggalDaftar', 'updatedAt']) &&
         data.keys().hasOnly(['ownerUid', 'namaPerusahaan', 'email', 'whatsapp', 'bidangUsaha', 'alamat', 'legalDocUrl', 'verified', 'tanggalDaftar', 'updatedAt']) &&
         isValidVendorBase(data) &&
+        data.tanggalDaftar is timestamp &&
         data.tanggalDaftar == request.time &&
         data.updatedAt == request.time;
     }
@@ -112,8 +118,9 @@ service cloud.firestore {
       return data.keys().hasAll(['ownerUid', 'namaPerusahaan', 'email', 'whatsapp', 'bidangUsaha', 'alamat', 'verified', 'tanggalDaftar', 'updatedAt']) &&
         data.keys().hasOnly(['ownerUid', 'namaPerusahaan', 'email', 'whatsapp', 'bidangUsaha', 'alamat', 'legalDocUrl', 'verified', 'tanggalDaftar', 'updatedAt']) &&
         isValidVendorBase(data) &&
-        data.ownerUid == oldData.ownerUid &&
-        data.tanggalDaftar == oldData.tanggalDaftar &&
+        (('ownerUid' in oldData && data.ownerUid == oldData.ownerUid) || (!('ownerUid' in oldData) && isAdmin() && data.ownerUid == 'admin_imported')) &&
+        (data.tanggalDaftar is timestamp || (data.tanggalDaftar is string && data.tanggalDaftar.size() >= 10 && data.tanggalDaftar.size() <= 40)) &&
+        (('tanggalDaftar' in oldData && data.tanggalDaftar == oldData.tanggalDaftar) || (!('tanggalDaftar' in oldData) && isAdmin() && data.tanggalDaftar == request.time)) &&
         data.updatedAt == request.time;
     }
 
@@ -229,19 +236,34 @@ service cloud.firestore {
     }
 
     match /tenders/{tenderId} {
-      allow get: if isValidId(tenderId);
+      allow get: if isValidDocId(tenderId);
       allow list: if true;
       allow create: if isAdmin() && isValidId(tenderId) && isValidTenderCreate(incoming());
-      allow update: if isAdmin() && isValidId(tenderId) && isValidTenderUpdate(incoming(), existing()) && (
-        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'desc', 'deadline', 'category', 'hpsAmount', 'aanwijzingDate', 'stage', 'updatedAt']) ||
-        incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'updatedAt']) ||
-        incoming().diff(existing()).affectedKeys().hasOnly(['winner', 'winnerUid', 'stage', 'deadline', 'updatedAt'])
-      );
-      allow delete: if isAdmin() && isValidId(tenderId);
+      allow update: if isAdmin() && isValidDocId(tenderId) &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt == request.time &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) && (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['name', 'desc', 'deadline', 'category', 'hpsAmount', 'aanwijzingDate', 'stage', 'updatedAt']) &&
+            incoming().name is string && incoming().name.size() >= 3 && incoming().name.size() <= 200 &&
+            incoming().desc is string && incoming().desc.size() >= 3 && incoming().desc.size() <= 1000 &&
+            incoming().deadline is string && incoming().deadline.size() == 10 && incoming().deadline.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+            (!('category' in incoming()) || (incoming().category is string && incoming().category in ['Konstruksi', 'IT', 'ATK', 'Jasa', 'Umum'])) &&
+            (!('hpsAmount' in incoming()) || ((incoming().hpsAmount is int || incoming().hpsAmount is float) && incoming().hpsAmount >= 0 && incoming().hpsAmount <= 100000000000000)) &&
+            (!('aanwijzingDate' in incoming()) || (incoming().aanwijzingDate is string && (incoming().aanwijzingDate == '' || (incoming().aanwijzingDate.size() == 10 && incoming().aanwijzingDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))))) &&
+            (!('stage' in incoming()) || (incoming().stage is string && incoming().stage in ['Publikasi', 'Aanwijzing', 'Pemasukan', 'Evaluasi', 'Penetapan']))) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'updatedAt']) &&
+            incoming().stage is string && incoming().stage in ['Publikasi', 'Aanwijzing', 'Pemasukan', 'Evaluasi', 'Penetapan']) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['winner', 'winnerUid', 'stage', 'deadline', 'updatedAt']) &&
+            incoming().winner is string && incoming().winner.size() >= 1 && incoming().winner.size() <= 200 &&
+            (!('winnerUid' in incoming()) || (incoming().winnerUid is string && incoming().winnerUid.size() >= 1 && incoming().winnerUid.size() <= 128)) &&
+            incoming().stage == 'Penetapan' &&
+            incoming().deadline is string && incoming().deadline.size() == 10 && incoming().deadline.matches('^\\d{4}-\\d{2}-\\d{2}$'))
+        );
+      allow delete: if isAdmin() && isValidDocId(tenderId);
     }
 
     match /pendaftar/{vendorId} {
-      allow get: if isValidId(vendorId) && (
+      allow get: if isValidDocId(vendorId) && (
         isAdmin() ||
         (isVerifiedUser() && (existing().ownerUid == request.auth.uid || existing().email == request.auth.token.email.lower()))
       );
@@ -252,21 +274,33 @@ service cloud.firestore {
         (isAdmin() && isValidVendorAdminCreate(incoming())) ||
         (isVerifiedUser() && isOwner(vendorId) && isValidVendorSelfCreate(incoming()))
       );
-      allow update: if isValidId(vendorId) && isValidVendorUpdate(incoming(), existing()) && (
-        (isAdmin() && (
-          incoming().diff(existing()).affectedKeys().hasOnly(['verified', 'updatedAt']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['namaPerusahaan', 'whatsapp', 'email', 'bidangUsaha', 'alamat', 'legalDocUrl', 'updatedAt'])
+      allow update: if isValidDocId(vendorId) && (
+        (isAdmin() && incoming().updatedAt is timestamp && incoming().updatedAt == request.time && (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['verified', 'updatedAt', 'ownerUid', 'tanggalDaftar']) &&
+            incoming().verified is bool &&
+            (!('ownerUid' in existing()) || !('ownerUid' in incoming()) || incoming().ownerUid == existing().ownerUid) &&
+            (!('tanggalDaftar' in existing()) || !('tanggalDaftar' in incoming()) || incoming().tanggalDaftar == existing().tanggalDaftar)) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['namaPerusahaan', 'whatsapp', 'email', 'bidangUsaha', 'alamat', 'legalDocUrl', 'updatedAt', 'ownerUid', 'tanggalDaftar']) &&
+            (!('ownerUid' in existing()) || !('ownerUid' in incoming()) || incoming().ownerUid == existing().ownerUid) &&
+            (!('tanggalDaftar' in existing()) || !('tanggalDaftar' in incoming()) || incoming().tanggalDaftar == existing().tanggalDaftar) &&
+            incoming().namaPerusahaan is string && incoming().namaPerusahaan.size() >= 2 && incoming().namaPerusahaan.size() <= 200 &&
+            incoming().email is string && incoming().email.size() >= 5 && incoming().email.size() <= 200 &&
+            incoming().whatsapp is string && incoming().whatsapp.size() >= 8 && incoming().whatsapp.size() <= 30 && incoming().whatsapp.matches('^[0-9+\\-\\s()]{8,30}$') &&
+            incoming().bidangUsaha in ['Konstruksi', 'IT', 'ATK', 'Jasa'] &&
+            incoming().alamat is string && incoming().alamat.size() >= 5 && incoming().alamat.size() <= 500 &&
+            (!('legalDocUrl' in incoming()) || isValidOptionalHttpUrl(incoming().legalDocUrl)))
         )) ||
         (isVerifiedUser() &&
+          isValidVendorUpdate(incoming(), existing()) &&
           (existing().ownerUid == request.auth.uid || existing().email == request.auth.token.email.lower()) &&
           incoming().diff(existing()).affectedKeys().hasOnly(['whatsapp', 'alamat', 'legalDocUrl', 'updatedAt'])
         )
       );
-      allow delete: if isAdmin() && isValidId(vendorId);
+      allow delete: if isAdmin() && isValidDocId(vendorId);
     }
 
     match /proposals/{proposalId} {
-      allow get: if isValidId(proposalId) && (
+      allow get: if isValidDocId(proposalId) && (
         isAdmin() ||
         (isVerifiedUser() && (existing().vendorUid == request.auth.uid || existing().vendorEmail == request.auth.token.email.lower()))
       );
@@ -281,26 +315,30 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/pendaftar/$(incoming().vendorDocId)) &&
         get(/databases/$(database)/documents/pendaftar/$(incoming().vendorDocId)).data.email == request.auth.token.email.lower() &&
         get(/databases/$(database)/documents/pendaftar/$(incoming().vendorDocId)).data.verified == true;
-      allow update: if isValidId(proposalId) &&
-        isValidProposalUpdate(incoming(), existing()) && (
-          (isAdmin() && (
-            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
-            (incoming().diff(existing()).affectedKeys().hasOnly(['performanceRating', 'ratedAt', 'updatedAt']) &&
-              'performanceRating' in incoming() &&
-              'ratedAt' in incoming() &&
-              incoming().ratedAt == request.time)
-          )) ||
-          (isVerifiedUser() &&
-            existing().vendorUid == request.auth.uid &&
-            existing().vendorEmail == request.auth.token.email.lower() &&
-            existing().status == 'Dikirim' &&
-            incoming().status == 'Dikirim' &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['bidAmount', 'technicalNote', 'fileUrl', 'updatedAt']) &&
-            exists(/databases/$(database)/documents/tenders/$(existing().tenderId)) &&
-            !('winner' in get(/databases/$(database)/documents/tenders/$(existing().tenderId)).data)
-          )
-        );
-      allow delete: if isValidId(proposalId) && (
+      allow update: if isValidDocId(proposalId) && (
+        (isAdmin() && incoming().updatedAt is timestamp && incoming().updatedAt == request.time && (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+            incoming().status in ['Dikirim', 'Ditinjau', 'Lolos Administrasi', 'Tidak Terpilih', 'Pemenang']) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['performanceRating', 'ratedAt', 'updatedAt']) &&
+            'performanceRating' in incoming() &&
+            incoming().performanceRating is int &&
+            incoming().performanceRating >= 1 &&
+            incoming().performanceRating <= 5 &&
+            'ratedAt' in incoming() &&
+            incoming().ratedAt == request.time)
+        )) ||
+        (isVerifiedUser() &&
+          isValidProposalUpdate(incoming(), existing()) &&
+          existing().vendorUid == request.auth.uid &&
+          existing().vendorEmail == request.auth.token.email.lower() &&
+          existing().status == 'Dikirim' &&
+          incoming().status == 'Dikirim' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['bidAmount', 'technicalNote', 'fileUrl', 'updatedAt']) &&
+          exists(/databases/$(database)/documents/tenders/$(existing().tenderId)) &&
+          !('winner' in get(/databases/$(database)/documents/tenders/$(existing().tenderId)).data)
+        )
+      );
+      allow delete: if isValidDocId(proposalId) && (
         isAdmin() ||
         (isVerifiedUser() &&
           existing().vendorUid == request.auth.uid &&

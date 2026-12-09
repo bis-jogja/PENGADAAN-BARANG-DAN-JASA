@@ -4151,16 +4151,19 @@
 
             vendorsCache.forEach(v => {
                 const vEmail = (v.email || '').trim().toLowerCase();
+                const vNameNorm = (v.namaPerusahaan || v.nama || v.companyName || '').trim().toLowerCase();
                 let sum = 0;
                 let count = 0;
                 const seenProposalIds = new Set();
                 ratedProposals.forEach(p => {
                     if (seenProposalIds.has(p.id)) return;
                     const pEmail = (p.vendorEmail || '').trim().toLowerCase();
+                    const pNameNorm = (p.vendorName || p.namaPerusahaan || '').trim().toLowerCase();
                     const matches = (
                         (p.vendorDocId && p.vendorDocId === v.id) ||
                         (v.ownerUid && p.vendorUid && v.ownerUid === p.vendorUid) ||
-                        (vEmail && pEmail && vEmail === pEmail)
+                        (vEmail && pEmail && vEmail === pEmail) ||
+                        (vNameNorm && pNameNorm && vNameNorm === pNameNorm)
                     );
                     if (matches) {
                         seenProposalIds.add(p.id);
@@ -4187,12 +4190,13 @@
             tbody.replaceChildren();
 
             const filtered = vendorsCache.filter(v => {
-                const isVerified = v.verified === true;
-                if (catFilter !== 'all' && v.bidangUsaha !== catFilter) return false;
+                const isVerified = v.verified === true || v.verified === 'true';
+                const vCat = v.bidangUsaha || v.kategori || '';
+                if (catFilter !== 'all' && vCat !== catFilter) return false;
                 if (verifyFilter === 'verified' && !isVerified) return false;
                 if (verifyFilter === 'pending' && isVerified) return false;
                 if (searchTerm) {
-                    const haystack = `${v.namaPerusahaan || ''} ${v.email || ''} ${v.whatsapp || ''} ${v.alamat || ''}`.toLowerCase();
+                    const haystack = `${v.namaPerusahaan || v.nama || v.companyName || ''} ${v.email || ''} ${v.whatsapp || v.telepon || v.noHp || ''} ${v.alamat || ''}`.toLowerCase();
                     if (!haystack.includes(searchTerm)) return false;
                 }
                 return true;
@@ -4216,7 +4220,7 @@
 
             pageItems.forEach(v => {
                 const tr = document.createElement('tr');
-                const isVerified = v.verified === true;
+                const isVerified = v.verified === true || v.verified === 'true';
                 const displayName = v.namaPerusahaan || v.nama || v.companyName || v.email || v.id || 'Vendor';
                 const displayAlamat = v.alamat || '-';
                 const displayWhatsapp = v.whatsapp || v.telepon || v.noHp || '-';
@@ -4326,7 +4330,7 @@
                 const delIcon = document.createElement('i');
                 delIcon.className = 'fas fa-trash';
                 delBtn.appendChild(delIcon);
-                delBtn.addEventListener('click', () => deleteVendor(v.id, v.namaPerusahaan));
+                delBtn.addEventListener('click', () => deleteVendor(v.id, displayName));
 
                 tdOpts.append(editBtn, delBtn);
                 tr.append(tdName, tdContact, tdCat, tdVerify, tdRating, tdOpts);
@@ -4421,8 +4425,9 @@
                     opt.textContent = st;
                     statusSelect.appendChild(opt);
                 });
-                statusSelect.value = p.status || 'Dikirim';
-                statusSelect.addEventListener('change', () => updateProposalStatus(p.id, statusSelect.value, `${p.vendorName} (${p.tenderName})`));
+                const initialStatus = p.status || 'Dikirim';
+                statusSelect.value = initialStatus;
+                statusSelect.addEventListener('change', () => updateProposalStatus(p.id, statusSelect.value, `${p.vendorName || p.vendorEmail || p.id} (${p.tenderName || ''})`, statusSelect, initialStatus));
                 tdStatus.appendChild(statusSelect);
 
                 const tdFile = document.createElement('td');
@@ -5225,11 +5230,16 @@
         async function loadTenders() {
             const path = 'tenders';
             try {
-                const q = query(collection(db, path), orderBy('createdAt', 'desc'));
-                const snap = await getDocs(q);
+                const snap = await getDocs(collection(db, path));
                 tendersCache = [];
                 snap.forEach(docSnap => {
                     tendersCache.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                tendersCache.sort((a, b) => {
+                    const ta = a.createdAt?.toMillis?.() || new Date(a.createdAt || 0).getTime() || 0;
+                    const tb = b.createdAt?.toMillis?.() || new Date(b.createdAt || 0).getTime() || 0;
+                    if (tb !== ta) return tb - ta;
+                    return String(b.deadline || '').localeCompare(String(a.deadline || ''));
                 });
                 renderTendersTable();
                 renderAdminDashboard();
@@ -5802,10 +5812,14 @@
             if (!isAdminUser) return;
             const path = 'proposals';
             try {
-                const q = query(collection(db, path), orderBy('submittedAt', 'desc'));
-                const snap = await getDocs(q);
+                const snap = await getDocs(collection(db, path));
                 proposalsCache = [];
                 snap.forEach(docSnap => proposalsCache.push({ id: docSnap.id, ...docSnap.data() }));
+                proposalsCache.sort((a, b) => {
+                    const ta = a.submittedAt?.toMillis?.() || a.createdAt?.toMillis?.() || new Date(a.submittedAt || a.createdAt || 0).getTime() || 0;
+                    const tb = b.submittedAt?.toMillis?.() || b.createdAt?.toMillis?.() || new Date(b.submittedAt || b.createdAt || 0).getTime() || 0;
+                    return tb - ta;
+                });
                 renderProposalsTable();
                 renderVendorsTable();
                 renderAdminDashboard();
@@ -5922,19 +5936,28 @@
             });
         }
 
-        async function updateProposalStatus(proposalId, newStatus, label = '') {
+        async function updateProposalStatus(proposalId, newStatus, label = '', selectEl = null, prevStatus = 'Dikirim') {
             const path = `proposals/${proposalId}`;
+            if (selectEl) selectEl.disabled = true;
             try {
                 await updateDoc(doc(db, 'proposals', proposalId), {
                     status: newStatus,
                     updatedAt: serverTimestamp()
                 });
+                const cached = proposalsCache.find(item => item.id === proposalId);
+                if (cached) cached.status = newStatus;
                 await logAuditEvent('Ubah Status Penawaran', 'proposal', `${label || proposalId} -> ${newStatus}`);
                 showToast(`Status penawaran diperbarui menjadi "${newStatus}".`, 'success');
                 await loadProposals();
             } catch (error) {
-                showToast('Gagal memperbarui status penawaran.', 'danger');
+                if (selectEl) selectEl.value = prevStatus;
+                const hint = error?.code === 'permission-denied'
+                    ? 'Akses ditolak Firestore — pastikan firestore.rules terbaru sudah di-publish.'
+                    : (error?.message || 'Terjadi kesalahan.');
+                showToast(`Gagal memperbarui status penawaran: ${hint}`, 'danger');
                 handleFirestoreError(error, OperationType.UPDATE, path);
+            } finally {
+                if (selectEl) selectEl.disabled = false;
             }
         }
 
@@ -5963,7 +5986,10 @@
                 showToast(`Rating kinerja ${proposal.vendorName || 'vendor'} (${score}/5 bintang) berhasil disimpan.`, 'success');
                 await loadProposals();
             } catch (error) {
-                showToast('Gagal menyimpan rating kinerja vendor.', 'danger');
+                const hint = error?.code === 'permission-denied'
+                    ? 'Akses ditolak Firestore — pastikan firestore.rules terbaru sudah di-publish.'
+                    : (error?.message || 'Terjadi kesalahan.');
+                showToast(`Gagal menyimpan rating kinerja vendor: ${hint}`, 'danger');
                 handleFirestoreError(error, OperationType.UPDATE, path);
             } finally {
                 buttons.forEach(b => { b.disabled = false; });
@@ -5971,9 +5997,12 @@
         }
 
         async function setWinner(proposal) {
+            const safeWinnerName = (proposal.vendorName || proposal.namaPerusahaan || proposal.vendorEmail || 'Pemenang Terpilih').trim().slice(0, 200);
+            const safeWinnerUid = (proposal.vendorUid || proposal.vendorDocId || 'admin_assigned').toString().trim().slice(0, 128);
+            const safeTenderName = (proposal.tenderName || 'Tender').trim().slice(0, 200);
             const confirmed = await showConfirmModal({
                 title: 'Tetapkan Pemenang Tender',
-                message: `Tetapkan ${proposal.vendorName} sebagai pemenang untuk "${proposal.tenderName}"? Tender akan otomatis ditutup (CLOSED).`,
+                message: `Tetapkan ${safeWinnerName} sebagai pemenang untuk "${safeTenderName}"? Tender akan otomatis ditutup (CLOSED).`,
                 confirmText: 'Tetapkan Pemenang',
                 variant: 'success'
             });
@@ -5984,39 +6013,49 @@
             const yesterdayString = yesterday.toISOString().split('T')[0];
 
             try {
-                await updateDoc(doc(db, 'tenders', proposal.tenderId), {
-                    winner: proposal.vendorName,
-                    winnerUid: proposal.vendorUid,
-                    stage: 'Penetapan',
-                    deadline: yesterdayString,
-                    updatedAt: serverTimestamp()
-                });
+                if (proposal.tenderId) {
+                    try {
+                        await updateDoc(doc(db, 'tenders', proposal.tenderId), {
+                            winner: safeWinnerName,
+                            winnerUid: safeWinnerUid,
+                            stage: 'Penetapan',
+                            deadline: yesterdayString,
+                            updatedAt: serverTimestamp()
+                        });
+                    } catch (tenderErr) {
+                        if (tenderErr?.code !== 'not-found') {
+                            throw tenderErr;
+                        }
+                    }
+                }
                 await updateDoc(doc(db, 'proposals', proposal.id), {
                     status: 'Pemenang',
                     updatedAt: serverTimestamp()
                 });
                 try {
-                    await addDoc(collection(db, 'tender_notifications'), {
-                        tenderId: proposal.tenderId,
-                        tenderName: (proposal.tenderName || 'Tender').slice(0, 200),
-                        tenderDesc: `Pemenang pengadaan ditetapkan: ${proposal.vendorName}`.slice(0, 1000),
-                        deadline: yesterdayString,
-                        notifType: 'winner',
-                        recipientCount: vendorsCache.length || 0,
-                        deliveryMethod: 'portal_only',
-                        createdAt: serverTimestamp()
-                    });
+                    if (proposal.tenderId) {
+                        await addDoc(collection(db, 'tender_notifications'), {
+                            tenderId: proposal.tenderId,
+                            tenderName: safeTenderName,
+                            tenderDesc: `Pemenang pengadaan ditetapkan: ${safeWinnerName}`.slice(0, 1000),
+                            deadline: yesterdayString,
+                            notifType: 'winner',
+                            recipientCount: vendorsCache.length || 0,
+                            deliveryMethod: 'portal_only',
+                            createdAt: serverTimestamp()
+                        });
+                    }
                 } catch {
                     // Non-blocking portal notification
                 }
-                await logAuditEvent('Tetapkan Pemenang', 'tender', `${proposal.tenderName} -> ${proposal.vendorName}`);
-                showToast(`Selamat! ${proposal.vendorName} telah ditetapkan sebagai pemenang.`, 'success');
+                await logAuditEvent('Tetapkan Pemenang', 'tender', `${safeTenderName} -> ${safeWinnerName}`);
+                showToast(`Selamat! ${safeWinnerName} telah ditetapkan sebagai pemenang.`, 'success');
                 await Promise.all([loadTenders(), loadProposals()]);
                 const updatedTender = tendersCache.find(t => t.id === proposal.tenderId) || {
                     id: proposal.tenderId,
-                    name: proposal.tenderName,
-                    desc: `Pemenang pengadaan ditetapkan: ${proposal.vendorName}`,
-                    winner: proposal.vendorName,
+                    name: safeTenderName,
+                    desc: `Pemenang pengadaan ditetapkan: ${safeWinnerName}`,
+                    winner: safeWinnerName,
                     stage: 'Penetapan',
                     deadline: yesterdayString
                 };
@@ -6026,8 +6065,11 @@
                     summaryTitle: 'Kirim Pengumuman Pemenang ke Mitra Terverifikasi'
                 });
             } catch (error) {
-                showToast('Gagal menetapkan pemenang tender.', 'danger');
-                handleFirestoreError(error, OperationType.UPDATE, `tenders/${proposal.tenderId}`);
+                const hint = error?.code === 'permission-denied'
+                    ? 'Akses ditolak Firestore — pastikan firestore.rules terbaru sudah di-publish.'
+                    : (error?.message || 'Terjadi kesalahan.');
+                showToast(`Gagal menetapkan pemenang tender: ${hint}`, 'danger');
+                handleFirestoreError(error, OperationType.UPDATE, `tenders/${proposal.tenderId || proposal.id}`);
             }
         }
 
@@ -6113,25 +6155,29 @@
 
         async function toggleVerify(id, status, companyName = '') {
             try {
-                await updateDoc(doc(db, 'pendaftar', id), {
+                const payload = {
                     verified: !status,
                     updatedAt: serverTimestamp()
-                });
+                };
+                await updateDoc(doc(db, 'pendaftar', id), payload);
                 await logAuditEvent(!status ? 'Verifikasi Vendor' : 'Cabut Verifikasi Vendor', 'vendor', companyName || id);
                 showToast(!status ? 'Vendor berhasil diverifikasi.' : 'Status verifikasi vendor dicabut.', 'success');
                 await loadVendors();
             } catch (error) {
-                showToast('Gagal mengubah status verifikasi.', 'danger');
+                const hint = error?.code === 'permission-denied'
+                    ? 'Akses ditolak Firestore — pastikan firestore.rules terbaru sudah di-publish.'
+                    : (error?.message || 'Terjadi kesalahan.');
+                showToast(`Gagal mengubah status verifikasi: ${hint}`, 'danger');
                 handleFirestoreError(error, OperationType.UPDATE, `pendaftar/${id}`);
             }
         }
 
         function openEditVendor(data) {
             document.getElementById('editVendorId').value = data.id;
-            document.getElementById('editRegNama').value = data.namaPerusahaan || '';
+            document.getElementById('editRegNama').value = data.namaPerusahaan || data.nama || data.companyName || '';
             document.getElementById('editRegEmail').value = data.email || '';
-            document.getElementById('editRegWA').value = data.whatsapp || '';
-            document.getElementById('editRegUsaha').value = data.bidangUsaha || 'Konstruksi';
+            document.getElementById('editRegWA').value = data.whatsapp || data.telepon || data.noHp || '';
+            document.getElementById('editRegUsaha').value = data.bidangUsaha || data.kategori || 'Konstruksi';
             document.getElementById('editRegAlamat').value = data.alamat || '';
             document.getElementById('editRegLegalUrl').value = data.legalDocUrl || '';
             bootstrap.Modal.getOrCreateInstance(document.getElementById('editVendorModal')).show();
@@ -7786,7 +7832,8 @@
                 return;
             }
             try {
-                await updateDoc(doc(db, 'pendaftar', id), {
+                const cached = vendorsCache.find(v => v.id === id);
+                const payload = {
                     namaPerusahaan: nama,
                     email: document.getElementById('editRegEmail').value.trim().toLowerCase(),
                     whatsapp: document.getElementById('editRegWA').value.trim(),
@@ -7794,7 +7841,10 @@
                     alamat: document.getElementById('editRegAlamat').value.trim(),
                     legalDocUrl,
                     updatedAt: serverTimestamp()
-                });
+                };
+                if (cached && !cached.ownerUid) payload.ownerUid = 'admin_imported';
+                if (cached && !cached.tanggalDaftar) payload.tanggalDaftar = serverTimestamp();
+                await updateDoc(doc(db, 'pendaftar', id), payload);
                 await logAuditEvent('Edit Data Vendor', 'vendor', nama);
                 bootstrap.Modal.getInstance(document.getElementById('editVendorModal'))?.hide();
                 showToast('Informasi vendor berhasil diperbarui.', 'success');
